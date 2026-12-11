@@ -7,12 +7,18 @@ from dotenv import load_dotenv
 load_dotenv()
 from email.message import EmailMessage
 import smtplib
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot
+from io import BytesIO
+from email.utils import make_msgid
 
 gmail_user = os.environ.get("GMAIL_USER")
 gmail_password = os.environ.get("GMAIL_PASSWORD")
 if not gmail_user or not gmail_password:
     sys.exit()
 print(gmail_user)
+    
 
 def fetch_ghhf_closes():
     url = "https://query1.finance.yahoo.com/v8/finance/chart/GHHF.AX?range=45d&interval=1d"
@@ -49,8 +55,27 @@ def calculate_df_order(latest_close, prev_21d_close):
         "buy_aud": buy_aud,
     }
 
+def create_email_chart(price_history):
+    recent_prices = price_history[-21:]
+    dates = []
+    closes = []
+    for row in recent_prices:
+        dates.append(row[0])
+        closes.append(row[1])
+    fig, ax = matplotlib.pyplot.subplots(figsize=(6, 2.4), dpi=150)
+    ax.plot(closes, marker="o")
+    ax.set_xticks([0, len(closes) - 1])
+    ax.set_xticklabels([dates[0], dates[-1]])
+    ax.set_title("GHHF Price Graph")
+    ax.set_ylabel("GHHF Price")
+    buffer = BytesIO()
+    fig.savefig(buffer, format="png", bbox_inches="tight")
+    matplotlib.pyplot.close(fig)
+    buffer.seek(0)
+    return buffer.getvalue()
+
 price_history = fetch_ghhf_closes()
-# print(price_history)
+print(price_history)
 
 if len(price_history) < 22:
     print("Not enough data collected")
@@ -72,6 +97,32 @@ else:
         f"Latest Close: {latest_close} as of {price_history[-1][0]}"
     )
 
+    price_graph = create_email_chart(price_history)
+    image_id = make_msgid()     #unique ID string for the graph image
+    clean_cid = image_id.strip("<>")
+
+    html_body = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 600px; color: #111;">
+        <div style="font-size: 36px; font-weight: bold; margin-bottom: 8px;">
+            Buy: ${order_info['buy_aud']} AUD
+        </div>
+        <div style="font-size: 15px; color: #444; margin-bottom: 16px;">
+            Multiplier: X{round(order_info['multiplier'], 2)} &bull;
+            21D Return: {round(percentage_return, 2)}% &bull;
+            Latest Close: ${latest_close} ({price_history[-1][0]})
+        </div>
+        <img src="cid:{clean_cid}" alt="GHHF 21-day price chart" style="max-width: 100%; height: auto; display: block;" />
+    </div>
+    """
+
+    email_msg.add_alternative(html_body, subtype="html")
+    email_msg.get_payload()[-1].add_related(
+        price_graph,
+        maintype="image",
+        subtype="png",
+        cid=image_id,
+    )
+    
     with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
         server.login(gmail_user, gmail_password)
         server.send_message(email_msg)
