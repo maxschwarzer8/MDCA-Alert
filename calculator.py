@@ -10,6 +10,7 @@ import smtplib
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot
+import matplotlib.ticker
 from io import BytesIO
 from email.utils import make_msgid
 
@@ -62,12 +63,37 @@ def create_email_chart(price_history):
     for row in recent_prices:
         dates.append(row[0])
         closes.append(row[1])
-    fig, ax = matplotlib.pyplot.subplots(figsize=(6, 2.4), dpi=150)
-    ax.plot(closes, marker="o")
-    ax.set_xticks([0, len(closes) - 1])
-    ax.set_xticklabels([dates[0], dates[-1]])
-    ax.set_title("GHHF Price Graph")
-    ax.set_ylabel("GHHF Price")
+    fig, ax = matplotlib.pyplot.subplots(figsize=(6.4, 2.6), dpi=150)
+    fig.patch.set_facecolor("white")
+    ax.set_facecolor("white")
+
+    is_up = closes[-1] >= closes[0]
+    line_color = "#16a34a" if is_up else "#dc2626"
+    fill_color = "#bbf7d0" if is_up else "#fecaca"
+    x_vals = list(range(len(closes)))
+
+    ax.plot(x_vals, closes, color=line_color, linewidth=2.0, marker="o", markersize=3.5)
+    ax.fill_between(x_vals, closes, min(closes) * 0.995, color=fill_color, alpha=0.25)
+
+    low_pad = (max(closes) - min(closes)) * 0.15 or 0.1
+    ax.set_ylim(min(closes) - low_pad, max(closes) + low_pad)
+
+    mid_idx = len(closes) // 2
+    ax.set_xticks([0, mid_idx, len(closes) - 1])
+    ax.set_xticklabels([dates[0], dates[mid_idx], dates[-1]], fontsize=8.5, color="#555555")
+    ax.tick_params(axis="y", labelsize=8.5, colors="#555555")
+    ax.yaxis.set_major_formatter(matplotlib.ticker.FormatStrFormatter("$%.2f"))
+
+    ax.grid(axis="y", linestyle="--", linewidth=0.6, alpha=0.4, color="#9ca3af")
+    ax.set_axisbelow(True)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.spines["left"].set_color("#d1d5db")
+    ax.spines["bottom"].set_color("#d1d5db")
+
+    ax.set_title("GHHF.AX — 21-Day Close (AUD)", loc="left", fontsize=10.5, fontweight="bold", color="#111827", pad=10)
+    ax.set_ylabel("Price (AUD)", fontsize=8.5, color="#555555")
+
     buffer = BytesIO()
     fig.savefig(buffer, format="png", bbox_inches="tight")
     matplotlib.pyplot.close(fig)
@@ -96,10 +122,6 @@ else:
         f"21D Return: {round(percentage_return, 2)}%\n"
         f"Latest Close: {latest_close} as of {price_history[-1][0]}"
     )
-
-    price_graph = create_email_chart(price_history)
-    image_id = make_msgid()     #unique ID string for the graph image
-    clean_cid = image_id.strip("<>")
 
     price_graph = create_email_chart(price_history)
     image_id = make_msgid()     #unique ID string for the graph image
