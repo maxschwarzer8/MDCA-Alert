@@ -92,7 +92,7 @@ else:
     email_msg["Subject"] = f"GHHF.AX: ${order_info['buy_aud']}"
     email_msg.set_content(
         f"Buy: ${order_info['buy_aud']}\n"
-        f"Multiplier: x{round(order_info['multiplier'], 2)}\n"
+        f"Multiplier: X{round(order_info['multiplier'], 2)}\n"
         f"21D Return: {round(percentage_return, 2)}%\n"
         f"Latest Close: {latest_close} as of {price_history[-1][0]}"
     )
