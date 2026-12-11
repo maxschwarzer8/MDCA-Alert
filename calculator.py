@@ -109,7 +109,7 @@ else:
         <div style="font-size: 15px; color: #444; margin-bottom: 16px;">
             Multiplier: X{round(order_info['multiplier'], 2)} &bull;
             21D Return: {round(percentage_return, 2)}% &bull;
-            Latest Close: ${latest_close} ({price_history[-1][0]})
+            Latest Close: ${round(latest_close), 2} ({price_history[-1][0]})
         </div>
         <img src="cid:{clean_cid}" alt="GHHF 21-day price chart" style="max-width: 100%; height: auto; display: block;" />
     </div>
