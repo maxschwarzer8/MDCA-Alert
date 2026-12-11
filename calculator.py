@@ -101,6 +101,10 @@ else:
     image_id = make_msgid()     #unique ID string for the graph image
     clean_cid = image_id.strip("<>")
 
+    price_graph = create_email_chart(price_history)
+    image_id = make_msgid()     #unique ID string for the graph image
+    clean_cid = image_id.strip("<>")
+
     html_body = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; color: #111;">
         <div style="font-size: 36px; font-weight: bold; margin-bottom: 8px;">
@@ -109,7 +113,7 @@ else:
         <div style="font-size: 15px; color: #444; margin-bottom: 16px;">
             Multiplier: X{round(order_info['multiplier'], 2)} &bull;
             21D Return: {round(percentage_return, 2)}% &bull;
-            Latest Close: ${round(latest_close), 2} ({price_history[-1][0]})
+            Latest Close: ${round(latest_close, 2)} ({price_history[-1][0]})
         </div>
         <img src="cid:{clean_cid}" alt="GHHF 21-day price chart" style="max-width: 100%; height: auto; display: block;" />
     </div>
