@@ -22,7 +22,7 @@ print(gmail_user)
     
 
 def fetch_ghhf_closes():
-    url = "https://query1.finance.yahoo.com/v8/finance/chart/GHHF.AX?range=45d&interval=1d"
+    url = "https://query1.finance.yahoo.com/v8/finance/chart/GHHF.AX?range=1y&interval=1d"
     resp = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=15)
     resp.raise_for_status()
     data = resp.json()
@@ -41,19 +41,21 @@ def fetch_ghhf_closes():
         clean_data.append((date_string, float(close)))
     return clean_data
 
-def calculate_df_order(latest_close, prev_21d_close):
-    base_aud = 50.0
+def calculate_df_order(latest_close, prev_21d_close, sma_200):
+    base_aud = 60.0
     return_21d = (latest_close - prev_21d_close) / prev_21d_close 
-    sensitivity = 40.0 
+    sensitivity = 40.0 if latest_close >= sma_200 else 15.0
 
     raw_multi = 1.0 - (sensitivity * return_21d)
     multi = min(6.0, max(1.0, raw_multi))
-    buy_aud = round(base_aud * multi, 2)
+    buy_aud = min(300.0, round(base_aud * multi, 2))
 
     return {
         "return_21d": round(return_21d, 4),
         "multiplier": multi,
         "buy_aud": buy_aud,
+        "sensitivity": sensitivity,
+        "sma_200": round(sma_200, 2),
     }
 
 def create_email_chart(price_history):
@@ -103,15 +105,16 @@ def create_email_chart(price_history):
 price_history = fetch_ghhf_closes()
 print(price_history)
 
-if len(price_history) < 22:
+if len(price_history) < 200:
     print("Not enough data collected")
 else:
     latest_close = price_history[-1][1]
     past_close = price_history[-22][1]
+    sma_200 = sum(row[1] for row in price_history[-200:]) / 200.0
     percentage_return = ((latest_close - past_close)/past_close)*100
     print(round(percentage_return, 2))
-    order_info = calculate_df_order(latest_close, past_close)
-    print("Buy", order_info["buy_aud"], "Multiplier:", round(order_info["multiplier"], 2), "Previous 21 Days Return", percentage_return)
+    order_info = calculate_df_order(latest_close, past_close, sma_200)
+    print("Buy", order_info["buy_aud"], "Multiplier:", round(order_info["multiplier"], 2), "Sensitivity:", order_info["sensitivity"], "SMA200:", order_info["sma_200"], "Previous 21 Days Return", percentage_return)
     email_msg = EmailMessage()
     email_msg["From"] = gmail_user
     email_msg["To"] = "macko.smacko88@gmail.com"
@@ -120,6 +123,7 @@ else:
         f"Buy: ${order_info['buy_aud']}\n"
         f"Multiplier: X{round(order_info['multiplier'], 2)}\n"
         f"21D Return: {round(percentage_return, 2)}%\n"
+        f"Sensitivity: {order_info['sensitivity']} (200-SMA: ${order_info['sma_200']})\n"
         f"Latest Close: {latest_close} as of {price_history[-1][0]}"
     )
 
@@ -135,6 +139,7 @@ else:
         <div style="font-size: 15px; color: #444; margin-bottom: 16px;">
             Multiplier: X{round(order_info['multiplier'], 2)} &bull;
             21D Return: {round(percentage_return, 2)}% &bull;
+            A={order_info['sensitivity']} (200-SMA: ${order_info['sma_200']}) &bull;
             Latest Close: ${round(latest_close, 2)} ({price_history[-1][0]})
         </div>
         <img src="cid:{clean_cid}" alt="GHHF 21-day price chart" style="max-width: 100%; height: auto; display: block;" />
