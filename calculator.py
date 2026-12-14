@@ -221,6 +221,7 @@ def main():
 
             base_aud = float(sub.get("base_aud") or 60.0)
             cap_aud = float(sub.get("cap_aud") or 300.0)
+            frequency_label = (sub.get("frequency") or "weekly").strip().capitalize()
             order_info = calculate_df_order(
                 latest_close,
                 price_history[-22][1],
@@ -230,6 +231,13 @@ def main():
             )
 
             currency_code = "AUD" if ticker.endswith(".AX") else "USD"
+            buy_formatted = f"{order_info['buy_aud']:,.2f}"
+            multi_formatted = f"{round(order_info['multiplier'], 2)}x"
+            ret_21d_formatted = f"{round(percentage_return, 2):+.2f}%"
+            sma_200_formatted = f"${order_info['sma_200']:,.2f}"
+            latest_close_formatted = f"${round(latest_close, 2):,.2f}"
+            trend_label = "Above 200-SMA (A=40)" if latest_close >= sma_200 else "Below 200-SMA (A=15)"
+
             print(
                 "Buy", order_info["buy_aud"], currency_code,
                 "Multiplier:", round(order_info["multiplier"], 2),
@@ -244,33 +252,76 @@ def main():
             email_msg = EmailMessage()
             email_msg["From"] = gmail_user
             email_msg["To"] = sub["email"]
-            email_msg["Subject"] = f"{ticker}: ${order_info['buy_aud']} {currency_code}"
+            email_msg["Subject"] = f"{ticker} {frequency_label} Alert: ${buy_formatted} {currency_code}"
+            email_msg["List-Unsubscribe"] = f"<{unsub_url}>"
             email_msg.set_content(
-                f"Buy: ${order_info['buy_aud']} {currency_code}\n"
-                f"Multiplier: X{round(order_info['multiplier'], 2)}\n"
-                f"21D Return: {round(percentage_return, 2)}%\n"
-                f"Sensitivity: {order_info['sensitivity']} (200-SMA: ${order_info['sma_200']})\n"
-                f"Latest Close: ${round(latest_close, 2)} as of {price_history[-1][0]}\n\n"
-                f"Unsubscribe: {unsub_url}"
+                f"MDCA {frequency_label} Alert — {ticker}\n"
+                f"Scheduled midday run (12:00 PM AEST)\n\n"
+                f"Suggested Buy: ${buy_formatted} {currency_code}\n"
+                f"Multiplier: {multi_formatted} (Base ${base_aud:,.2f}, Cap ${cap_aud:,.2f})\n"
+                f"21-Day Return: {ret_21d_formatted}\n"
+                f"Regime: {trend_label}\n"
+                f"Latest Close: {latest_close_formatted} ({currency_code}) as of {price_history[-1][0]}\n"
+                f"200-Day SMA: {sma_200_formatted} ({currency_code})\n\n"
+                f"Manage / Unsubscribe: {unsub_url}"
             )
 
             image_id = make_msgid()
             clean_cid = image_id.strip("<>")
 
             html_body = f"""
-            <div style="font-family: Arial, sans-serif; max-width: 600px; color: #111;">
-                <div style="font-size: 36px; font-weight: bold; margin-bottom: 8px;">
-                    Buy: ${order_info['buy_aud']} {currency_code}
-                </div>
-                <div style="font-size: 15px; color: #444; margin-bottom: 16px;">
-                    Multiplier: X{round(order_info['multiplier'], 2)} &bull;
-                    21D Return: {round(percentage_return, 2)}% &bull;
-                    A={order_info['sensitivity']} (200-SMA: ${order_info['sma_200']}) &bull;
-                    Latest Close: ${round(latest_close, 2)} ({price_history[-1][0]})
-                </div>
-                <img src="cid:{clean_cid}" alt="{ticker} 21-day price chart" style="max-width: 100%; height: auto; display: block;" />
-                <div style="margin-top: 16px; font-size: 12px; color: #666;">
-                    <a href="{unsub_url}" style="color: #666;">Unsubscribe from alerts</a>
+            <div style="background-color: #f3f4f6; padding: 24px 12px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; color: #111827;">
+                <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden;">
+                    <div style="background-color: #0f172a; padding: 18px 24px; color: #ffffff;">
+                        <div style="font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: #93c5fd; font-weight: 600;">
+                            MDCA {frequency_label} Alert &bull; Midday (12:00 PM AEST)
+                        </div>
+                        <div style="font-size: 20px; font-weight: 700; margin-top: 4px;">
+                            {ticker}
+                        </div>
+                    </div>
+
+                    <div style="padding: 24px;">
+                        <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px 20px; margin-bottom: 20px;">
+                            <div style="font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600;">
+                                Suggested Buy Order
+                            </div>
+                            <div style="font-size: 34px; font-weight: 800; color: #0f172a; margin-top: 4px; line-height: 1.15;">
+                                ${buy_formatted} <span style="font-size: 16px; font-weight: 600; color: #475569;">{currency_code}</span>
+                            </div>
+                            <div style="font-size: 13px; color: #475569; margin-top: 6px;">
+                                Multiplier <strong>{multi_formatted}</strong> &bull; {trend_label}
+                            </div>
+                        </div>
+
+                        <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 14px;">
+                            <tr>
+                                <td style="padding: 8px 0; color: #64748b; border-bottom: 1px solid #f1f5f9;">21-Day Return</td>
+                                <td style="padding: 8px 0; color: #0f172a; font-weight: 600; text-align: right; border-bottom: 1px solid #f1f5f9;">{ret_21d_formatted}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 8px 0; color: #64748b; border-bottom: 1px solid #f1f5f9;">Latest Close ({price_history[-1][0]})</td>
+                                <td style="padding: 8px 0; color: #0f172a; font-weight: 600; text-align: right; border-bottom: 1px solid #f1f5f9;">{latest_close_formatted} {currency_code}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 8px 0; color: #64748b; border-bottom: 1px solid #f1f5f9;">200-Day SMA</td>
+                                <td style="padding: 8px 0; color: #0f172a; font-weight: 600; text-align: right; border-bottom: 1px solid #f1f5f9;">{sma_200_formatted} {currency_code}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 8px 0; color: #64748b;">Base / Cap</td>
+                                <td style="padding: 8px 0; color: #0f172a; font-weight: 600; text-align: right;">${base_aud:,.2f} / ${cap_aud:,.2f} AUD</td>
+                            </tr>
+                        </table>
+
+                        <div style="margin-bottom: 20px; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px; background-color: #ffffff;">
+                            <img src="cid:{clean_cid}" alt="{ticker} 21-day price chart" style="max-width: 100%; width: 100%; height: auto; display: block; border-radius: 6px;" />
+                        </div>
+
+                        <div style="font-size: 12px; color: #6b7280; line-height: 1.5; border-top: 1px solid #e5e7eb; padding-top: 14px;">
+                            Informational sizing model only, not financial advice.
+                            <a href="{unsub_url}" style="color: #2563eb; text-decoration: underline;">Unsubscribe</a>
+                        </div>
+                    </div>
                 </div>
             </div>
             """
@@ -281,10 +332,13 @@ def main():
                 maintype="image",
                 subtype="png",
                 cid=image_id,
+                disposition="inline",
+                filename=f"{ticker.lower()}_21d.png",
             )
 
             server.send_message(email_msg)
             print(f"Email has been sent to {sub['email']}!")
+
 
 if __name__ == "__main__":
     main()
