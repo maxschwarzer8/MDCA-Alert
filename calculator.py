@@ -179,6 +179,8 @@ def main():
     if not gmail_user or not gmail_password:
         sys.exit("Missing GMAIL_USER or GMAIL_PASSWORD")
 
+    sender_domain = gmail_user.split("@")[-1] if "@" in gmail_user else "gmail.com"
+
     market_cache = {}
     for sub in due_subscribers:
         ticker = resolve_and_heal_ticker(supabase, sub)
@@ -266,7 +268,7 @@ def main():
                 f"Manage / Unsubscribe: {unsub_url}"
             )
 
-            image_id = make_msgid()
+            image_id = make_msgid(domain=sender_domain)
             clean_cid = image_id.strip("<>")
 
             html_body = f"""
@@ -333,7 +335,6 @@ def main():
                 subtype="png",
                 cid=image_id,
                 disposition="inline",
-                filename=f"{ticker.lower()}_21d.png",
             )
 
             server.send_message(email_msg)
