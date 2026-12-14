@@ -926,7 +926,11 @@
         if (error) throw error;
 
         formStatus.className = "banner success";
-        formStatus.textContent = `Active: ${email} subscribed to ${ticker} (${frequency}, $${base_aud} base / $${cap_aud} cap).`;
+        formStatus.innerHTML =
+          `Active: ${email} subscribed to ${ticker} (${frequency}, $${base_aud} base / $${cap_aud} cap).` +
+          `<div style="font-size: 12px; color: var(--ink-secondary); margin-top: 6px;">` +
+          `Check your <strong>Spam</strong> or <strong>Junk</strong> folder if your welcome email doesn't appear within a minute—and mark it as <strong>Not spam</strong> so future midday alerts land in your inbox.` +
+          `</div>`;
         signupForm.reset();
         tickerInput.value = ticker;
         baseInput.value = base_aud;
