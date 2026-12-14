@@ -14,7 +14,7 @@ import matplotlib.ticker
 from io import BytesIO
 from email.utils import make_msgid
 from supabase import create_client
-
+pages_url = "https://maxschwarzer8.github.io/MDCA-Alert/"
 supabase_url = os.getenv("SUPABASE_URL")
 supabase_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
 if not supabase_url or not supabase_key:
