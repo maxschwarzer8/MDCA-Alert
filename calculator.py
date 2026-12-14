@@ -13,16 +13,43 @@ import matplotlib.pyplot
 import matplotlib.ticker
 from io import BytesIO
 from email.utils import make_msgid
+from supabase import create_client
+
+supabase_url = os.getenv("SUPABASE_URL")
+supabase_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
+if not supabase_url or not supabase_key:
+    sys.exit()
+
+supabase = create_client(supabase_url, supabase_key)
+response = supabase.table("subscribers").select("*").eq("active", True).execute()
+subscribers = response.data
+print(subscribers)
+
+today = dt.datetime.now(ZoneInfo("Australia/Brisbane")).date()
+week_num = today.isocalendar().week
+due_subscribers = []
+for sub in subscribers:
+    frequency = (sub.get("frequency") or "weekly").strip().lower()
+    if frequency == "weekly":
+        due_subscribers.append(sub)
+    elif frequency == "fortnightly" and week_num % 2 == 0:
+        due_subscribers.append(sub)
+    elif frequency == "monthly" and today.day <= 7:
+        due_subscribers.append(sub)
+if not due_subscribers:
+    print("No subscribers due today.")
+    sys.exit()
 
 gmail_user = os.environ.get("GMAIL_USER")
 gmail_password = os.environ.get("GMAIL_PASSWORD")
 if not gmail_user or not gmail_password:
     sys.exit()
 print(gmail_user)
-    
 
-def fetch_ghhf_closes():
-    url = "https://query1.finance.yahoo.com/v8/finance/chart/GHHF.AX?range=1y&interval=1d"
+
+def fetch_closes(ticker):
+    clean_ticker = ticker.strip().upper()
+    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{clean_ticker}?range=1y&interval=1d"
     resp = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=15)
     resp.raise_for_status()
     data = resp.json()
@@ -41,14 +68,14 @@ def fetch_ghhf_closes():
         clean_data.append((date_string, float(close)))
     return clean_data
 
-def calculate_df_order(latest_close, prev_21d_close, sma_200):
-    base_aud = 60.0
-    return_21d = (latest_close - prev_21d_close) / prev_21d_close 
+
+def calculate_df_order(latest_close, prev_21d_close, sma_200, base_aud=60.0, cap_aud=300.0):
+    return_21d = (latest_close - prev_21d_close) / prev_21d_close
     sensitivity = 40.0 if latest_close >= sma_200 else 15.0
 
     raw_multi = 1.0 - (sensitivity * return_21d)
     multi = min(6.0, max(1.0, raw_multi))
-    buy_aud = min(300.0, round(base_aud * multi, 2))
+    buy_aud = min(cap_aud, round(base_aud * multi, 2))
 
     return {
         "return_21d": round(return_21d, 4),
@@ -58,7 +85,8 @@ def calculate_df_order(latest_close, prev_21d_close, sma_200):
         "sma_200": round(sma_200, 2),
     }
 
-def create_email_chart(price_history):
+
+def create_email_chart(price_history, ticker="GHHF.AX"):
     recent_prices = price_history[-21:]
     dates = []
     closes = []
@@ -93,7 +121,7 @@ def create_email_chart(price_history):
     ax.spines["left"].set_color("#d1d5db")
     ax.spines["bottom"].set_color("#d1d5db")
 
-    ax.set_title("GHHF.AX — 21-Day Close (AUD)", loc="left", fontsize=10.5, fontweight="bold", color="#111827", pad=10)
+    ax.set_title(f"{ticker} — 21-Day Close (AUD)", loc="left", fontsize=10.5, fontweight="bold", color="#111827", pad=10)
     ax.set_ylabel("Price (AUD)", fontsize=8.5, color="#555555")
 
     buffer = BytesIO()
@@ -102,59 +130,101 @@ def create_email_chart(price_history):
     buffer.seek(0)
     return buffer.getvalue()
 
-price_history = fetch_ghhf_closes()
-print(price_history)
 
-if len(price_history) < 200:
-    print("Not enough data collected")
-else:
-    latest_close = price_history[-1][1]
-    past_close = price_history[-22][1]
-    sma_200 = sum(row[1] for row in price_history[-200:]) / 200.0
-    percentage_return = ((latest_close - past_close)/past_close)*100
-    print(round(percentage_return, 2))
-    order_info = calculate_df_order(latest_close, past_close, sma_200)
-    print("Buy", order_info["buy_aud"], "Multiplier:", round(order_info["multiplier"], 2), "Sensitivity:", order_info["sensitivity"], "SMA200:", order_info["sma_200"], "Previous 21 Days Return", percentage_return)
-    email_msg = EmailMessage()
-    email_msg["From"] = gmail_user
-    email_msg["To"] = "macko.smacko88@gmail.com"
-    email_msg["Subject"] = f"GHHF.AX: ${order_info['buy_aud']}"
-    email_msg.set_content(
-        f"Buy: ${order_info['buy_aud']}\n"
-        f"Multiplier: X{round(order_info['multiplier'], 2)}\n"
-        f"21D Return: {round(percentage_return, 2)}%\n"
-        f"Sensitivity: {order_info['sensitivity']} (200-SMA: ${order_info['sma_200']})\n"
-        f"Latest Close: {latest_close} as of {price_history[-1][0]}"
-    )
+market_cache = {}
+for sub in due_subscribers:
+    ticker = (sub.get("ticker") or "GHHF.AX").strip().upper()
+    if ticker in market_cache:
+        continue
+    try:
+        price_history = fetch_closes(ticker)
+        if len(price_history) < 200:
+            print(f"Not enough data collected for {ticker}")
+            continue
+        latest_close = price_history[-1][1]
+        past_close = price_history[-22][1]
+        sma_200 = sum(row[1] for row in price_history[-200:]) / 200.0
+        percentage_return = ((latest_close - past_close) / past_close) * 100
+        price_graph = create_email_chart(price_history, ticker)
+        market_cache[ticker] = {
+            "price_history": price_history,
+            "latest_close": latest_close,
+            "sma_200": sma_200,
+            "percentage_return": percentage_return,
+            "price_graph": price_graph,
+        }
+    except Exception as e:
+        print(f"Error fetching {ticker}: {e}")
 
-    price_graph = create_email_chart(price_history)
-    image_id = make_msgid()     #unique ID string for the graph image
-    clean_cid = image_id.strip("<>")
+with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
+    server.login(gmail_user, gmail_password)
+    for sub in due_subscribers:
+        ticker = (sub.get("ticker") or "GHHF.AX").strip().upper()
+        cached = market_cache.get(ticker)
+        if not cached:
+            continue
 
-    html_body = f"""
-    <div style="font-family: Arial, sans-serif; max-width: 600px; color: #111;">
-        <div style="font-size: 36px; font-weight: bold; margin-bottom: 8px;">
-            Buy: ${order_info['buy_aud']} AUD
+        price_history = cached["price_history"]
+        latest_close = cached["latest_close"]
+        sma_200 = cached["sma_200"]
+        percentage_return = cached["percentage_return"]
+        price_graph = cached["price_graph"]
+
+        base_aud = float(sub.get("base_aud") or 60.0)
+        cap_aud = float(sub.get("cap_aud") or 300.0)
+        order_info = calculate_df_order(
+            latest_close,
+            price_history[-22][1],
+            sma_200,
+            base_aud,
+            cap_aud,
+        )
+
+        print(
+            "Buy", order_info["buy_aud"],
+            "Multiplier:", round(order_info["multiplier"], 2),
+            "Sensitivity:", order_info["sensitivity"],
+            "SMA200:", order_info["sma_200"],
+            "Previous 21 Days Return", percentage_return,
+        )
+
+        email_msg = EmailMessage()
+        email_msg["From"] = gmail_user
+        email_msg["To"] = sub["email"]
+        email_msg["Subject"] = f"{ticker}: ${order_info['buy_aud']}"
+        email_msg.set_content(
+            f"Buy: ${order_info['buy_aud']}\n"
+            f"Multiplier: X{round(order_info['multiplier'], 2)}\n"
+            f"21D Return: {round(percentage_return, 2)}%\n"
+            f"Sensitivity: {order_info['sensitivity']} (200-SMA: ${order_info['sma_200']})\n"
+            f"Latest Close: {latest_close} as of {price_history[-1][0]}"
+        )
+
+        image_id = make_msgid()
+        clean_cid = image_id.strip("<>")
+
+        html_body = f"""
+        <div style="font-family: Arial, sans-serif; max-width: 600px; color: #111;">
+            <div style="font-size: 36px; font-weight: bold; margin-bottom: 8px;">
+                Buy: ${order_info['buy_aud']} AUD
+            </div>
+            <div style="font-size: 15px; color: #444; margin-bottom: 16px;">
+                Multiplier: X{round(order_info['multiplier'], 2)} &bull;
+                21D Return: {round(percentage_return, 2)}% &bull;
+                A={order_info['sensitivity']} (200-SMA: ${order_info['sma_200']}) &bull;
+                Latest Close: ${round(latest_close, 2)} ({price_history[-1][0]})
+            </div>
+            <img src="cid:{clean_cid}" alt="{ticker} 21-day price chart" style="max-width: 100%; height: auto; display: block;" />
         </div>
-        <div style="font-size: 15px; color: #444; margin-bottom: 16px;">
-            Multiplier: X{round(order_info['multiplier'], 2)} &bull;
-            21D Return: {round(percentage_return, 2)}% &bull;
-            A={order_info['sensitivity']} (200-SMA: ${order_info['sma_200']}) &bull;
-            Latest Close: ${round(latest_close, 2)} ({price_history[-1][0]})
-        </div>
-        <img src="cid:{clean_cid}" alt="GHHF 21-day price chart" style="max-width: 100%; height: auto; display: block;" />
-    </div>
-    """
+        """
 
-    email_msg.add_alternative(html_body, subtype="html")
-    email_msg.get_payload()[-1].add_related(
-        price_graph,
-        maintype="image",
-        subtype="png",
-        cid=image_id,
-    )
-    
-    with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
-        server.login(gmail_user, gmail_password)
+        email_msg.add_alternative(html_body, subtype="html")
+        email_msg.get_payload()[-1].add_related(
+            price_graph,
+            maintype="image",
+            subtype="png",
+            cid=image_id,
+        )
+
         server.send_message(email_msg)
-        print("Email has been sent!")
+        print(f"Email has been sent to {sub['email']}!")
