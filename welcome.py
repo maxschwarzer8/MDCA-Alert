@@ -85,7 +85,8 @@ def build_welcome_message(sub: dict, ticker: str, cached: dict, gmail_user: str)
         f"Unsubscribe: {unsub_url}"
     )
 
-    image_id = make_msgid()
+    sender_domain = gmail_user.split("@")[-1] if "@" in gmail_user else "gmail.com"
+    image_id = make_msgid(domain=sender_domain)
     clean_cid = image_id.strip("<>")
 
     html_body = f"""
@@ -157,7 +158,6 @@ def build_welcome_message(sub: dict, ticker: str, cached: dict, gmail_user: str)
         subtype="png",
         cid=image_id,
         disposition="inline",
-        filename=f"{ticker.lower()}_21d.png",
     )
     return email_msg
 
