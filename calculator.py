@@ -14,6 +14,7 @@ import matplotlib.ticker
 from io import BytesIO
 from email.utils import make_msgid
 from supabase import create_client
+
 pages_url = "https://maxschwarzer8.github.io/MDCA-Alert/"
 supabase_url = os.getenv("SUPABASE_URL")
 supabase_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
@@ -188,6 +189,9 @@ with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
             "Previous 21 Days Return", percentage_return,
         )
 
+        token = sub.get("unsubscribe_token") or ""
+        unsub_url = f"{pages_url}?unsubscribe={token}"
+
         email_msg = EmailMessage()
         email_msg["From"] = gmail_user
         email_msg["To"] = sub["email"]
@@ -197,7 +201,8 @@ with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
             f"Multiplier: X{round(order_info['multiplier'], 2)}\n"
             f"21D Return: {round(percentage_return, 2)}%\n"
             f"Sensitivity: {order_info['sensitivity']} (200-SMA: ${order_info['sma_200']})\n"
-            f"Latest Close: {latest_close} as of {price_history[-1][0]}"
+            f"Latest Close: {latest_close} as of {price_history[-1][0]}\n\n"
+            f"Unsubscribe: {unsub_url}"
         )
 
         image_id = make_msgid()
@@ -215,6 +220,9 @@ with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
                 Latest Close: ${round(latest_close, 2)} ({price_history[-1][0]})
             </div>
             <img src="cid:{clean_cid}" alt="{ticker} 21-day price chart" style="max-width: 100%; height: auto; display: block;" />
+            <div style="margin-top: 16px; font-size: 12px; color: #666;">
+                <a href="{unsub_url}" style="color: #666;">Unsubscribe from alerts</a>
+            </div>
         </div>
         """
 
