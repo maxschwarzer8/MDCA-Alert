@@ -29,7 +29,7 @@
       --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -332,12 +332,29 @@
       margin-bottom: 16px;
     }
 
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+
     label {
       display: block;
       font-size: 12.5px;
       font-weight: 500;
       color: var(--ink-secondary);
       margin-bottom: 6px;
+    }
+
+    .label-row label {
+      margin-bottom: 0;
+    }
+
+    .field-hint-inline {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--accent);
     }
 
     input[type="email"],
@@ -364,13 +381,70 @@
 
     input:focus,
     select:focus {
-      border-color: var(--border-strong);
+      border-color: var(--accent);
+    }
+
+    .search-preview {
+      margin-top: 7px;
+      padding: 8px 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+    }
+
+    .search-preview strong {
+      color: var(--ink);
+      font-family: var(--font-mono);
+    }
+
+    .search-matches {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .match-btn {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      text-align: left;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 5px 8px;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    .match-btn:hover {
+      border-color: var(--accent-border);
+      color: var(--ink);
+    }
+
+    .match-sym {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .chips-label {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 8px;
     }
 
     .chips {
       display: flex;
       gap: 6px;
-      margin-top: 8px;
+      margin-top: 5px;
       flex-wrap: wrap;
     }
 
@@ -478,7 +552,7 @@
         <span class="brand-dot"></span>
         <span>MDCA // DIP &amp; FILL</span>
       </a>
-      <span class="header-meta">ASX &bull; AEST SCHEDULE</span>
+      <span class="header-meta">ASX &amp; GLOBAL &bull; AEST SCHEDULE</span>
     </div>
   </header>
 
@@ -503,7 +577,7 @@
           <div class="kicker">Rule-Based Position Sizing</div>
           <h1>Automated pullback sizing with a 200-SMA regime filter.</h1>
           <p class="lead">
-            Calculates your exact AUD parcel ahead of execution using trailing 21-day returns and long-term trend confirmation. Sent only on your chosen schedule.
+            Calculates your exact parcel ahead of execution using trailing 21-day returns and long-term trend confirmation. Sent only on your chosen schedule.
           </p>
 
           <div class="panel">
@@ -575,10 +649,25 @@
             </div>
 
             <div class="field">
-              <label for="ticker">Ticker Symbol</label>
-              <input type="text" id="ticker" name="ticker" class="mono-field" value="GHHF.AX" required />
+              <div class="label-row">
+                <label for="ticker">ETF or Stock Search / Ticker</label>
+                <span class="field-hint-inline">Type &amp; search any ticker</span>
+              </div>
+              <input
+                type="text"
+                id="ticker"
+                name="ticker"
+                class="mono-field"
+                value="GHHF.AX"
+                placeholder="Type any ETF/stock or name (e.g. DHHF, GHHF.AX, SPY)..."
+                autocomplete="off"
+                required
+              />
+              <div id="ticker-preview" class="search-preview">Searching ticker...</div>
+              <div class="chips-label">Quick presets (or type your own above):</div>
               <div class="chips">
                 <button type="button" class="chip" data-ticker="GHHF.AX">GHHF.AX</button>
+                <button type="button" class="chip" data-ticker="DHHF.AX">DHHF.AX</button>
                 <button type="button" class="chip" data-ticker="VAS.AX">VAS.AX</button>
                 <button type="button" class="chip" data-ticker="VGS.AX">VGS.AX</button>
                 <button type="button" class="chip" data-ticker="NDQ.AX">NDQ.AX</button>
@@ -680,13 +769,115 @@
 
     updatePreview();
 
-    // Ticker Presets
+    // Live ETF / Stock Search & Resolution
     const tickerInput = document.getElementById("ticker");
+    const previewEl = document.getElementById("ticker-preview");
+    let resolvedSymbol = (tickerInput.value || "GHHF.AX").trim().toUpperCase();
+    let debounceTimer = null;
+    let lookupSeq = 0;
+
+    function formatFallbackSymbol(clean) {
+      return clean.includes(".") ? clean : `${clean}.AX`;
+    }
+
+    function selectCandidate(symbol, name, exchange) {
+      resolvedSymbol = symbol.toUpperCase();
+      tickerInput.value = resolvedSymbol;
+      const label = [name, exchange].filter(Boolean).join(" · ");
+      previewEl.innerHTML = `Selected: <strong>${resolvedSymbol}</strong>${label ? ` — ${label}` : ""}`;
+    }
+
+    async function lookupTicker(raw) {
+      const seq = ++lookupSeq;
+      const clean = (raw || "").trim().toUpperCase();
+
+      if (!clean) {
+        resolvedSymbol = "GHHF.AX";
+        previewEl.textContent = "Type a ticker or ETF name (e.g. DHHF, VAS, SPY) to search.";
+        return;
+      }
+
+      previewEl.textContent = `Searching Yahoo Finance for "${clean}"...`;
+
+      try {
+        const searchUrl = `https://query1.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(clean)}&quotesCount=6&newsCount=0`;
+        const proxyUrl = `https://corsproxy.io/?${encodeURIComponent(searchUrl)}`;
+        const res = await fetch(proxyUrl);
+        if (!res.ok) throw new Error("Search request failed");
+        const data = await res.json();
+        if (seq !== lookupSeq) return;
+
+        const quotes = (data.quotes || []).filter(
+          (q) => q.symbol && (q.quoteType === "ETF" || q.quoteType === "EQUITY")
+        );
+
+        if (!quotes.length) {
+          resolvedSymbol = formatFallbackSymbol(clean);
+          previewEl.innerHTML = `No match list returned — will resolve <strong>${resolvedSymbol}</strong> on run.`;
+          return;
+        }
+
+        const exactSuffix = clean.includes(".")
+          ? quotes.find((q) => q.symbol.toUpperCase() === clean)
+          : null;
+        const axMatch = quotes.find((q) => q.symbol.toUpperCase().endsWith(".AX"));
+        const primary = exactSuffix || axMatch || quotes[0];
+
+        resolvedSymbol = primary.symbol.toUpperCase();
+        const primaryName = primary.shortname || primary.longname || "";
+        const primaryExch = primary.exchDisp || primary.exchange || "";
+        const primaryMeta = [primaryName, primaryExch].filter(Boolean).join(" · ");
+
+        const alternatives = quotes
+          .filter((q) => q.symbol.toUpperCase() !== resolvedSymbol)
+          .slice(0, 3);
+
+        let html = `Matched: <strong>${resolvedSymbol}</strong>${primaryMeta ? ` — ${primaryMeta}` : ""}`;
+
+        if (alternatives.length) {
+          html += `<div class="search-matches">`;
+          for (const alt of alternatives) {
+            const altSym = alt.symbol.toUpperCase();
+            const altName = (alt.shortname || alt.longname || altSym).replace(/"/g, "&quot;");
+            const altExch = (alt.exchDisp || alt.exchange || "").replace(/"/g, "&quot;");
+            html += `<button type="button" class="match-btn" data-sym="${altSym}" data-name="${altName}" data-exch="${altExch}"><span><span class="match-sym">${altSym}</span> — ${altName}</span><span>${altExch || "Use"}</span></button>`;
+          }
+          html += `</div>`;
+        }
+
+        previewEl.innerHTML = html;
+
+        previewEl.querySelectorAll(".match-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            selectCandidate(btn.dataset.sym, btn.dataset.name, btn.dataset.exch);
+          });
+        });
+      } catch {
+        if (seq !== lookupSeq) return;
+        resolvedSymbol = formatFallbackSymbol(clean);
+        previewEl.innerHTML = `Will use <strong>${resolvedSymbol}</strong> (auto-resolved on alert run).`;
+      }
+    }
+
     document.querySelectorAll(".chip").forEach((chip) => {
       chip.addEventListener("click", () => {
-        tickerInput.value = chip.dataset.ticker;
+        const chosen = chip.dataset.ticker.toUpperCase();
+        tickerInput.value = chosen;
+        resolvedSymbol = chosen;
+        lookupTicker(chosen);
       });
     });
+
+    tickerInput.addEventListener("input", () => {
+      const current = tickerInput.value.trim().toUpperCase();
+      if (current) {
+        resolvedSymbol = formatFallbackSymbol(current);
+      }
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => lookupTicker(tickerInput.value), 300);
+    });
+
+    lookupTicker(tickerInput.value);
 
     // Signup Submission
     const signupForm = document.getElementById("signup-form");
@@ -699,14 +890,15 @@
       formStatus.textContent = "";
 
       const email = document.getElementById("email").value.trim().toLowerCase();
-      const ticker = tickerInput.value.trim().toUpperCase();
+      const rawTicker = tickerInput.value.trim().toUpperCase();
+      const ticker = resolvedSymbol || formatFallbackSymbol(rawTicker);
       const base_aud = parseFloat(baseInput.value);
       const cap_aud = parseFloat(capInput.value);
       const frequency = document.getElementById("frequency").value;
 
-      if (!ticker || ticker.includes("@")) {
+      if (!rawTicker || rawTicker.includes("@")) {
         formStatus.className = "banner error";
-        formStatus.textContent = "Enter a valid Yahoo Finance ticker symbol (e.g. GHHF.AX).";
+        formStatus.textContent = "Enter a valid Yahoo Finance ticker symbol or ETF name (e.g. GHHF.AX, DHHF).";
         return;
       }
 
@@ -740,6 +932,7 @@
         baseInput.value = base_aud;
         capInput.value = cap_aud;
         updatePreview();
+        lookupTicker(ticker);
       } catch (err) {
         formStatus.className = "banner error";
         formStatus.textContent = err.message || "Could not save subscription.";
