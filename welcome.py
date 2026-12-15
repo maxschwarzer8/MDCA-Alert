@@ -166,6 +166,15 @@ def build_welcome_message(sub: dict, ticker: str, cached: dict, gmail_user: str)
     return email_msg
 
 
+def mark_welcome_sent(supabase, sub: dict) -> None:
+    query = supabase.table("subscribers").update({"welcome_sent": True})
+    if sub.get("id") is not None:
+        query = query.eq("id", sub["id"])
+    else:
+        query = query.eq("email", sub["email"])
+    query.execute()
+
+
 def main():
     supabase_url = os.getenv("SUPABASE_URL")
     supabase_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
@@ -180,9 +189,15 @@ def main():
     target_email = os.getenv("TARGET_EMAIL", "").strip().lower()
 
     if send_all:
-        res = supabase.table("subscribers").select("*").eq("active", True).execute()
+        res = (
+            supabase.table("subscribers")
+            .select("*")
+            .eq("active", True)
+            .eq("welcome_sent", False)
+            .execute()
+        )
         recipients = res.data or []
-        print(f"Catch-up mode: {len(recipients)} active subscribers loaded.")
+        print(f"Catch-up mode: {len(recipients)} unsent active subscribers loaded.")
     elif target_email:
         res = (
             supabase.table("subscribers")
@@ -194,10 +209,27 @@ def main():
         )
         recipients = res.data or []
     else:
-        raw_payload = os.getenv("WEBHOOK_PAYLOAD", "{}")
-        payload = json.loads(raw_payload)
+        raw_payload = os.getenv("WEBHOOK_PAYLOAD", "{}").strip()
+        payload = json.loads(raw_payload) if raw_payload else {}
         sub = payload.get("record") or payload
-        recipients = [sub] if (sub and sub.get("email")) else []
+        if sub and sub.get("email"):
+            email = sub["email"].strip().lower()
+            res = (
+                supabase.table("subscribers")
+                .select("*")
+                .eq("email", email)
+                .eq("active", True)
+                .limit(1)
+                .execute()
+            )
+            full_row = res.data[0] if res.data else sub
+            if full_row.get("welcome_sent") is True:
+                print(f"Welcome email already sent to {email}; skipping.")
+                recipients = []
+            else:
+                recipients = [full_row]
+        else:
+            recipients = []
 
     if not recipients:
         sys.exit("No recipients to send welcome email to.")
@@ -231,12 +263,13 @@ def main():
     with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
         server.login(gmail_user, gmail_password)
         for sub in recipients:
-            ticker = sub["resolved_ticker"]
+            ticker = sub.get("resolved_ticker")
             cached = market_cache.get(ticker)
             if not cached:
                 continue
             msg = build_welcome_message(sub, ticker, cached, gmail_user)
             server.send_message(msg)
+            mark_welcome_sent(supabase, sub)
             print(f"Welcome email sent to {sub['email']} ({ticker})!")
 
 
