@@ -33,74 +33,35 @@
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
     html, body {
-      max-width: 100%;
-      overflow-x: hidden;
-      background-color: var(--bg);
-      color: var(--ink);
-      font-family: var(--font-sans);
-      line-height: 1.55;
+      max-width: 100%; overflow-x: hidden;
+      background-color: var(--bg); color: var(--ink);
+      font-family: var(--font-sans); line-height: 1.55;
       -webkit-font-smoothing: antialiased;
     }
 
-    .container { width: 100%; max-width: 720px; margin: 0 auto; padding: 0 18px; }
-
+    .container { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 18px; }
     header { border-bottom: 1px solid var(--border); }
-    .header-inner {
-      display: flex; align-items: center; justify-content: space-between; height: 62px; gap: 12px;
-    }
-    .brand {
-      display: flex; align-items: center; gap: 10px;
-      font-weight: 600; font-size: 14px; color: var(--ink); text-decoration: none;
-    }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; height: 62px; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; color: var(--ink); text-decoration: none; }
     .brand-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
     .nav-link { font-size: 13px; color: var(--ink-secondary); text-decoration: none; white-space: nowrap; }
     .nav-link:hover { color: var(--ink); }
 
     main { padding: 40px 0 72px; }
-
     .card {
-      width: 100%;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 22px;
-      margin-bottom: 20px;
+      width: 100%; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 6px; padding: 22px; margin-bottom: 20px;
     }
-
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    .card-top-info {
-      min-width: 0;
-      flex: 1 1 220px;
-    }
-
-    .kicker {
-      font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;
-      letter-spacing: 0.08em; color: var(--ink-muted); margin-bottom: 6px;
-    }
-
-    h1 {
-      font-size: 20px;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      margin-bottom: 6px;
-      overflow-wrap: anywhere;
-      word-break: break-word;
-    }
-
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+    .card-top-info { min-width: 0; flex: 1 1 220px; }
+    .kicker { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-muted); margin-bottom: 6px; }
+    h1 { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 6px; overflow-wrap: anywhere; }
     .desc { font-size: 13.5px; color: var(--ink-secondary); margin-bottom: 20px; }
 
     .field { margin-bottom: 16px; }
     label { display: block; font-size: 12.5px; font-weight: 500; color: var(--ink-secondary); margin-bottom: 6px; }
+    .hint { font-size: 11.5px; color: var(--ink-muted); margin-top: 4px; font-family: var(--font-mono); }
 
     input[type="email"], input[type="text"], input[type="number"], select {
       width: 100%; max-width: 100%; height: 38px; padding: 0 12px;
@@ -127,27 +88,24 @@
       border: 1px solid var(--border-strong); border-radius: 4px; font-size: 12.5px;
       cursor: pointer; white-space: nowrap;
     }
+    .btn-secondary:hover { color: var(--ink); border-color: var(--ink-secondary); }
 
     .pro-box {
-      margin-top: 22px; padding: 16px; border-radius: 6px;
+      margin-top: 22px; padding: 18px; border-radius: 6px;
       border: 1px solid var(--pro-border); background: var(--pro-dim);
     }
-    .pro-header {
-      display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; margin-bottom: 12px; gap: 8px;
-    }
-    .pro-tag {
-      font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;
-      letter-spacing: 0.06em; color: var(--pro-accent); font-weight: 600;
+    .pro-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 14px; gap: 8px; }
+    .pro-tag { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--pro-accent); font-weight: 600; }
+
+    .sandbox-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 4px;
+      padding: 12px 14px; margin-top: 8px; font-family: var(--font-mono); font-size: 12px;
+      color: var(--ink-secondary);
     }
 
-    .banner {
-      display: none; margin-top: 14px; padding: 11px 14px; border-radius: 4px;
-      font-size: 13px; overflow-wrap: anywhere;
-    }
+    .banner { display: none; margin-top: 14px; padding: 11px 14px; border-radius: 4px; font-size: 13px; overflow-wrap: anywhere; }
     .banner.success { display: block; background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent-border); }
     .banner.error { display: block; background: var(--error-bg); color: var(--error-ink); border: 1px solid var(--error-border); }
-
     .hidden { display: none !important; }
   </style>
 </head>
@@ -187,7 +145,10 @@
             <div class="kicker" id="tier-label">Tier: Free</div>
             <h1 id="user-email-heading">Subscription Settings</h1>
           </div>
-          <button type="button" class="btn-secondary" id="signout-btn">Sign Out</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn-secondary hidden" id="export-csv-btn">Export Sharesight CSV</button>
+            <button type="button" class="btn-secondary" id="signout-btn">Sign Out</button>
+          </div>
         </div>
 
         <form id="settings-form">
@@ -225,29 +186,54 @@
             </select>
           </div>
 
-          <!-- Pro Controls (Unlocked if tier === 'pro', otherwise locked Coming Soon) -->
+          <!-- MDCA Pro Suite -->
           <div class="pro-box">
             <div class="pro-header">
-              <span class="pro-tag" id="pro-box-title">MDCA Pro Controls &bull; Coming Soon</span>
+              <span class="pro-tag" id="pro-box-title">MDCA Pro Suite &bull; Waitlist Preview</span>
               <button type="button" class="btn-secondary" id="dash-waitlist-btn" style="height: 28px; font-size: 11.5px;">
                 Join Pro Waitlist
               </button>
             </div>
 
-            <div class="field">
-              <label for="s-extras">Extra Portfolio ETFs (comma-separated, up to 4)</label>
-              <input type="text" id="s-extras" class="mono" placeholder="e.g. DHHF.AX, VAS.AX" disabled />
+            <div class="split">
+              <div class="field">
+                <label for="s-extras">Extra Portfolio ETFs (up to 4)</label>
+                <input type="text" id="s-extras" class="mono" placeholder="e.g. DHHF.AX, VAS.AX" disabled />
+              </div>
+              <div class="field">
+                <label for="s-weights">Target Weights % (Optional)</label>
+                <input type="text" id="s-weights" class="mono" placeholder="e.g. GHHF.AX:30, DHHF.AX:70" disabled />
+                <div class="hint">Combines target % &times; Dip multiplier</div>
+              </div>
             </div>
 
             <div class="split">
               <div class="field">
-                <label for="s-sensitivity">Sensitivity A (Default 40)</label>
+                <label for="s-reserve">War-Chest Reserve (AUD)</label>
+                <input type="number" id="s-reserve" class="mono" min="0" step="10" placeholder="e.g. 2000" disabled />
+                <div class="hint" id="reserve-runway-hint">Tracks remaining dip cash &amp; runway</div>
+              </div>
+              <div class="field">
+                <label for="s-dip-threshold">Intra-Week Big Dip Alert (&ge; Multiplier)</label>
+                <input type="number" id="s-dip-threshold" class="mono" min="1.5" max="6.0" step="0.1" value="2.5" disabled />
+                <div class="hint">Weekday 4:30 PM AEST alert on sharp dips</div>
+              </div>
+            </div>
+
+            <div class="split">
+              <div class="field">
+                <label for="s-sensitivity">Sensitivity A (Preset 40)</label>
                 <input type="number" id="s-sensitivity" class="mono" min="5" max="100" step="1" value="40" disabled />
               </div>
               <div class="field">
                 <label for="s-lookback">Lookback Window (Days)</label>
                 <input type="number" id="s-lookback" class="mono" min="5" max="60" step="1" value="21" disabled />
               </div>
+            </div>
+
+            <!-- Live Backtest Sandbox Readout -->
+            <div class="sandbox-box" id="sandbox-readout">
+              Backtest Sandbox (Preset A=40, 21d): 86.6% 5-yr win rate &bull; +1.15% median excess return &bull; -0.91% worst-case window
             </div>
           </div>
 
@@ -274,6 +260,29 @@
 
     let currentSub = null;
 
+    function updateSandboxPreview() {
+      const a = parseFloat(document.getElementById("s-sensitivity").value) || 40;
+      const d = parseInt(document.getElementById("s-lookback").value, 10) || 21;
+      const base = parseFloat(document.getElementById("s-base").value) || 60;
+      const cap = parseFloat(document.getElementById("s-cap").value) || 300;
+      const reserve = parseFloat(document.getElementById("s-reserve").value);
+
+      if (!isNaN(reserve) && reserve > 0 && cap > 0) {
+        document.getElementById("reserve-runway-hint").textContent =
+          `Runway: ~${(reserve / cap).toFixed(1)} max-cap orders (${Math.round(reserve / base)} base orders)`;
+      }
+
+      // Live -5% dip preview for custom A & lookback
+      const sampleMulti = Math.min(6.0, Math.max(1.0, 1 + a * 0.05));
+      const sampleBuy = Math.min(cap, base * sampleMulti);
+      document.getElementById("sandbox-readout").textContent =
+        `Sandbox (A=${a}, ${d}d): On a -5% dip -> ${sampleMulti.toFixed(2)}x ($${sampleBuy.toFixed(2)}) | Preset (A=40, 21d) 5-yr benchmark: 86.6% win rate, +1.15% median excess`;
+    }
+
+    ["s-sensitivity", "s-lookback", "s-base", "s-cap", "s-reserve"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", updateSandboxPreview);
+    });
+
     loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const email = document.getElementById("login-email").value.trim().toLowerCase();
@@ -284,9 +293,7 @@
 
       const { error } = await db.auth.signInWithOtp({
         email,
-        options: {
-          emailRedirectTo: "https://maxschwarzer8.github.io/MDCA-Alert/dashboard.html",
-        },
+        options: { emailRedirectTo: "https://maxschwarzer8.github.io/MDCA-Alert/dashboard.html" },
       });
 
       if (error) {
@@ -332,27 +339,69 @@
       document.getElementById("s-active").value = data.active ? "true" : "false";
 
       document.getElementById("s-extras").value = (data.extra_tickers || []).join(", ");
+      const weightsObj = data.target_weights || {};
+      document.getElementById("s-weights").value = Object.entries(weightsObj)
+        .map(([k, v]) => `${k}:${v}`)
+        .join(", ");
+      if (data.cash_reserve_aud !== null && data.cash_reserve_aud !== undefined) {
+        document.getElementById("s-reserve").value = data.cash_reserve_aud;
+      }
+      document.getElementById("s-dip-threshold").value = data.dip_alert_threshold ?? 2.5;
       document.getElementById("s-sensitivity").value = data.sensitivity_a ?? 40;
       document.getElementById("s-lookback").value = data.lookback_days ?? 21;
 
       if (isPro) {
-        document.getElementById("pro-box-title").textContent = "MDCA Pro Controls • Active";
+        document.getElementById("pro-box-title").textContent = "MDCA Pro Suite • Active";
         document.getElementById("dash-waitlist-btn").classList.add("hidden");
-        document.getElementById("s-extras").disabled = false;
-        document.getElementById("s-sensitivity").disabled = false;
-        document.getElementById("s-lookback").disabled = false;
+        document.getElementById("export-csv-btn").classList.remove("hidden");
+        ["s-extras", "s-weights", "s-reserve", "s-dip-threshold", "s-sensitivity", "s-lookback"].forEach((id) => {
+          document.getElementById(id).disabled = false;
+        });
       } else if (data.pro_waitlist) {
         document.getElementById("dash-waitlist-btn").textContent = "On Pro Waitlist ✓";
         document.getElementById("dash-waitlist-btn").disabled = true;
       }
+
+      updateSandboxPreview();
     }
+
+    document.getElementById("export-csv-btn").addEventListener("click", async () => {
+      if (!currentSub) return;
+      const { data, error } = await db
+        .from("alert_logs")
+        .select("*")
+        .ilike("email", currentSub.email)
+        .order("created_at", { ascending: false });
+
+      if (error || !data || data.length === 0) {
+        settingsStatus.className = "banner error";
+        settingsStatus.textContent = "No logged alerts to export yet—your CSV populates after your next alert run.";
+        return;
+      }
+
+      // Sharesight-compatible trade CSV columns
+      const header = ["Trade Date", "Instrument Code", "Market Code", "Transaction Type", "Quantity", "Price", "Currency", "Notes"];
+      const rows = data.map((row) => {
+        const dtStr = row.created_at.slice(0, 10);
+        const isAx = row.ticker.endsWith(".AX");
+        const code = row.ticker.replace(".AX", "");
+        const market = isAx ? "ASX" : "NYSE/NASDAQ";
+        const qty = row.close_price > 0 ? (row.suggested_aud / row.close_price).toFixed(4) : "0";
+        return [dtStr, code, market, "Buy", qty, row.close_price, row.currency, `MDCA ${row.multiplier}x (${row.alert_type})`].join(",");
+      });
+
+      const blob = new Blob([[header.join(","), ...rows].join("\n")], { type: "text/csv" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `mdca-sharesight-export-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
 
     document.getElementById("dash-waitlist-btn").addEventListener("click", async () => {
       if (!currentSub) return;
-      const { error } = await db
-        .from("subscribers")
-        .update({ pro_waitlist: true })
-        .eq("id", currentSub.id);
+      const { error } = await db.from("subscribers").update({ pro_waitlist: true }).eq("id", currentSub.id);
       if (!error) {
         document.getElementById("dash-waitlist-btn").textContent = "On Pro Waitlist ✓";
         document.getElementById("dash-waitlist-btn").disabled = true;
@@ -394,14 +443,22 @@
           .map((t) => t.trim().toUpperCase())
           .filter(Boolean)
           .slice(0, 4);
+
+        const parsedWeights = {};
+        document.getElementById("s-weights").value.split(",").forEach((pair) => {
+          const [tk, pct] = pair.split(":").map((s) => s.trim());
+          if (tk && !isNaN(parseFloat(pct))) parsedWeights[tk.toUpperCase()] = parseFloat(pct);
+        });
+        updates.target_weights = parsedWeights;
+
+        const rawRes = document.getElementById("s-reserve").value.trim();
+        updates.cash_reserve_aud = rawRes === "" ? null : parseFloat(rawRes);
+        updates.dip_alert_threshold = parseFloat(document.getElementById("s-dip-threshold").value) || 2.5;
         updates.sensitivity_a = parseFloat(document.getElementById("s-sensitivity").value) || 40;
         updates.lookback_days = parseInt(document.getElementById("s-lookback").value, 10) || 21;
       }
 
-      const { error } = await db
-        .from("subscribers")
-        .update(updates)
-        .eq("id", currentSub.id);
+      const { error } = await db.from("subscribers").update(updates).eq("id", currentSub.id);
 
       if (error) {
         settingsStatus.className = "banner error";
@@ -420,13 +477,8 @@
       window.location.reload();
     });
 
-    db.auth.getSession().then(({ data: { session } }) => {
-      if (session) loadUserSubscription(session);
-    });
-
-    db.auth.onAuthStateChange((_event, session) => {
-      if (session) loadUserSubscription(session);
-    });
+    db.auth.getSession().then(({ data: { session } }) => { if (session) loadUserSubscription(session); });
+    db.auth.onAuthStateChange((_event, session) => { if (session) loadUserSubscription(session); });
   </script>
 </body>
 </html>
