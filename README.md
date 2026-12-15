@@ -1,6 +1,6 @@
 # MDCA-Alert — Modified Dollar-Cost Averaging Calculator & ETF Dip Alerts
 
-**Live Interactive Calculator & Free Email Alerts:** [https://maxschwarzer8.github.io/MDCA-Alert/](https://maxschwarzer8.github.io/MDCA-Alert/)
+**Live Interactive Calculator & Free Email Alerts:** [https://modifieddca.com/](https://modifieddca.com/)
 
 MDCA-Alert is an automated **Modified Dollar-Cost Averaging ("Dip & Fill")** sizing engine and email alert service for ASX and global ETFs (`GHHF.AX`, `DHHF.AX`, `BGBL.AX`, `VAS.AX`, `VGS.AX`, `IVV.AX`, `NDQ.AX`, `SPY`).
 
@@ -46,9 +46,9 @@ Evaluated across rolling 5-year windows on an **equal-capital basis** against fl
 
 ## Pages
 
-* **Live Calculator & Alerts:** https://maxschwarzer8.github.io/MDCA-Alert/
-* **Research & Guide:** https://maxschwarzer8.github.io/MDCA-Alert/what-is-modified-dca.html
-* **GHHF.AX Strategy:** https://maxschwarzer8.github.io/MDCA-Alert/ghhf-dca-strategy.html
-* **DHHF.AX Calculator:** https://maxschwarzer8.github.io/MDCA-Alert/dhhf-dca-calculator.html
+* **Live Calculator & Alerts:** https://modifieddca.com/
+* **Research & Guide:** https://modifieddca.com/what-is-modified-dca.html
+* **GHHF.AX Strategy:** https://modifieddca.com/ghhf-dca-strategy.html
+* **DHHF.AX Calculator:** https://modifieddca.com/dhhf-dca-calculator.html
 
 *Disclaimer: Automated quantitative sizing output for informational and educational purposes only—not personal financial advice.*

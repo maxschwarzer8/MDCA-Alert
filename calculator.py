@@ -19,7 +19,7 @@ from supabase import create_client
 
 load_dotenv()
 
-PAGES_URL = "https://maxschwarzer8.github.io/MDCA-Alert/"
+PAGES_URL = "https://modifieddca.com/"
 DASHBOARD_URL = f"{PAGES_URL}dashboard.html"
 
 BENCHMARK_TICKERS = [
