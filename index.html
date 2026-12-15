@@ -137,6 +137,70 @@
       padding: 64px 0 88px;
     }
 
+    .live-strip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 16px 20px;
+      margin-bottom: 36px;
+    }
+
+    .live-strip-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .live-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 780px) {
+      .live-pills {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .live-pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 9px 11px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s;
+    }
+
+    .live-pill:hover {
+      border-color: var(--accent-border);
+    }
+
+    .live-pill-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .live-pill-mult {
+      color: var(--accent);
+    }
+
+    .live-pill-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 3px;
+    }
+
     .grid {
       display: grid;
       grid-template-columns: 1.15fr 0.85fr;
@@ -799,6 +863,14 @@
 
       <!-- Main Layout -->
       <div id="main-view">
+        <div class="live-strip" id="live-market-strip">
+          <div class="live-strip-top">
+            <span class="panel-label">Live ETF Dip &amp; Fill Signals (Click any ETF to simulate)</span>
+            <span class="mono" style="font-size: 11px; color: var(--ink-muted);" id="live-updated-at">Loading live signals...</span>
+          </div>
+          <div class="live-pills" id="live-pills-grid"></div>
+        </div>
+
         <div class="grid" id="calculator">
           <section>
             <div class="kicker">Modified Dollar-Cost Averaging</div>
@@ -1027,7 +1099,7 @@
     </div>
   </main>
 
-<footer>
+  <footer>
     <div class="container footer-inner">
       <span class="mono">MDCA ALERT ENGINE</span>
       <div style="display: flex; gap: 16px; flex-wrap: wrap;">
@@ -1334,6 +1406,56 @@
         proBtn.textContent = "Join Pro Waitlist (Coming Soon)";
       }
     });
+
+    // Live Multi-ETF Signal Strip
+    async function loadLiveMarketSignals() {
+      const strip = document.getElementById("live-market-strip");
+      const grid = document.getElementById("live-pills-grid");
+      const updatedEl = document.getElementById("live-updated-at");
+      try {
+        const res = await fetch(`./market_status.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error("No status file yet");
+        const data = await res.json();
+        updatedEl.textContent = `Updated ${data.updated_at}`;
+
+        grid.innerHTML = (data.tickers || []).map((item) => {
+          const sign = item.return_21d_pct > 0 ? "+" : "";
+          const smaLabel = item.above_sma ? "Above SMA" : "Below SMA";
+          return `
+            <button type="button" class="live-pill" data-ticker="${item.ticker}" data-ret="${item.return_21d_pct}" data-above="${item.above_sma}">
+              <div class="live-pill-head">
+                <span>${item.ticker}</span>
+                <span class="live-pill-mult">${item.multiplier.toFixed(2)}x</span>
+              </div>
+              <div class="live-pill-sub">${sign}${item.return_21d_pct.toFixed(2)}% (21d) &bull; ${smaLabel}</div>
+            </button>
+          `;
+        }).join("");
+
+        grid.querySelectorAll(".live-pill").forEach((pill) => {
+          pill.addEventListener("click", () => {
+            const sym = pill.dataset.ticker;
+            const ret = Math.max(-15, Math.min(10, parseFloat(pill.dataset.ret) || 0));
+            const isAbove = pill.dataset.above === "true";
+
+            tickerInput.value = sym;
+            resolvedSymbol = sym;
+            lookupTicker(sym);
+
+            returnSlider.value = ret.toFixed(1);
+            if (isAbove) {
+              btnAbove.click();
+            } else {
+              btnBelow.click();
+            }
+          });
+        });
+      } catch {
+        strip.classList.add("hidden");
+      }
+    }
+
+    loadLiveMarketSignals();
 
     // Unsubscribe Handler
     async function handleUnsubscribe() {
