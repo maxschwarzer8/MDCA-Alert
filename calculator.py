@@ -5,6 +5,7 @@ from io import BytesIO
 import os
 import smtplib
 import sys
+import time
 from zoneinfo import ZoneInfo
 
 from dotenv import load_dotenv
@@ -20,11 +21,10 @@ load_dotenv()
 PAGES_URL = "https://maxschwarzer8.github.io/MDCA-Alert/"
 
 
-def resolve_and_heal_ticker(supabase, sub: dict) -> str:
-    raw = (sub.get("ticker") or "GHHF.AX").strip().upper()
+def resolve_ticker_symbol(raw_ticker: str) -> str:
+    raw = (raw_ticker or "GHHF.AX").strip().upper()
     if not raw:
-        raw = "GHHF.AX"
-
+        return "GHHF.AX"
     if "." in raw:
         return raw
 
@@ -50,6 +50,12 @@ def resolve_and_heal_ticker(supabase, sub: dict) -> str:
                 break
         except Exception:
             continue
+    return resolved
+
+
+def resolve_and_heal_ticker(supabase, sub: dict) -> str:
+    raw = (sub.get("ticker") or "GHHF.AX").strip().upper() or "GHHF.AX"
+    resolved = resolve_ticker_symbol(raw)
 
     if resolved != raw and sub.get("id"):
         try:
@@ -79,16 +85,27 @@ def fetch_closes(ticker: str):
     return clean_data
 
 
-def calculate_df_order(latest_close, prev_21d_close, sma_200, base_aud=60.0, cap_aud=300.0):
-    return_21d = (latest_close - prev_21d_close) / prev_21d_close
-    sensitivity = 40.0 if latest_close >= sma_200 else 15.0
+def calculate_df_order(
+    latest_close: float,
+    past_close: float,
+    sma_200: float,
+    base_aud: float = 60.0,
+    cap_aud: float = 300.0,
+    custom_sensitivity: float = 40.0,
+    use_sma_filter: bool = True,
+):
+    period_return = (latest_close - past_close) / past_close
+    if use_sma_filter:
+        sensitivity = float(custom_sensitivity) if latest_close >= sma_200 else 15.0
+    else:
+        sensitivity = float(custom_sensitivity)
 
-    raw_multi = 1.0 - (sensitivity * return_21d)
+    raw_multi = 1.0 - (sensitivity * period_return)
     multi = min(6.0, max(1.0, raw_multi))
     buy_aud = min(cap_aud, round(base_aud * multi, 2))
 
     return {
-        "return_21d": round(return_21d, 4),
+        "period_return": round(period_return, 4),
         "multiplier": multi,
         "buy_aud": buy_aud,
         "sensitivity": sensitivity,
@@ -96,8 +113,9 @@ def calculate_df_order(latest_close, prev_21d_close, sma_200, base_aud=60.0, cap
     }
 
 
-def create_email_chart(price_history, ticker="GHHF.AX"):
-    recent_prices = price_history[-21:]
+def create_email_chart(price_history, ticker="GHHF.AX", lookback_days=21):
+    window = max(5, min(60, int(lookback_days)))
+    recent_prices = price_history[-window:]
     dates = [row[0] for row in recent_prices]
     closes = [row[1] for row in recent_prices]
     currency_code = "AUD" if ticker.endswith(".AX") else "USD"
@@ -131,7 +149,7 @@ def create_email_chart(price_history, ticker="GHHF.AX"):
     ax.spines["bottom"].set_color("#d1d5db")
 
     ax.set_title(
-        f"{ticker} — 21-Day Close ({currency_code})",
+        f"{ticker} — {window}-Day Close ({currency_code})",
         loc="left",
         fontsize=10.5,
         fontweight="bold",
@@ -145,6 +163,186 @@ def create_email_chart(price_history, ticker="GHHF.AX"):
     matplotlib.pyplot.close(fig)
     buffer.seek(0)
     return buffer.getvalue()
+
+
+def connect_smtp(gmail_user: str, gmail_password: str):
+    server = smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=20)
+    server.login(gmail_user, gmail_password)
+    return server
+
+
+def send_email_with_retry(server, email_msg: EmailMessage, gmail_user: str, gmail_password: str):
+    try:
+        server.send_message(email_msg)
+        return server, True
+    except (smtplib.SMTPServerDisconnected, smtplib.SMTPException, OSError) as err:
+        print(f"SMTP hiccup for {email_msg['To']} ({err}), reconnecting...")
+        try:
+            server.quit()
+        except Exception:
+            pass
+        try:
+            server = connect_smtp(gmail_user, gmail_password)
+            server.send_message(email_msg)
+            return server, True
+        except Exception as retry_err:
+            print(f"Failed to send to {email_msg['To']} after retry: {retry_err}")
+            return server, False
+
+
+def build_pro_multi_ticker_email(
+    sub: dict,
+    tickers: list[str],
+    market_cache: dict,
+    gmail_user: str,
+    sender_domain: str,
+    frequency_label: str,
+    unsub_url: str,
+) -> EmailMessage:
+    base_aud = float(sub.get("base_aud") or 60.0)
+    cap_aud = float(sub.get("cap_aud") or 300.0)
+    custom_a = float(sub.get("sensitivity_a") or 40.0)
+    lookback = max(5, min(60, int(sub.get("lookback_days") or 21)))
+    use_sma = True if sub.get("use_sma_filter") is None else bool(sub.get("use_sma_filter"))
+
+    # Calculate individual multiplier scores for each ticker in the Pro portfolio
+    legs = []
+    for t in tickers:
+        cached = market_cache.get(t)
+        if not cached:
+            continue
+        history = cached["price_history"]
+        idx = -(lookback + 1) if len(history) > lookback else 0
+        past_close = history[idx][1]
+        latest_close = cached["latest_close"]
+        sma_200 = cached["sma_200"]
+        info = calculate_df_order(
+            latest_close=latest_close,
+            past_close=past_close,
+            sma_200=sma_200,
+            base_aud=base_aud,
+            cap_aud=cap_aud,
+            custom_sensitivity=custom_a,
+            use_sma_filter=use_sma,
+        )
+        legs.append({
+            "ticker": t,
+            "latest_close": latest_close,
+            "date": history[-1][0],
+            "sma_200": sma_200,
+            "period_return": info["period_return"] * 100,
+            "multiplier": info["multiplier"],
+            "sensitivity": info["sensitivity"],
+            "above_sma": latest_close >= sma_200,
+        })
+
+    # Split total portfolio budget proportionally to each ETF's Dip & Fill multiplier
+    avg_multiplier = sum(leg["multiplier"] for leg in legs) / len(legs)
+    total_buy = min(cap_aud, round(base_aud * avg_multiplier, 2))
+    weight_sum = sum(leg["multiplier"] for leg in legs)
+
+    rows_html = ""
+    plain_lines = []
+    for leg in legs:
+        share = leg["multiplier"] / weight_sum
+        alloc_aud = round(total_buy * share, 2)
+        sma_tag = "Above 200-SMA" if leg["above_sma"] else "Below 200-SMA"
+        plain_lines.append(
+            f"- {leg['ticker']}: ${alloc_aud:,.2f} ({leg['multiplier']:.2f}x, {lookback}d: {leg['period_return']:+.2f}%, {sma_tag})"
+        )
+        rows_html += f"""
+        <tr>
+            <td style="padding: 10px 0; border-bottom: 1px solid #f1f5f9;">
+                <div style="font-weight: 700; color: #0f172a;">{leg['ticker']}</div>
+                <div style="font-size: 12px; color: #64748b;">{lookback}d: {leg['period_return']:+.2f}% &bull; {sma_tag} (A={leg['sensitivity']:.0f})</div>
+            </td>
+            <td style="padding: 10px 0; text-align: center; font-weight: 600; color: #334155; border-bottom: 1px solid #f1f5f9;">
+                {leg['multiplier']:.2f}x
+            </td>
+            <td style="padding: 10px 0; text-align: right; font-weight: 700; color: #0f172a; border-bottom: 1px solid #f1f5f9;">
+                ${alloc_aud:,.2f}
+            </td>
+        </tr>
+        """
+
+    primary_ticker = legs[0]["ticker"]
+    chart_bytes = create_email_chart(market_cache[primary_ticker]["price_history"], primary_ticker, lookback)
+    image_id = make_msgid(domain=sender_domain)
+    clean_cid = image_id.strip("<>")
+
+    email_msg = EmailMessage()
+    email_msg["From"] = gmail_user
+    email_msg["To"] = sub["email"]
+    email_msg["Subject"] = f"MDCA Pro {frequency_label} Split: ${total_buy:,.2f} across {len(legs)} ETFs"
+    email_msg["List-Unsubscribe"] = f"<{unsub_url}>"
+    email_msg.set_content(
+        f"MDCA Pro {frequency_label} Portfolio Alert\n"
+        f"Total Suggested Order: ${total_buy:,.2f} (Avg {avg_multiplier:.2f}x | Base ${base_aud:,.2f}, Cap ${cap_aud:,.2f})\n"
+        f"Custom Settings: {lookback}-day window | Sensitivity A={custom_a:.0f} | 200-SMA Filter={'ON' if use_sma else 'OFF'}\n\n"
+        + "\n".join(plain_lines)
+        + f"\n\nManage / Unsubscribe: {unsub_url}"
+    )
+
+    html_body = f"""
+    <div style="background-color: #f3f4f6; padding: 24px 12px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; color: #111827;">
+        <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden;">
+            <div style="background-color: #0f172a; padding: 18px 24px; color: #ffffff;">
+                <div style="font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: #38bdf8; font-weight: 700;">
+                    MDCA Pro &bull; {frequency_label} Portfolio Split
+                </div>
+                <div style="font-size: 20px; font-weight: 700; margin-top: 4px;">
+                    {", ".join(leg["ticker"] for leg in legs)}
+                </div>
+            </div>
+
+            <div style="padding: 24px;">
+                <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px 20px; margin-bottom: 20px;">
+                    <div style="font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600;">
+                        Total Portfolio Order
+                    </div>
+                    <div style="font-size: 34px; font-weight: 800; color: #0f172a; margin-top: 4px; line-height: 1.15;">
+                        ${total_buy:,.2f}
+                    </div>
+                    <div style="font-size: 13px; color: #475569; margin-top: 6px;">
+                        Weighted Multiplier <strong>{avg_multiplier:.2f}x</strong> &bull; {lookback}d window &bull; Base A={custom_a:.0f}
+                    </div>
+                </div>
+
+                <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 14px;">
+                    <thead>
+                        <tr style="border-bottom: 2px solid #e2e8f0; color: #64748b; font-size: 12px; text-transform: uppercase;">
+                            <th style="padding-bottom: 8px; text-align: left;">ETF</th>
+                            <th style="padding-bottom: 8px; text-align: center;">Signal</th>
+                            <th style="padding-bottom: 8px; text-align: right;">Allocation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {rows_html}
+                    </tbody>
+                </table>
+
+                <div style="margin-bottom: 20px; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px; background-color: #ffffff;">
+                    <img src="cid:{clean_cid}" alt="{primary_ticker} chart" style="max-width: 100%; width: 100%; height: auto; display: block; border-radius: 6px;" />
+                </div>
+
+                <div style="font-size: 12px; color: #6b7280; line-height: 1.5; border-top: 1px solid #e5e7eb; padding-top: 14px;">
+                    Informational sizing model only, not financial advice.
+                    <a href="{unsub_url}" style="color: #2563eb; text-decoration: underline;">Unsubscribe</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    """
+
+    email_msg.add_alternative(html_body, subtype="html")
+    email_msg.get_payload()[-1].add_related(
+        chart_bytes,
+        maintype="image",
+        subtype="png",
+        cid=image_id,
+        disposition="inline",
+    )
+    return email_msg
 
 
 def main():
@@ -181,12 +379,24 @@ def main():
 
     sender_domain = gmail_user.split("@")[-1] if "@" in gmail_user else "gmail.com"
 
-    market_cache = {}
+    # Collect all primary + Pro extra tickers to cache Yahoo Finance responses once
+    all_needed_tickers = set()
     for sub in due_subscribers:
-        ticker = resolve_and_heal_ticker(supabase, sub)
-        sub["resolved_ticker"] = ticker
-        if ticker in market_cache:
-            continue
+        primary = resolve_and_heal_ticker(supabase, sub)
+        sub["resolved_ticker"] = primary
+        all_needed_tickers.add(primary)
+
+        if (sub.get("tier") or "free").strip().lower() == "pro":
+            extras = [
+                resolve_ticker_symbol(t)
+                for t in (sub.get("extra_tickers") or [])[:4]
+                if t and str(t).strip()
+            ]
+            sub["resolved_extras"] = extras
+            all_needed_tickers.update(extras)
+
+    market_cache = {}
+    for ticker in all_needed_tickers:
         try:
             price_history = fetch_closes(ticker)
             if len(price_history) < 200:
@@ -196,7 +406,7 @@ def main():
             past_close = price_history[-22][1]
             sma_200 = sum(row[1] for row in price_history[-200:]) / 200.0
             percentage_return = ((latest_close - past_close) / past_close) * 100
-            price_graph = create_email_chart(price_history, ticker)
+            price_graph = create_email_chart(price_history, ticker, lookback_days=21)
             market_cache[ticker] = {
                 "price_history": price_history,
                 "latest_close": latest_close,
@@ -207,61 +417,110 @@ def main():
         except Exception as e:
             print(f"Error fetching {ticker}: {e}")
 
-    with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
-        server.login(gmail_user, gmail_password)
+    server = connect_smtp(gmail_user, gmail_password)
+    sent_count = 0
+
+    try:
         for sub in due_subscribers:
-            ticker = sub.get("resolved_ticker") or (sub.get("ticker") or "GHHF.AX").strip().upper()
-            cached = market_cache.get(ticker)
+            tier = (sub.get("tier") or "free").strip().lower()
+            primary_ticker = sub.get("resolved_ticker") or (sub.get("ticker") or "GHHF.AX").strip().upper()
+            frequency_label = (sub.get("frequency") or "weekly").strip().capitalize()
+            token = sub.get("unsubscribe_token") or ""
+            unsub_url = f"{PAGES_URL}?unsubscribe={token}"
+
+            # Pro multi-ETF portfolio split branch
+            if tier == "pro" and sub.get("resolved_extras"):
+                portfolio_tickers = []
+                for t in [primary_ticker] + sub["resolved_extras"]:
+                    if t in market_cache and t not in portfolio_tickers:
+                        portfolio_tickers.append(t)
+                if len(portfolio_tickers) >= 2:
+                    email_msg = build_pro_multi_ticker_email(
+                        sub=sub,
+                        tickers=portfolio_tickers,
+                        market_cache=market_cache,
+                        gmail_user=gmail_user,
+                        sender_domain=sender_domain,
+                        frequency_label=frequency_label,
+                        unsub_url=unsub_url,
+                    )
+                    server, ok = send_email_with_retry(server, email_msg, gmail_user, gmail_password)
+                    if ok:
+                        sent_count += 1
+                        print(f"Pro portfolio email sent to {sub['email']}!")
+                    time.sleep(0.4)
+                    continue
+
+            # Standard single-ticker path (Free tier, or Pro user with 1 ticker + custom params)
+            cached = market_cache.get(primary_ticker)
             if not cached:
                 continue
 
             price_history = cached["price_history"]
             latest_close = cached["latest_close"]
             sma_200 = cached["sma_200"]
-            percentage_return = cached["percentage_return"]
-            price_graph = cached["price_graph"]
 
             base_aud = float(sub.get("base_aud") or 60.0)
             cap_aud = float(sub.get("cap_aud") or 300.0)
-            frequency_label = (sub.get("frequency") or "weekly").strip().capitalize()
+
+            if tier == "pro":
+                custom_a = float(sub.get("sensitivity_a") or 40.0)
+                lookback = max(5, min(60, int(sub.get("lookback_days") or 21)))
+                use_sma = True if sub.get("use_sma_filter") is None else bool(sub.get("use_sma_filter"))
+                idx = -(lookback + 1) if len(price_history) > lookback else 0
+                past_close = price_history[idx][1]
+                price_graph = create_email_chart(price_history, primary_ticker, lookback)
+            else:
+                custom_a = 40.0
+                lookback = 21
+                use_sma = True
+                past_close = price_history[-22][1]
+                price_graph = cached["price_graph"]
+
+            percentage_return = ((latest_close - past_close) / past_close) * 100
             order_info = calculate_df_order(
-                latest_close,
-                price_history[-22][1],
-                sma_200,
-                base_aud,
-                cap_aud,
+                latest_close=latest_close,
+                past_close=past_close,
+                sma_200=sma_200,
+                base_aud=base_aud,
+                cap_aud=cap_aud,
+                custom_sensitivity=custom_a,
+                use_sma_filter=use_sma,
             )
 
-            currency_code = "AUD" if ticker.endswith(".AX") else "USD"
+            currency_code = "AUD" if primary_ticker.endswith(".AX") else "USD"
             buy_formatted = f"{order_info['buy_aud']:,.2f}"
             multi_formatted = f"{round(order_info['multiplier'], 2)}x"
-            ret_21d_formatted = f"{round(percentage_return, 2):+.2f}%"
+            ret_formatted = f"{round(percentage_return, 2):+.2f}%"
             sma_200_formatted = f"${order_info['sma_200']:,.2f}"
             latest_close_formatted = f"${round(latest_close, 2):,.2f}"
-            trend_label = "Above 200-SMA (A=40)" if latest_close >= sma_200 else "Below 200-SMA (A=15)"
+
+            if not use_sma:
+                trend_label = f"SMA Filter Off (A={order_info['sensitivity']:.0f})"
+            elif latest_close >= sma_200:
+                trend_label = f"Above 200-SMA (A={order_info['sensitivity']:.0f})"
+            else:
+                trend_label = "Below 200-SMA (A=15)"
 
             print(
                 "Buy", order_info["buy_aud"], currency_code,
                 "Multiplier:", round(order_info["multiplier"], 2),
                 "Sensitivity:", order_info["sensitivity"],
                 "SMA200:", order_info["sma_200"],
-                "Previous 21 Days Return:", round(percentage_return, 2),
+                f"Previous {lookback} Days Return:", round(percentage_return, 2),
             )
-
-            token = sub.get("unsubscribe_token") or ""
-            unsub_url = f"{PAGES_URL}?unsubscribe={token}"
 
             email_msg = EmailMessage()
             email_msg["From"] = gmail_user
             email_msg["To"] = sub["email"]
-            email_msg["Subject"] = f"{ticker} {frequency_label} Alert: ${buy_formatted} {currency_code}"
+            email_msg["Subject"] = f"{primary_ticker} {frequency_label} Alert: ${buy_formatted} {currency_code}"
             email_msg["List-Unsubscribe"] = f"<{unsub_url}>"
             email_msg.set_content(
-                f"MDCA {frequency_label} Alert — {ticker}\n"
+                f"MDCA {frequency_label} Alert — {primary_ticker}\n"
                 f"Scheduled midday run (12:00 PM AEST)\n\n"
                 f"Suggested Buy: ${buy_formatted} {currency_code}\n"
                 f"Multiplier: {multi_formatted} (Base ${base_aud:,.2f}, Cap ${cap_aud:,.2f})\n"
-                f"21-Day Return: {ret_21d_formatted}\n"
+                f"{lookback}-Day Return: {ret_formatted}\n"
                 f"Regime: {trend_label}\n"
                 f"Latest Close: {latest_close_formatted} ({currency_code}) as of {price_history[-1][0]}\n"
                 f"200-Day SMA: {sma_200_formatted} ({currency_code})\n\n"
@@ -279,7 +538,7 @@ def main():
                             MDCA {frequency_label} Alert &bull; Midday (12:00 PM AEST)
                         </div>
                         <div style="font-size: 20px; font-weight: 700; margin-top: 4px;">
-                            {ticker}
+                            {primary_ticker}
                         </div>
                     </div>
 
@@ -298,8 +557,8 @@ def main():
 
                         <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 14px;">
                             <tr>
-                                <td style="padding: 8px 0; color: #64748b; border-bottom: 1px solid #f1f5f9;">21-Day Return</td>
-                                <td style="padding: 8px 0; color: #0f172a; font-weight: 600; text-align: right; border-bottom: 1px solid #f1f5f9;">{ret_21d_formatted}</td>
+                                <td style="padding: 8px 0; color: #64748b; border-bottom: 1px solid #f1f5f9;">{lookback}-Day Return</td>
+                                <td style="padding: 8px 0; color: #0f172a; font-weight: 600; text-align: right; border-bottom: 1px solid #f1f5f9;">{ret_formatted}</td>
                             </tr>
                             <tr>
                                 <td style="padding: 8px 0; color: #64748b; border-bottom: 1px solid #f1f5f9;">Latest Close ({price_history[-1][0]})</td>
@@ -316,7 +575,7 @@ def main():
                         </table>
 
                         <div style="margin-bottom: 20px; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px; background-color: #ffffff;">
-                            <img src="cid:{clean_cid}" alt="{ticker} 21-day price chart" style="max-width: 100%; width: 100%; height: auto; display: block; border-radius: 6px;" />
+                            <img src="cid:{clean_cid}" alt="{primary_ticker} {lookback}-day price chart" style="max-width: 100%; width: 100%; height: auto; display: block; border-radius: 6px;" />
                         </div>
 
                         <div style="font-size: 12px; color: #6b7280; line-height: 1.5; border-top: 1px solid #e5e7eb; padding-top: 14px;">
@@ -337,8 +596,17 @@ def main():
                 disposition="inline",
             )
 
-            server.send_message(email_msg)
-            print(f"Email has been sent to {sub['email']}!")
+            server, ok = send_email_with_retry(server, email_msg, gmail_user, gmail_password)
+            if ok:
+                sent_count += 1
+                print(f"Email has been sent to {sub['email']}!")
+            time.sleep(0.4)
+    finally:
+        try:
+            server.quit()
+        except Exception:
+            pass
+        print(f"Done. Total emails sent: {sent_count}/{len(due_subscribers)}")
 
 
 if __name__ == "__main__":
