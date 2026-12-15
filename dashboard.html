@@ -34,7 +34,9 @@
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-    body {
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
       background-color: var(--bg);
       color: var(--ink);
       font-family: var(--font-sans);
@@ -42,43 +44,66 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    .container { max-width: 720px; margin: 0 auto; padding: 0 24px; }
+    .container { width: 100%; max-width: 720px; margin: 0 auto; padding: 0 18px; }
 
     header { border-bottom: 1px solid var(--border); }
     .header-inner {
-      display: flex; align-items: center; justify-content: space-between; height: 62px;
+      display: flex; align-items: center; justify-content: space-between; height: 62px; gap: 12px;
     }
     .brand {
       display: flex; align-items: center; gap: 10px;
       font-weight: 600; font-size: 14px; color: var(--ink); text-decoration: none;
     }
-    .brand-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
-    .nav-link { font-size: 13px; color: var(--ink-secondary); text-decoration: none; }
+    .brand-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+    .nav-link { font-size: 13px; color: var(--ink-secondary); text-decoration: none; white-space: nowrap; }
     .nav-link:hover { color: var(--ink); }
 
-    main { padding: 56px 0 84px; }
+    main { padding: 40px 0 72px; }
 
     .card {
+      width: 100%;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 28px;
+      padding: 22px;
       margin-bottom: 20px;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .card-top-info {
+      min-width: 0;
+      flex: 1 1 220px;
     }
 
     .kicker {
       font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;
-      letter-spacing: 0.08em; color: var(--ink-muted); margin-bottom: 10px;
+      letter-spacing: 0.08em; color: var(--ink-muted); margin-bottom: 6px;
     }
 
-    h1 { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 8px; }
-    .desc { font-size: 13.5px; color: var(--ink-secondary); margin-bottom: 22px; }
+    h1 {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .desc { font-size: 13.5px; color: var(--ink-secondary); margin-bottom: 20px; }
 
     .field { margin-bottom: 16px; }
     label { display: block; font-size: 12.5px; font-weight: 500; color: var(--ink-secondary); margin-bottom: 6px; }
 
     input[type="email"], input[type="text"], input[type="number"], select {
-      width: 100%; height: 38px; padding: 0 12px;
+      width: 100%; max-width: 100%; height: 38px; padding: 0 12px;
       font-family: var(--font-sans); font-size: 13.5px; color: var(--ink);
       background: var(--bg); border: 1px solid var(--border); border-radius: 4px; outline: none;
     }
@@ -94,19 +119,22 @@
       border: none; border-radius: 4px; font-family: var(--font-sans);
       font-size: 13.5px; font-weight: 600; cursor: pointer;
     }
+    @media (max-width: 600px) { .btn { width: 100%; } }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
     .btn-secondary {
-      height: 36px; padding: 0 14px; background: transparent; color: var(--ink-secondary);
-      border: 1px solid var(--border-strong); border-radius: 4px; font-size: 12.5px; cursor: pointer;
+      height: 34px; padding: 0 12px; background: transparent; color: var(--ink-secondary);
+      border: 1px solid var(--border-strong); border-radius: 4px; font-size: 12.5px;
+      cursor: pointer; white-space: nowrap;
     }
 
     .pro-box {
-      margin-top: 22px; padding: 18px; border-radius: 6px;
+      margin-top: 22px; padding: 16px; border-radius: 6px;
       border: 1px solid var(--pro-border); background: var(--pro-dim);
     }
     .pro-header {
-      display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; margin-bottom: 12px; gap: 8px;
     }
     .pro-tag {
       font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;
@@ -114,7 +142,8 @@
     }
 
     .banner {
-      display: none; margin-top: 14px; padding: 11px 14px; border-radius: 4px; font-size: 13px;
+      display: none; margin-top: 14px; padding: 11px 14px; border-radius: 4px;
+      font-size: 13px; overflow-wrap: anywhere;
     }
     .banner.success { display: block; background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent-border); }
     .banner.error { display: block; background: var(--error-bg); color: var(--error-ink); border: 1px solid var(--error-border); }
@@ -146,15 +175,15 @@
             <label for="login-email">Subscriber Email</label>
             <input type="email" id="login-email" placeholder="you@domain.com" required />
           </div>
-          <button type="submit" class="btn" id="login-btn">Send Magic Link</button>
+          <button type="submit" class="btn" id="login-btn">Email Me a Sign-In Link</button>
           <div id="login-status" class="banner"></div>
         </form>
       </div>
 
       <!-- Settings View -->
       <div id="settings-card" class="card hidden">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-          <div>
+        <div class="card-top">
+          <div class="card-top-info">
             <div class="kicker" id="tier-label">Tier: Free</div>
             <h1 id="user-email-heading">Subscription Settings</h1>
           </div>
@@ -265,10 +294,10 @@
         loginStatus.textContent = error.message;
       } else {
         loginStatus.className = "banner success";
-        loginStatus.textContent = `Magic link sent to ${email}. Click the link in your inbox to open your dashboard.`;
+        loginStatus.textContent = `Sign-in link sent to ${email}. Click the link in your inbox to open your dashboard.`;
       }
       btn.disabled = false;
-      btn.textContent = "Send Magic Link";
+      btn.textContent = "Email Me a Sign-In Link";
     });
 
     async function loadUserSubscription(session) {
