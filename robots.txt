@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://maxschwarzer8.github.io/MDCA-Alert/sitemap.xml
