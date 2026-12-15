@@ -1,0 +1,101 @@
+{
+  "updated_at": "2026-12-15 20:43 AEST",
+  "tickers": [
+    {
+      "ticker": "GHHF.AX",
+      "name": "Betashares Geared All Growth",
+      "as_of": "2026-12-15",
+      "close": 35.59,
+      "sma_200": 35.52,
+      "above_sma": true,
+      "return_21d_pct": -3.94,
+      "multiplier": 2.58,
+      "sensitivity": 40,
+      "currency": "AUD"
+    },
+    {
+      "ticker": "DHHF.AX",
+      "name": "Betashares Diversified All Growth",
+      "as_of": "2026-12-15",
+      "close": 41.7,
+      "sma_200": 40.93,
+      "above_sma": true,
+      "return_21d_pct": -1.65,
+      "multiplier": 1.66,
+      "sensitivity": 40,
+      "currency": "AUD"
+    },
+    {
+      "ticker": "BGBL.AX",
+      "name": "Betashares Global Shares",
+      "as_of": "2026-12-15",
+      "close": 86.37,
+      "sma_200": 83.37,
+      "above_sma": true,
+      "return_21d_pct": -1.58,
+      "multiplier": 1.63,
+      "sensitivity": 40,
+      "currency": "AUD"
+    },
+    {
+      "ticker": "VAS.AX",
+      "name": "Vanguard Australian Shares",
+      "as_of": "2026-12-15",
+      "close": 109.57,
+      "sma_200": 109.61,
+      "above_sma": false,
+      "return_21d_pct": -2.31,
+      "multiplier": 1.35,
+      "sensitivity": 15,
+      "currency": "AUD"
+    },
+    {
+      "ticker": "VGS.AX",
+      "name": "Vanguard MSCI Index International",
+      "as_of": "2026-12-15",
+      "close": 162.5,
+      "sma_200": 157.15,
+      "above_sma": true,
+      "return_21d_pct": -1.63,
+      "multiplier": 1.65,
+      "sensitivity": 40,
+      "currency": "AUD"
+    },
+    {
+      "ticker": "IVV.AX",
+      "name": "iShares S&P 500 ETF",
+      "as_of": "2026-12-15",
+      "close": 72.8,
+      "sma_200": 70.27,
+      "above_sma": true,
+      "return_21d_pct": -1.79,
+      "multiplier": 1.72,
+      "sensitivity": 40,
+      "currency": "AUD"
+    },
+    {
+      "ticker": "NDQ.AX",
+      "name": "Betashares Nasdaq 100",
+      "as_of": "2026-12-15",
+      "close": 58.99,
+      "sma_200": 59.06,
+      "above_sma": false,
+      "return_21d_pct": -1.07,
+      "multiplier": 1.16,
+      "sensitivity": 15,
+      "currency": "AUD"
+    },
+    {
+      "ticker": "SPY",
+      "name": "SPDR S&P 500 ETF Trust",
+      "as_of": "2026-12-15",
+      "close": 697.43,
+      "sma_200": 735.39,
+      "above_sma": false,
+      "return_21d_pct": -7.88,
+      "multiplier": 2.18,
+      "sensitivity": 15,
+      "currency": "USD"
+    }
+  ]
+}
