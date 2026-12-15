@@ -486,6 +486,9 @@ def main():
         sys.exit("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY")
 
     supabase = create_client(supabase_url, supabase_key)
+    if "--status-only" in sys.argv:
+        export_market_status({})
+        return
     response = supabase.table("subscribers").select("*").eq("active", True).execute()
     subscribers = response.data or []
     print(f"Active subscribers fetched: {len(subscribers)}")
