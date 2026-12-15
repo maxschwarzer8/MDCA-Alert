@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BGBL.AX Modified DCA Calculator &amp; Global ETF Dip Alerts</title>
+  <meta name="description" content="Free Modified Dollar-Cost Averaging (MDCA) calculator and scheduled email alerts for Betashares Global Shares ETF (BGBL.AX). Scale buys on 21-day pullbacks without selling." />
+  <link rel="canonical" href="https://maxschwarzer8.github.io/MDCA-Alert/bgbl-dca-calculator.html" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #09090b; --surface: #111113; --surface-elevated: #16161a;
+      --border: #222226; --border-strong: #323238; --ink: #f4f4f5;
+      --ink-secondary: #a1a1aa; --ink-muted: #71717a; --accent: #10b981;
+      --accent-dim: rgba(16, 185, 129, 0.08); --accent-border: rgba(16, 185, 129, 0.28);
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { max-width: 100%; overflow-x: hidden; background: var(--bg); color: var(--ink); font-family: var(--font-sans); line-height: 1.65; }
+    .container { width: 100%; max-width: 860px; margin: 0 auto; padding: 0 22px; }
+    header { border-bottom: 1px solid var(--border); }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; min-height: 62px; padding: 10px 0; flex-wrap: wrap; gap: 12px 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; color: var(--ink); text-decoration: none; }
+    .brand-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+    .nav-links { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 18px; font-size: 12.5px; }
+    .nav-links a { color: var(--ink-secondary); text-decoration: none; }
+    .nav-links a:hover { color: var(--ink); }
+    main { padding: 56px 0 88px; }
+    .kicker { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 12px; }
+    h1 { font-size: 34px; line-height: 1.18; font-weight: 600; letter-spacing: -0.03em; margin-bottom: 16px; }
+    .lead { font-size: 16px; color: var(--ink-secondary); margin-bottom: 36px; max-width: 64ch; }
+    section.article-block { margin-bottom: 44px; padding-top: 32px; border-top: 1px solid var(--border); }
+    h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 12px; }
+    p { font-size: 14.5px; color: var(--ink-secondary); margin-bottom: 14px; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .table-wrap { width: 100%; overflow-x: auto; margin: 18px 0; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; min-width: 520px; }
+    th { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); padding: 12px 14px; border-bottom: 1px solid var(--border-strong); background: var(--surface-elevated); }
+    td { padding: 12px 14px; border-bottom: 1px solid var(--border); color: var(--ink-secondary); }
+    tr:last-child td { border-bottom: none; }
+    tr.highlight-row td { background: var(--accent-dim); color: var(--ink); font-weight: 500; }
+    .cta-box { background: var(--surface); border: 1px solid var(--accent-border); border-radius: 6px; padding: 26px; margin-top: 44px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 18px; }
+    .cta-btn { display: inline-block; padding: 11px 20px; background: var(--ink); color: var(--bg); font-size: 13.5px; font-weight: 600; border-radius: 4px; text-decoration: none; }
+    footer { border-top: 1px solid var(--border); padding: 24px 0; font-size: 12px; color: var(--ink-muted); }
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container header-inner">
+      <a href="./" class="brand"><span class="brand-dot"></span><span>MDCA // DIP &amp; FILL</span></a>
+      <nav class="nav-links">
+        <a href="./#calculator">Calculator</a>
+        <a href="what-is-modified-dca.html">Research &amp; Guide</a>
+        <a href="ghhf-dca-strategy.html">GHHF</a>
+        <a href="dhhf-dca-calculator.html">DHHF</a>
+        <a href="dashboard.html">Dashboard</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <div class="container">
+      <div class="kicker">Global Developed Markets ETF &bull; BGBL.AX</div>
+      <h1>Modified DCA Calculator &amp; Strategy for BGBL.AX</h1>
+      <p class="lead">
+        Betashares Global Shares ETF (<span class="mono">BGBL.AX</span>) gives low-cost exposure to developed global equities ex-Australia. Modified Dollar-Cost Averaging keeps your regular investing habit intact while scaling buy size up on 21-day pullbacks&mdash;without ever selling units or triggering CGT.
+      </p>
+      <section class="article-block">
+        <h2>Example BGBL.AX Sizing ($100 Base / $400 Cap)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>BGBL 21-Day Return</th>
+                <th>Above 200-SMA (<span class="mono">A=40</span>)</th>
+                <th>Below 200-SMA (<span class="mono">A=15</span>)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="mono">+3.0% (Uptrend)</td><td class="mono">1.00x &rarr; $100.00</td><td class="mono">1.00x &rarr; $100.00</td></tr>
+              <tr class="highlight-row"><td class="mono">-2.5% (Routine Pullback)</td><td class="mono">2.00x &rarr; $200.00</td><td class="mono">1.38x &rarr; $137.50</td></tr>
+              <tr><td class="mono">-5.0% (Sharp Dip)</td><td class="mono">3.00x &rarr; $300.00</td><td class="mono">1.75x &rarr; $175.00</td></tr>
+              <tr><td class="mono">-8.0% (Correction)</td><td class="mono">4.00x (Cap) &rarr; $400.00</td><td class="mono">2.20x &rarr; $220.00</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <div class="cta-box">
+        <div>
+          <div class="kicker" style="margin-bottom: 4px;">Free BGBL.AX Alerts</div>
+          <div style="font-size: 18px; font-weight: 600;">Automate your BGBL.AX Dip &amp; Fill parcel sizing</div>
+        </div>
+        <a href="./#calculator" class="cta-btn">Open BGBL Calculator &rarr;</a>
+      </div>
+    </div>
+  </main>
+  <footer>
+    <div class="container footer-inner">
+      <span class="mono">MDCA ALERT ENGINE</span>
+      <span>Yahoo Finance &bull; Supabase &bull; Not Financial Advice</span>
+    </div>
+  </footer>
+</body>
+</html>
