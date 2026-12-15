@@ -2,6 +2,7 @@ import datetime as dt
 from email.message import EmailMessage
 from email.utils import make_msgid
 from io import BytesIO
+import json
 import os
 import smtplib
 import sys
@@ -20,6 +21,17 @@ load_dotenv()
 
 PAGES_URL = "https://maxschwarzer8.github.io/MDCA-Alert/"
 DASHBOARD_URL = f"{PAGES_URL}dashboard.html"
+
+BENCHMARK_TICKERS = [
+    ("GHHF.AX", "Betashares Geared All Growth"),
+    ("DHHF.AX", "Betashares Diversified All Growth"),
+    ("BGBL.AX", "Betashares Global Shares"),
+    ("VAS.AX", "Vanguard Australian Shares"),
+    ("VGS.AX", "Vanguard MSCI Index International"),
+    ("IVV.AX", "iShares S&P 500 ETF"),
+    ("NDQ.AX", "Betashares Nasdaq 100"),
+    ("SPY", "SPDR S&P 500 ETF Trust"),
+]
 
 
 def resolve_ticker_symbol(raw_ticker: str) -> str:
@@ -112,6 +124,52 @@ def calculate_df_order(
         "sensitivity": sensitivity,
         "sma_200": round(sma_200, 2),
     }
+
+
+def export_market_status(market_cache: dict, output_path: str = "market_status.json"):
+    tz = ZoneInfo("Australia/Brisbane")
+    now_str = dt.datetime.now(tz).strftime("%Y-%m-%d %H:%M AEST")
+    items = []
+
+    for ticker, name in BENCHMARK_TICKERS:
+        cached = market_cache.get(ticker)
+        if not cached:
+            try:
+                hist = fetch_closes(ticker)
+                if len(hist) < 200:
+                    continue
+                cached = {
+                    "price_history": hist,
+                    "latest_close": hist[-1][1],
+                    "sma_200": sum(r[1] for r in hist[-200:]) / 200.0,
+                }
+            except Exception as e:
+                print(f"Benchmark fetch failed for {ticker}: {e}")
+                continue
+
+        hist = cached["price_history"]
+        latest_close = cached["latest_close"]
+        past_close = hist[-22][1] if len(hist) > 21 else hist[0][1]
+        sma_200 = cached["sma_200"]
+        info = calculate_df_order(latest_close, past_close, sma_200)
+
+        items.append({
+            "ticker": ticker,
+            "name": name,
+            "as_of": hist[-1][0],
+            "close": round(latest_close, 2),
+            "sma_200": round(sma_200, 2),
+            "above_sma": latest_close >= sma_200,
+            "return_21d_pct": round(info["period_return"] * 100, 2),
+            "multiplier": round(info["multiplier"], 2),
+            "sensitivity": int(info["sensitivity"]),
+            "currency": "AUD" if ticker.endswith(".AX") else "USD",
+        })
+
+    payload = {"updated_at": now_str, "tickers": items}
+    with open(output_path, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2)
+    print(f"Exported {len(items)} benchmark signals to {output_path}")
 
 
 def log_alert_event(
@@ -491,6 +549,8 @@ def main():
             }
         except Exception as e:
             print(f"Error fetching {ticker}: {e}")
+
+    export_market_status(market_cache)
 
     server = connect_smtp(gmail_user, gmail_password)
     sent_count = 0
