@@ -114,6 +114,43 @@ def calculate_df_order(
     }
 
 
+def log_alert_event(
+    supabase,
+    sub: dict,
+    ticker: str,
+    suggested_aud: float,
+    multiplier: float,
+    close_price: float,
+    alert_type: str = "scheduled",
+):
+    try:
+        currency = "AUD" if ticker.endswith(".AX") else "USD"
+        supabase.table("alert_logs").insert({
+            "subscriber_id": sub.get("id"),
+            "email": sub["email"],
+            "ticker": ticker,
+            "alert_type": alert_type,
+            "suggested_aud": round(float(suggested_aud), 2),
+            "multiplier": round(float(multiplier), 3),
+            "close_price": round(float(close_price), 4),
+            "currency": currency,
+        }).execute()
+    except Exception as e:
+        print(f"Log insert skipped for {sub.get('email')}: {e}")
+
+
+def deduct_cash_reserve(supabase, sub: dict, spent_aud: float):
+    reserve = sub.get("cash_reserve_aud")
+    if reserve is None:
+        return None
+    new_reserve = max(0.0, round(float(reserve) - float(spent_aud), 2))
+    try:
+        supabase.table("subscribers").update({"cash_reserve_aud": new_reserve}).eq("id", sub["id"]).execute()
+    except Exception:
+        pass
+    return new_reserve
+
+
 def create_email_chart(price_history, ticker="GHHF.AX", lookback_days=21):
     window = max(5, min(60, int(lookback_days)))
     recent_prices = price_history[-window:]
@@ -192,6 +229,7 @@ def send_email_with_retry(server, email_msg: EmailMessage, gmail_user: str, gmai
 
 
 def build_pro_multi_ticker_email(
+    supabase,
     sub: dict,
     tickers: list[str],
     market_cache: dict,
@@ -205,6 +243,7 @@ def build_pro_multi_ticker_email(
     custom_a = float(sub.get("sensitivity_a") or 40.0)
     lookback = max(5, min(60, int(sub.get("lookback_days") or 21)))
     use_sma = True if sub.get("use_sma_filter") is None else bool(sub.get("use_sma_filter"))
+    raw_weights = sub.get("target_weights") or {}
 
     legs = []
     for t in tickers:
@@ -225,6 +264,7 @@ def build_pro_multi_ticker_email(
             custom_sensitivity=custom_a,
             use_sma_filter=use_sma,
         )
+        target_pct = float(raw_weights.get(t) or 0.0)
         legs.append({
             "ticker": t,
             "latest_close": latest_close,
@@ -234,26 +274,57 @@ def build_pro_multi_ticker_email(
             "multiplier": info["multiplier"],
             "sensitivity": info["sensitivity"],
             "above_sma": latest_close >= sma_200,
+            "target_pct": target_pct,
         })
 
-    avg_multiplier = sum(leg["multiplier"] for leg in legs) / len(legs)
+    total_target_pct = sum(leg["target_pct"] for leg in legs)
+    use_target_weights = total_target_pct > 0
+
+    if use_target_weights:
+        norm_weights = [leg["target_pct"] / total_target_pct for leg in legs]
+        avg_multiplier = sum(w * leg["multiplier"] for w, leg in zip(norm_weights, legs))
+        scores = [w * leg["multiplier"] for w, leg in zip(norm_weights, legs)]
+    else:
+        avg_multiplier = sum(leg["multiplier"] for leg in legs) / len(legs)
+        scores = [leg["multiplier"] for leg in legs]
+
     total_buy = min(cap_aud, round(base_aud * avg_multiplier, 2))
-    weight_sum = sum(leg["multiplier"] for leg in legs)
+    score_sum = sum(scores) or 1.0
+
+    remaining_reserve = deduct_cash_reserve(supabase, sub, total_buy)
+    reserve_banner_html = ""
+    reserve_plain = ""
+    if remaining_reserve is not None:
+        max_dip_weeks = remaining_reserve / cap_aud if cap_aud > 0 else 0
+        warn_style = (
+            "background-color:#fef2f2;border-color:#fecaca;color:#991b1b;"
+            if max_dip_weeks < 3
+            else "background-color:#f0fdf4;border-color:#bbf7d0;color:#14532d;"
+        )
+        warn_prefix = "Low Reserve Warning: " if max_dip_weeks < 3 else "War-Chest Reserve: "
+        reserve_plain = f"{warn_prefix}${remaining_reserve:,.2f} AUD remaining (~{max_dip_weeks:.1f} max-cap orders left)\n"
+        reserve_banner_html = f"""
+        <div style="{warn_style} border: 1px solid; border-radius: 8px; padding: 10px 14px; margin-bottom: 18px; font-size: 13px;">
+            <strong>{warn_prefix}</strong>${remaining_reserve:,.2f} AUD left (~{max_dip_weeks:.1f} max-cap orders remaining)
+        </div>
+        """
 
     rows_html = ""
     plain_lines = []
-    for leg in legs:
-        share = leg["multiplier"] / weight_sum
+    for leg, score in zip(legs, scores):
+        share = score / score_sum
         alloc_aud = round(total_buy * share, 2)
         sma_tag = "Above 200-SMA" if leg["above_sma"] else "Below 200-SMA"
+        wt_tag = f" &bull; Target {leg['target_pct']:.0f}%" if use_target_weights else ""
         plain_lines.append(
             f"- {leg['ticker']}: ${alloc_aud:,.2f} ({leg['multiplier']:.2f}x, {lookback}d: {leg['period_return']:+.2f}%, {sma_tag})"
         )
+        log_alert_event(supabase, sub, leg["ticker"], alloc_aud, leg["multiplier"], leg["latest_close"], "scheduled")
         rows_html += f"""
         <tr>
             <td style="padding: 10px 0; border-bottom: 1px solid #f1f5f9;">
                 <div style="font-weight: 700; color: #0f172a;">{leg['ticker']}</div>
-                <div style="font-size: 12px; color: #64748b;">{lookback}d: {leg['period_return']:+.2f}% &bull; {sma_tag} (A={leg['sensitivity']:.0f})</div>
+                <div style="font-size: 12px; color: #64748b;">{lookback}d: {leg['period_return']:+.2f}% &bull; {sma_tag} (A={leg['sensitivity']:.0f}){wt_tag}</div>
             </td>
             <td style="padding: 10px 0; text-align: center; font-weight: 600; color: #334155; border-bottom: 1px solid #f1f5f9;">
                 {leg['multiplier']:.2f}x
@@ -277,6 +348,7 @@ def build_pro_multi_ticker_email(
     email_msg.set_content(
         f"MDCA Pro {frequency_label} Portfolio Alert\n"
         f"Total Suggested Order: ${total_buy:,.2f} (Avg {avg_multiplier:.2f}x | Base ${base_aud:,.2f}, Cap ${cap_aud:,.2f})\n"
+        f"{reserve_plain}"
         f"Custom Settings: {lookback}-day window | Sensitivity A={custom_a:.0f} | 200-SMA Filter={'ON' if use_sma else 'OFF'}\n\n"
         + "\n".join(plain_lines)
         + f"\n\nManage Preferences: {DASHBOARD_URL}\n"
@@ -296,7 +368,7 @@ def build_pro_multi_ticker_email(
             </div>
 
             <div style="padding: 24px;">
-                <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px 20px; margin-bottom: 20px;">
+                <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px 20px; margin-bottom: 16px;">
                     <div style="font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600;">
                         Total Portfolio Order
                     </div>
@@ -308,12 +380,14 @@ def build_pro_multi_ticker_email(
                     </div>
                 </div>
 
-                <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 14px;">
+                {reserve_banner_html}
+
+                <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 14px; table-layout: fixed;">
                     <thead>
                         <tr style="border-bottom: 2px solid #e2e8f0; color: #64748b; font-size: 12px; text-transform: uppercase;">
-                            <th style="padding-bottom: 8px; text-align: left;">ETF</th>
-                            <th style="padding-bottom: 8px; text-align: center;">Signal</th>
-                            <th style="padding-bottom: 8px; text-align: right;">Allocation</th>
+                            <th style="padding-bottom: 8px; text-align: left; width: 55%;">ETF</th>
+                            <th style="padding-bottom: 8px; text-align: center; width: 20%;">Signal</th>
+                            <th style="padding-bottom: 8px; text-align: right; width: 25%;">Allocation</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -436,6 +510,7 @@ def main():
                         portfolio_tickers.append(t)
                 if len(portfolio_tickers) >= 2:
                     email_msg = build_pro_multi_ticker_email(
+                        supabase=supabase,
                         sub=sub,
                         tickers=portfolio_tickers,
                         market_cache=market_cache,
@@ -601,6 +676,17 @@ def main():
             server, ok = send_email_with_retry(server, email_msg, gmail_user, gmail_password)
             if ok:
                 sent_count += 1
+                log_alert_event(
+                    supabase,
+                    sub,
+                    primary_ticker,
+                    order_info["buy_aud"],
+                    order_info["multiplier"],
+                    latest_close,
+                    "scheduled",
+                )
+                if tier == "pro":
+                    deduct_cash_reserve(supabase, sub, order_info["buy_aud"])
                 print(f"Email has been sent to {sub['email']}!")
             time.sleep(0.4)
     finally:
