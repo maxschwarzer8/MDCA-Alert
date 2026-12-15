@@ -3,6 +3,9 @@ name: Weekly GHHF Alert
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   send-alert:
     runs-on: ubuntu-latest
@@ -25,3 +28,11 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python calculator.py
+
+      - name: Commit updated market_status.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add market_status.json
+          git diff --staged --quiet || git commit -m "Update live market_status.json"
+          git push
