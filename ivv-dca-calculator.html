@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IVV.AX Modified DCA Calculator &amp; ASX S&amp;P 500 Dip Sizing Guide (MDCA)</title>
+  <meta name="description" content="In-depth Modified Dollar-Cost Averaging (MDCA) strategy guide and calculator for iShares S&P 500 ETF (IVV.AX). Learn how 21-day pullback sizing and a 200-SMA regime filter optimize ASX S&P 500 accumulation without selling." />
+  <link rel="canonical" href="https://maxschwarzer8.github.io/MDCA-Alert/ivv-dca-calculator.html" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #111113;
+      --surface-elevated: #16161a;
+      --border: #222226;
+      --border-strong: #323238;
+      --ink: #f4f4f5;
+      --ink-secondary: #a1a1aa;
+      --ink-muted: #71717a;
+      --accent: #10b981;
+      --accent-dim: rgba(16, 185, 129, 0.08);
+      --accent-border: rgba(16, 185, 129, 0.28);
+      --pro-accent: #38bdf8;
+      --pro-dim: rgba(56, 189, 248, 0.08);
+      --pro-border: rgba(56, 189, 248, 0.28);
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 0 22px;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 62px;
+      padding: 10px 0;
+      flex-wrap: wrap;
+      gap: 12px 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .brand-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      font-size: 12.5px;
+    }
+
+    .nav-links a {
+      color: var(--ink-secondary);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+
+    .nav-links a:hover {
+      color: var(--ink);
+    }
+
+    main {
+      padding: 56px 0 92px;
+    }
+
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 35px;
+      line-height: 1.18;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 600px) {
+      h1 {
+        font-size: 27px;
+      }
+    }
+
+    .lead {
+      font-size: 16px;
+      color: var(--ink-secondary);
+      margin-bottom: 32px;
+      max-width: 68ch;
+    }
+
+    .spec-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 44px;
+    }
+
+    @media (max-width: 720px) {
+      .spec-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .spec-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px 16px;
+    }
+
+    .spec-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .spec-val {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    section.article-block {
+      margin-bottom: 48px;
+      padding-top: 36px;
+      border-top: 1px solid var(--border);
+    }
+
+    h2 {
+      font-size: 23px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 14px;
+      color: var(--ink);
+    }
+
+    h3 {
+      font-size: 16.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin: 22px 0 8px;
+      color: var(--ink);
+    }
+
+    p {
+      font-size: 14.5px;
+      color: var(--ink-secondary);
+      margin-bottom: 15px;
+    }
+
+    ul.clean-list {
+      margin: 12px 0 18px 20px;
+      color: var(--ink-secondary);
+      font-size: 14.5px;
+    }
+
+    ul.clean-list li {
+      margin-bottom: 9px;
+      padding-left: 4px;
+    }
+
+    ul.clean-list strong {
+      color: var(--ink);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .formula-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+
+    .formula-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+    }
+
+    .formula-code {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.75;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 14px 16px;
+      color: var(--ink);
+      overflow-x: auto;
+    }
+
+    .callout {
+      background: var(--surface);
+      border-left: 3px solid var(--accent);
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      border-radius: 0 6px 6px 0;
+      padding: 16px 20px;
+      margin: 22px 0;
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    .callout strong {
+      color: var(--ink);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin: 20px 0;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+      min-width: 580px;
+    }
+
+    th {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-strong);
+      background: var(--surface-elevated);
+    }
+
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--ink-secondary);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr.highlight-row td {
+      background: var(--accent-dim);
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .faq-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .faq-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 18px 20px;
+    }
+
+    .faq-q {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .faq-a {
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      line-height: 1.62;
+    }
+
+    .cta-box {
+      background: var(--surface);
+      border: 1px solid var(--accent-border);
+      border-radius: 6px;
+      padding: 28px;
+      margin-top: 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    .cta-btn {
+      display: inline-block;
+      padding: 12px 22px;
+      background: var(--ink);
+      color: var(--bg);
+      font-size: 13.5px;
+      font-weight: 600;
+      border-radius: 4px;
+      text-decoration: none;
+      transition: opacity 0.15s;
+    }
+
+    .cta-btn:hover {
+      opacity: 0.9;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 0;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container header-inner">
+      <a href="./" class="brand"><span class="brand-dot"></span><span>MDCA // DIP &amp; FILL</span></a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="./#calculator">Calculator</a>
+        <a href="what-is-modified-dca.html">Research &amp; Guide</a>
+        <a href="ghhf-dca-strategy.html">GHHF</a>
+        <a href="dhhf-dca-calculator.html">DHHF</a>
+        <a href="bgbl-dca-calculator.html">BGBL</a>
+        <a href="vas-dca-calculator.html">VAS</a>
+        <a href="dashboard.html">Dashboard</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="kicker">ASX S&amp;P 500 Index ETF &bull; ASX: IVV</div>
+      <h1>Modified DCA Calculator &amp; Systematic Accumulation Guide for IVV.AX</h1>
+      <p class="lead">
+        iShares S&amp;P 500 ETF (<span class="mono">IVV.AX</span>) gives Australian investors direct, Australian-domiciled exposure to the 500 largest US public companies in AUD without W-8BEN tax paperwork. Because US large-cap equities experience sharp, fast-recovering 21-trading-day pullbacks driven by mega-cap earnings and Federal Reserve rate expectations, Modified Dollar-Cost Averaging (MDCA) lets you scale buy parcels up on dips without ever selling units or triggering Capital Gains Tax.
+      </p>
+
+      <div class="spec-strip">
+        <div class="spec-card">
+          <div class="spec-label">Ticker</div>
+          <div class="spec-val">IVV.AX</div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-label">Lookback Window</div>
+          <div class="spec-val">21 Trading Days</div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-label">Trend Filter</div>
+          <div class="spec-val">200-Day SMA</div>
+        </div>
+        <div class="spec-card">
+          <div class="spec-label">Order Floor / Cap</div>
+          <div class="spec-val">1.0x &ndash; 6.0x</div>
+        </div>
+      </div>
+
+      <section class="article-block">
+        <h2>1. Why IVV.AX Pairs Well With a 21-Day Pullback Rule</h2>
+        <p>
+          Unlike broad domestic ETFs such as <span class="mono">VAS.AX</span> (dominated by banks and miners) or multi-asset funds like <span class="mono">DHHF.AX</span>, <span class="mono">IVV.AX</span> tracks the US S&amp;P 500&mdash;giving high concentration in US technology, communication services, healthcare, and consumer leaders with a 0.04% p.a. management fee.
+        </p>
+        <p>
+          For long-term Australian accumulators, three structural traits make <span class="mono">IVV.AX</span> well suited to rule-based Modified DCA:
+        </p>
+        <ul class="clean-list">
+          <li>
+            <strong>Sharp V-shaped bull-market pullbacks:</strong> Historically, the S&amp;P 500 spends long stretches trending above its 200-day moving average, interrupted by brief 3% to 7% pullbacks over 2&ndash;4 weeks around quarterly earnings or macro data releases. Standard flat DCA deploys the exact same dollar amount at peaks and troughs alike, whereas MDCA concentrates extra capital directly into those short-lived 21-day dips.
+          </li>
+          <li>
+            <strong>Unhedged AUD/USD currency interplay:</strong> Because <span class="mono">IVV.AX</span> is unhedged in AUD, local unit price movements reflect both the S&amp;P 500 index and the AUD/USD exchange rate. When the Australian dollar strengthens at the same time US equities pull back, <span class="mono">IVV.AX</span> experiences a steeper local drop&mdash;pushing the MDCA multiplier higher when US assets are cheapest in AUD terms.
+          </li>
+          <li>
+            <strong>Strict buy-only tax efficiency:</strong> Traditional Value Averaging forces you to trim shares after strong US tech rallies, realizing taxable capital gains in Australia. MDCA clamps the minimum multiplier at <span class="mono">1.0x</span>, so strong bull runs simply revert to your regular baseline buy with zero forced selling.
+          </li>
+        </ul>
+      </section>
+
+      <section class="article-block">
+        <h2>2. The IVV.AX Sizing Formula &amp; 200-SMA Regime Filter</h2>
+        <p>
+          Ahead of your scheduled execution window (weekly, fortnightly, or monthly), the MDCA engine fetches trailing 12-month ASX closing prices for <span class="mono">IVV.AX</span> and evaluates two objective inputs: the <strong>21-trading-day return</strong> (<span class="mono">r_21d</span>) and the <strong>200-day Simple Moving Average</strong> (<span class="mono">200-SMA</span>).
+        </p>
+
+        <div class="formula-box">
+          <div class="formula-title">MDCA Dip &amp; Fill Sizing Equations</div>
+          <div class="formula-code">
+            r_21d &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= (Latest_Close - Close_21_Trading_Days_Ago) / Close_21_Trading_Days_Ago<br />
+            A &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= 40.0 &nbsp;if Latest_Close &gt;= SMA_200 &nbsp;else &nbsp;15.0<br />
+            multiplier = clamp(1.0 - A * r_21d, 1.0, 6.0)<br />
+            order_aud &nbsp;= min(max_cap_aud, round(base_order_aud * multiplier, 2))
+          </div>
+        </div>
+
+        <h3>How the 200-Day SMA Filter Paces Cash in US Bear Markets</h3>
+        <p>
+          When <span class="mono">IVV.AX</span> closes at or above its 200-day SMA, sensitivity is set to <span class="mono">A = 40</span>. In an established bull regime, a <span class="mono">-2.5%</span> pullback over 21 trading days doubles your baseline order (<span class="mono">2.00x</span>), letting you capture routine S&amp;P 500 dips before momentum resumes.
+        </p>
+        <p>
+          When <span class="mono">IVV.AX</span> falls below its 200-day SMA during a prolonged US bear market (such as 2008 or 2022), sensitivity steps down to <span class="mono">A = 15</span>. That moderation prevents you from hitting your maximum cap every single week early in a multi-month drawdown, preserving cash runway so you can keep scaling orders through the trough.
+        </p>
+
+        <div class="callout">
+          <strong>Important Disclaimer (Not Financial Advice):</strong> All formulas, worked examples, backtest metrics, and email alerts provided by MDCA-Alert are automated quantitative sizing outputs for informational and educational purposes only. They do not constitute personal financial advice, investment advice, or tax advice.
+        </div>
+      </section>
+
+      <section class="article-block">
+        <h2>3. Complete IVV.AX Worked Sizing Matrix ($100 Base / $400 Cap)</h2>
+        <p>
+          The table below illustrates how an investor with a <strong>$100 AUD base order</strong> and a <strong>$400 AUD maximum cap</strong> scales purchases across six market environments for <span class="mono">IVV.AX</span>:
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Market Scenario</th>
+                <th>IVV 21-Day Return</th>
+                <th>Above 200-SMA (<span class="mono">A=40</span>)</th>
+                <th>Below 200-SMA (<span class="mono">A=15</span>)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>S&amp;P 500 Bull Run</td>
+                <td class="mono">+4.5%</td>
+                <td class="mono">1.00x &rarr; $100.00</td>
+                <td class="mono">1.00x &rarr; $100.00</td>
+              </tr>
+              <tr>
+                <td>Flat / Sideways Month</td>
+                <td class="mono">0.0%</td>
+                <td class="mono">1.00x &rarr; $100.00</td>
+                <td class="mono">1.00x &rarr; $100.00</td>
+              </tr>
+              <tr class="highlight-row">
+                <td>Routine Earnings Dip</td>
+                <td class="mono">-2.5%</td>
+                <td class="mono">2.00x &rarr; $200.00</td>
+                <td class="mono">1.38x &rarr; $137.50</td>
+              </tr>
+              <tr>
+                <td>Macro / Rate Pullback</td>
+                <td class="mono">-5.0%</td>
+                <td class="mono">3.00x &rarr; $300.00</td>
+                <td class="mono">1.75x &rarr; $175.00</td>
+              </tr>
+              <tr>
+                <td>1-Month Correction</td>
+                <td class="mono">-8.0%</td>
+                <td class="mono">4.00x (Cap) &rarr; $400.00</td>
+                <td class="mono">2.20x &rarr; $220.00</td>
+              </tr>
+              <tr>
+                <td>Severe Crash Shock</td>
+                <td class="mono">-14.0%</td>
+                <td class="mono">4.00x (Cap) &rarr; $400.00</td>
+                <td class="mono">3.10x &rarr; $310.00</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="article-block">
+        <h2>4. Flat DCA vs. Value Averaging vs. MDCA for IVV.AX</h2>
+        <p>
+          Australian investors accumulating the S&amp;P 500 via <span class="mono">IVV.AX</span> typically compare three systematic contribution approaches:
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Attribute</th>
+                <th>Flat DCA</th>
+                <th>Value Averaging</th>
+                <th>Modified DCA (MDCA)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Order Size on Dips</strong></td>
+                <td>Fixed ($100 every cycle)</td>
+                <td>Increases steeply</td>
+                <td>Scales up via <span class="mono">1 - A &middot; r_21d</span></td>
+              </tr>
+              <tr>
+                <td><strong>Action During Rallies</strong></td>
+                <td>Buys fixed $100 parcel</td>
+                <td>Forces partial unit sales</td>
+                <td>Clamped at <span class="mono">1.0x</span> buy floor</td>
+              </tr>
+              <tr>
+                <td><strong>Australian CGT Drag</strong></td>
+                <td>None while accumulating</td>
+                <td>Realizes gains during rallies</td>
+                <td>Zero forced sales (buy-only)</td>
+              </tr>
+              <tr>
+                <td><strong>Bear Market Pacing</strong></td>
+                <td>Constant spend</td>
+                <td>Can demand large cash spikes</td>
+                <td>Moderated by 200-SMA (<span class="mono">A=15</span>)</td>
+              </tr>
+              <tr class="highlight-row">
+                <td><strong>Cost-Basis Optimization</strong></td>
+                <td>Unweighted average price</td>
+                <td>Lower cost basis, tax drag</td>
+                <td>Lower cost basis, tax-efficient</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="article-block">
+        <h2>5. Practical ASX Execution Tips for IVV.AX Investors</h2>
+        <h3>Unit Price &amp; Whole-Share Sizing on the ASX</h3>
+        <p>
+          Following BlackRock&rsquo;s 15-for-1 unit split of <span class="mono">IVV.AX</span>, the ETF trades at a much more accessible per-unit price (~$55&ndash;$65 AUD), making even a $60 base weekly order practical on CHESS-sponsored ASX brokers without excessive cash leftover from whole-unit rounding.
+        </p>
+
+        <h3>Pairing IVV.AX With Australian or Global Ex-US ETFs</h3>
+        <p>
+          Because <span class="mono">IVV.AX</span> holds 100% US equities, many Australian investors pair it with <span class="mono">VAS.AX</span> or <span class="mono">A200.AX</span> for domestic exposure and franked dividends (for example, a 70% <span class="mono">IVV.AX</span> / 30% <span class="mono">VAS.AX</span> split). Running MDCA across a weighted pair automatically directs a larger share of each cycle&rsquo;s cash toward whichever market has experienced the deeper 21-day pullback.
+        </p>
+
+        <h3>Keeping Brokerage Drag Low</h3>
+        <p>
+          To avoid brokerage fees eroding small dip parcels, use a $0-brokerage ASX platform (such as CMC Markets for buys under $1,000 per stock per day, or Betashares Direct) or batch orders onto a fortnightly/monthly schedule if your broker charges a flat fee per trade.
+        </p>
+      </section>
+
+      <section class="article-block">
+        <h2>6. Frequently Asked Questions About IVV.AX &amp; MDCA</h2>
+        <div class="faq-stack">
+          <div class="faq-card">
+            <div class="faq-q">Should I use IVV.AX (ASX) or IVV / VOO (US-listed) in MDCA-Alert?</div>
+            <div class="faq-a">
+              Both work in the calculator and alert engine (<span class="mono">IVV.AX</span> prices in AUD on the ASX; <span class="mono">IVV</span>, <span class="mono">VOO</span>, and <span class="mono">SPY</span> price in USD on NYSE Arca). For Australian residents investing AUD, <span class="mono">IVV.AX</span> avoids FX conversion spreads and US W-8BEN estate-tax paperwork while tracking the exact same S&amp;P 500 index.
+            </div>
+          </div>
+          <div class="faq-card">
+            <div class="faq-q">How does IVV.AX compare to IHVV.AX (currency-hedged S&amp;P 500) for MDCA?</div>
+            <div class="faq-a">
+              Both <span class="mono">IVV.AX</span> and <span class="mono">IHVV.AX</span> are supported. <span class="mono">IVV.AX</span> has a lower management fee (0.04% vs. 0.10% p.a.) and benefits from USD safe-haven appreciation during global crises, whereas <span class="mono">IHVV.AX</span> isolates pure S&amp;P 500 index returns without AUD/USD currency fluctuations.
+            </div>
+          </div>
+          <div class="faq-card">
+            <div class="faq-q">What cash reserve should I maintain for IVV.AX dip signals?</div>
+            <div class="faq-a">
+              In equal-capital rolling 5-year simulations with a 4x&ndash;6x max cap, average weekly orders sit around <span class="mono">1.35x&ndash;1.40x</span> the base parcel over a full cycle. Keeping a liquid cash buffer equal to 8&ndash;12 periods of max-cap orders ensures you can fund consecutive dip alerts during sharp US market corrections.
+            </div>
+          </div>
+          <div class="faq-card">
+            <div class="faq-q">Is this guide or MDCA-Alert personal financial advice?</div>
+            <div class="faq-a">
+              No. All formulas, examples, and automated email alerts are strictly educational and informational quantitative tools&mdash;not personal financial, investment, or tax advice. Always review the issuer&rsquo;s Product Disclosure Statement (PDS) and consult a licensed adviser if needed.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="cta-box">
+        <div>
+          <div class="kicker" style="margin-bottom: 4px;">Free Automated IVV.AX Sizing</div>
+          <div style="font-size: 19px; font-weight: 600; color: var(--ink);">Simulate your IVV.AX Dip &amp; Fill orders or activate free alerts</div>
+          <div style="font-size: 13px; color: var(--ink-secondary); margin-top: 4px;">Includes 21-day price chart, 200-SMA regime breakdown, and one-click unsubscribe.</div>
+        </div>
+        <a href="./#calculator" class="cta-btn">Open IVV Calculator &rarr;</a>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span class="mono">MDCA ALERT ENGINE</span>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+        <a href="what-is-modified-dca.html" style="color: var(--ink-secondary); text-decoration: none;">Research</a>
+        <a href="ghhf-dca-strategy.html" style="color: var(--ink-secondary); text-decoration: none;">GHHF</a>
+        <a href="dhhf-dca-calculator.html" style="color: var(--ink-secondary); text-decoration: none;">DHHF</a>
+        <a href="bgbl-dca-calculator.html" style="color: var(--ink-secondary); text-decoration: none;">BGBL</a>
+        <a href="vas-dca-calculator.html" style="color: var(--ink-secondary); text-decoration: none;">VAS</a>
+        <a href="ivv-dca-calculator.html" style="color: var(--ink-secondary); text-decoration: none;">IVV</a>
+      </div>
+      <span>Yahoo Finance &bull; Supabase &bull; Not Financial Advice</span>
+    </div>
+  </footer>
+</body>
+</html>
