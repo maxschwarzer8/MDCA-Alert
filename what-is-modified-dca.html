@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>What Is Modified DCA (MDCA)? Backtest Research &amp; Strategy Guide</title>
+  <meta name="description" content="Learn how Modified Dollar-Cost Averaging (MDCA) works, see the 5-year rolling backtest data behind the 21-day Dip &amp; Fill + 200-day SMA filter, and apply it to any ASX or global ETF." />
+  <link rel="canonical" href="https://maxschwarzer8.github.io/MDCA-Alert/what-is-modified-dca.html" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://maxschwarzer8.github.io/MDCA-Alert/what-is-modified-dca.html" />
+  <meta property="og:title" content="What Is Modified DCA (MDCA)? Research, Backtests &amp; Formula" />
+  <meta property="og:description" content="Why a 21-day Dip &amp; Fill rule with a 200-day SMA regime filter beat flat DCA in 86.6% of rolling 5-year windows—without ever selling shares." />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "What Is Modified Dollar-Cost Averaging (MDCA)? Research, Backtests & Strategy Guide",
+    "description": "Empirical comparison of Modified Dollar-Cost Averaging (MDCA) variants against equal-capital flat DCA across rolling 5-year windows.",
+    "author": {
+      "@type": "Organization",
+      "name": "MDCA Alert Engine"
+    },
+    "mainEntityOfPage": "https://maxschwarzer8.github.io/MDCA-Alert/what-is-modified-dca.html"
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #111113;
+      --surface-elevated: #16161a;
+      --border: #222226;
+      --border-strong: #323238;
+      --ink: #f4f4f5;
+      --ink-secondary: #a1a1aa;
+      --ink-muted: #71717a;
+      --accent: #10b981;
+      --accent-dim: rgba(16, 185, 129, 0.08);
+      --accent-border: rgba(16, 185, 129, 0.28);
+      --pro-accent: #38bdf8;
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container { width: 100%; max-width: 860px; margin: 0 auto; padding: 0 22px; }
+
+    header { border-bottom: 1px solid var(--border); background: var(--bg); }
+    .header-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 62px; gap: 16px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 600; font-size: 14px; letter-spacing: 0.02em;
+      color: var(--ink); text-decoration: none;
+    }
+    .brand-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+    .nav-links { display: flex; align-items: center; gap: 18px; font-size: 12.5px; }
+    .nav-links a { color: var(--ink-secondary); text-decoration: none; transition: color 0.15s; }
+    .nav-links a:hover { color: var(--ink); }
+
+    main { padding: 56px 0 88px; }
+
+    .kicker {
+      font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--accent); margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 34px; line-height: 1.18; font-weight: 600;
+      letter-spacing: -0.03em; margin-bottom: 16px;
+    }
+
+    @media (max-width: 640px) {
+      h1 { font-size: 27px; }
+      main { padding: 38px 0 64px; }
+    }
+
+    .lead {
+      font-size: 16px; color: var(--ink-secondary);
+      margin-bottom: 36px; max-width: 64ch;
+    }
+
+    .stat-strip {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 12px; margin-bottom: 44px;
+    }
+
+    @media (max-width: 720px) {
+      .stat-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .stat-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 6px; padding: 16px;
+    }
+
+    .stat-val {
+      font-family: var(--font-mono); font-size: 22px; font-weight: 600;
+      color: var(--accent); line-height: 1.2; margin-bottom: 4px;
+    }
+
+    .stat-lbl { font-size: 12px; color: var(--ink-secondary); line-height: 1.4; }
+
+    section.article-block {
+      margin-bottom: 44px; padding-top: 32px;
+      border-top: 1px solid var(--border);
+    }
+
+    h2 {
+      font-size: 22px; font-weight: 600; letter-spacing: -0.02em;
+      margin-bottom: 12px; color: var(--ink);
+    }
+
+    h3 {
+      font-size: 16px; font-weight: 600; color: var(--ink);
+      margin: 20px 0 8px;
+    }
+
+    p { font-size: 14.5px; color: var(--ink-secondary); margin-bottom: 14px; }
+
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    .formula-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 6px; padding: 18px 20px; margin: 18px 0;
+    }
+
+    .formula-code {
+      font-family: var(--font-mono); font-size: 13px; line-height: 1.75;
+      color: var(--ink); overflow-x: auto;
+    }
+
+    .regime-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px;
+    }
+    @media (max-width: 600px) { .regime-grid { grid-template-columns: 1fr; } }
+
+    .regime-card {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 4px; padding: 14px;
+    }
+
+    .regime-title { font-size: 12.5px; color: var(--ink-secondary); margin-bottom: 4px; }
+    .regime-val { font-family: var(--font-mono); font-size: 14px; font-weight: 600; color: var(--ink); }
+
+    .table-wrap {
+      width: 100%; overflow-x: auto; margin: 18px 0;
+      border: 1px solid var(--border); border-radius: 6px;
+      background: var(--surface);
+    }
+
+    table {
+      width: 100%; border-collapse: collapse; font-size: 13px;
+      text-align: left; min-width: 560px;
+    }
+
+    th {
+      font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--ink-muted);
+      padding: 12px 14px; border-bottom: 1px solid var(--border-strong);
+      background: var(--surface-elevated);
+    }
+
+    td {
+      padding: 12px 14px; border-bottom: 1px solid var(--border);
+      color: var(--ink-secondary);
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr.highlight-row td {
+      background: var(--accent-dim); color: var(--ink); font-weight: 500;
+    }
+
+    .reason-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px;
+    }
+    @media (max-width: 660px) { .reason-grid { grid-template-columns: 1fr; } }
+
+    .reason-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 6px; padding: 20px;
+    }
+
+    .reason-title { font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 8px; }
+    .reason-body { font-size: 13.5px; color: var(--ink-secondary); margin: 0; }
+
+    .etf-pills {
+      display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 18px;
+    }
+
+    .etf-pill {
+      font-family: var(--font-mono); font-size: 12px;
+      padding: 5px 10px; border-radius: 4px;
+      background: var(--surface); border: 1px solid var(--border-strong);
+      color: var(--ink);
+    }
+
+    .cta-box {
+      background: var(--surface); border: 1px solid var(--accent-border);
+      border-radius: 6px; padding: 26px; margin-top: 44px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 18px;
+    }
+
+    .cta-btn {
+      display: inline-block; padding: 11px 20px;
+      background: var(--ink); color: var(--bg);
+      font-size: 13.5px; font-weight: 600; border-radius: 4px;
+      text-decoration: none; white-space: nowrap;
+    }
+    .cta-btn:hover { opacity: 0.9; }
+
+    footer {
+      border-top: 1px solid var(--border); padding: 24px 0;
+      font-size: 12px; color: var(--ink-muted);
+    }
+    .footer-inner {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container header-inner">
+      <a href="./" class="brand">
+        <span class="brand-dot"></span>
+        <span>MDCA // DIP &amp; FILL</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="./#calculator">Calculator</a>
+        <a href="./#tiers">Plans</a>
+        <a href="dashboard.html">Manage Subscription</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="kicker">Empirical Research &amp; Methodology</div>
+      <h1>What Is Modified DCA (MDCA)?</h1>
+      <p class="lead">
+        Standard Dollar-Cost Averaging buys the exact same dollar amount every week regardless of whether the market just rallied 10% or dropped 10%. Modified DCA keeps your regular investing habit intact, but automatically scales up your order size during short-term pullbacks—without ever selling shares.
+      </p>
+
+      <!-- Headline Backtest Metrics -->
+      <div class="stat-strip">
+        <div class="stat-box">
+          <div class="stat-val">86.6%</div>
+          <div class="stat-lbl">Win rate vs. equal-capital flat DCA (5-yr windows)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">+1.15%</div>
+          <div class="stat-lbl">Median 5-year excess return over flat DCA</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">90.7%</div>
+          <div class="stat-lbl">Windows with a lower average cost basis</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">0 Sales</div>
+          <div class="stat-lbl">Buy-only multiplier (no CGT-triggering trims)</div>
+        </div>
+      </div>
+
+      <!-- Section 1: The Formula -->
+      <section class="article-block">
+        <h2>1. How the Preset MDCA Formula Works</h2>
+        <p>
+          Every scheduled run checks two numbers: your ETF's trailing <strong>21-trading-day return</strong> (<span class="mono">r_21d</span>, roughly one calendar month of market sessions) and its <strong>200-day Simple Moving Average</strong> (<span class="mono">200-SMA</span>).
+        </p>
+
+        <div class="formula-box">
+          <div class="formula-code">
+            multiplier = clamp(1.0 - A * r_21d, 1.0, 6.0)<br />
+            order_size = min(max_cap, round(base_order * multiplier, 2))
+          </div>
+          <div class="regime-grid">
+            <div class="regime-card">
+              <div class="regime-title">Uptrend Regime: Close &ge; 200-SMA</div>
+              <div class="regime-val">Sensitivity A = 40.0 (Full Dip Scaling)</div>
+            </div>
+            <div class="regime-card">
+              <div class="regime-title">Downtrend Regime: Close &lt; 200-SMA</div>
+              <div class="regime-val">Sensitivity A = 15.0 (Paced Deployment)</div>
+            </div>
+          </div>
+        </div>
+
+        <p>
+          <strong>Plain-English Example:</strong> Suppose your base order is <strong>$60</strong> and your max cap is <strong>$300</strong>. If your ETF is trading above its 200-day SMA (<span class="mono">A = 40</span>) and pulls back <strong>-3.0%</strong> over 21 trading days, your multiplier becomes <span class="mono">1.0 - 40 * (-0.03) = 2.20x</span>, producing a <strong>$132.00</strong> buy order. If the market is flat or up over the past 21 days, the multiplier clamps at <strong>1.0x</strong> and you simply buy your standard $60 parcel.
+        </p>
+      </section>
+
+      <!-- Section 2: How the Research Was Done -->
+      <section class="article-block">
+        <h2>2. How We Tested It: Equal-Capital Rolling Backtests</h2>
+        <p>
+          A common mistake in dip-buying backtests is comparing a strategy that invests <em>more total cash</em> against a flat DCA baseline that invests less—which unfairly favors whichever strategy simply had more money in the market.
+        </p>
+        <p>
+          To make the test completely fair, we built a Python simulation (<span class="mono">backtest.py</span>) testing <strong>rolling 5-year windows</strong> on an <strong>equal-capital basis</strong>. Every variant started with the exact same total 5-year cash budget (modeled around a $50/week base and $300/week cap on <span class="mono">GHHF.AX</span>), and flat DCA was scaled up so both strategies deployed the exact same total dollars over each 5-year period.
+        </p>
+
+        <h3>Strategies Tested Head-to-Head</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Strategy Variant</th>
+                <th>How It Sizes Orders</th>
+                <th>Key Backtest Takeaway</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="highlight-row">
+                <td><strong>SMA200_Filtered_DF (Preset)</strong></td>
+                <td><span class="mono">A=40</span> above 200-SMA, <span class="mono">A=15</span> below; <span class="mono">1.0x–6.0x</span></td>
+                <td><strong>Best overall:</strong> 86.6% win rate, +1.15% median excess return, -0.91% worst-case window, $1,710 peak 12-wk cash burn.</td>
+              </tr>
+              <tr>
+                <td><strong>Unfiltered DF (<span class="mono">A=40</span>)</strong></td>
+                <td>Fixed <span class="mono">A=40</span> in all regimes; <span class="mono">1.0x–6.0x</span></td>
+                <td>Strong in V-shaped bull pullbacks, but burns through cash reserves too early in prolonged bear markets.</td>
+              </tr>
+              <tr>
+                <td><strong>Lower Sensitivity (<span class="mono">A=25</span>)</strong></td>
+                <td>Fixed <span class="mono">A=25</span> in all regimes; <span class="mono">1.0x–6.0x</span></td>
+                <td>Smooth cash usage, but under-allocates during sharp, short-lived pullbacks in healthy uptrends.</td>
+              </tr>
+              <tr>
+                <td><strong>Bidirectional / Value Averaging</strong></td>
+                <td>Buys extra on dips, reduces below <span class="mono">1.0x</span> or trims on rallies</td>
+                <td>Trailed <span class="mono">SMA200_Filtered_DF</span> by holding too much idle cash during sustained bull runs (and triggers CGT if selling).</td>
+              </tr>
+              <tr>
+                <td><strong>Volatility-Normalized &amp; Tiered</strong></td>
+                <td>Scales <span class="mono">A</span> by rolling ATR/volatility or drawdown buckets</td>
+                <td>Added extra parameters without beating the simpler 200-SMA regime switch out-of-sample.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 3: Why the Preset Strategy Won -->
+      <section class="article-block">
+        <h2>3. Why the 200-SMA Filtered Preset Strategy Beat the Rest</h2>
+        <div class="reason-grid">
+          <div class="reason-card">
+            <div class="reason-title">1. Captures V-Shaped Dips in Bull Markets</div>
+            <p class="reason-body">
+              When an index ETF is above its 200-day SMA, pullbacks tend to be sharp and short-lived. Setting <span class="mono">A = 40</span> over a 21-trading-day window reacts quickly enough to deploy larger parcels before the rebound—lifting the average weekly order to ~$68.87 on a $50 base.
+            </p>
+          </div>
+          <div class="reason-card">
+            <div class="reason-title">2. Protects Cash Reserves in Bear Markets</div>
+            <p class="reason-body">
+              Below the 200-day SMA, dips can turn into multi-month slides. Automatically stepping sensitivity down to <span class="mono">A = 15</span> slows cash burn so you keep buying steadily through the bottom instead of maxing out your cap in week two of a downturn.
+            </p>
+          </div>
+          <div class="reason-card">
+            <div class="reason-title">3. Never Triggers Capital Gains Tax (CGT)</div>
+            <p class="reason-body">
+              Unlike Value Averaging—which tells you to sell units when prices surge—MDCA clamps the floor at <span class="mono">1.0x</span>. You never sell shares, keeping 100% of your capital compounding and avoiding unnecessary tax events.
+            </p>
+          </div>
+          <div class="reason-card">
+            <div class="reason-title">4. Hard Max Cap Keeps Cash Flow Predictable</div>
+            <p class="reason-body">
+              Because every order is bounded between <span class="mono">1.0x</span> (your base) and your chosen dollar cap (e.g., 5x base), you always know the exact worst-case cash required in any single week or month.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4: Works For All ETFs -->
+      <section class="article-block">
+        <h2>4. Works With Any ASX or Global ETF</h2>
+        <p>
+          Although our original simulation focused on moderately geared global equities (<span class="mono">GHHF.AX</span>)—where volatility makes dip-sizing especially rewarding—the Modified DCA engine works with <strong>any liquid ETF or index fund</strong> listed on Yahoo Finance.
+        </p>
+        <p>
+          Because the formula normalizes price moves into a percentage return (<span class="mono">r_21d</span>) and compares price against its own 200-day moving average, it adapts automatically to both low-volatility broad index ETFs and higher-beta thematic or geared funds:
+        </p>
+
+        <div class="etf-pills">
+          <span class="etf-pill">GHHF.AX (Geared All-World)</span>
+          <span class="etf-pill">DHHF.AX (All-Growth Diversified)</span>
+          <span class="etf-pill">VAS.AX (ASX 300)</span>
+          <span class="etf-pill">VGS.AX (MSCI World ex-Aus)</span>
+          <span class="etf-pill">IVV.AX / SPY (S&amp;P 500)</span>
+          <span class="etf-pill">NDQ.AX / QQQ (Nasdaq 100)</span>
+          <span class="etf-pill">BGBL.AX / GGBL.AX</span>
+          <span class="etf-pill">A200.AX / IOZ.AX</span>
+        </div>
+
+        <p>
+          Even better, if you invest across multiple ETFs at once, <strong>MDCA Pro</strong> calculates the Dip &amp; Fill multiplier for each ETF in your portfolio and splits your weekly budget proportionally toward whichever fund is dipping hardest.
+        </p>
+      </section>
+
+      <!-- Bottom CTA -->
+      <div class="cta-box">
+        <div>
+          <div class="kicker" style="margin-bottom: 4px;">Try It Live</div>
+          <div style="font-size: 18px; font-weight: 600; color: var(--ink);">
+            Test the formula on your ETF or get free weekly alerts
+          </div>
+          <div style="font-size: 13px; color: var(--ink-secondary); margin-top: 2px;">
+            Works with any ASX (<span class="mono">.AX</span>) or global ticker. Unsubscribe in one click.
+          </div>
+        </div>
+        <a href="./#calculator" class="cta-btn">Open Interactive Calculator &rarr;</a>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span class="mono">MDCA ALERT ENGINE</span>
+      <span>Backtest &amp; Quantitative Sizing Research &bull; Not Financial Advice</span>
+    </div>
+  </footer>
+</body>
+</html>
