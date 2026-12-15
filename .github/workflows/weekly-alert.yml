@@ -2,6 +2,11 @@ name: Weekly GHHF Alert
 
 on:
   workflow_dispatch:
+    inputs:
+      status_only:
+        description: "Only update market_status.json (do NOT send emails)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -27,7 +32,12 @@ jobs:
           GMAIL_PASSWORD: ${{ secrets.GMAIL_PASSWORD }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-        run: python calculator.py
+        run: |
+          if [ "${{ inputs.status_only }}" = "true" ]; then
+            python calculator.py --status-only
+          else
+            python calculator.py
+          fi
 
       - name: Commit updated market_status.json
         run: |
