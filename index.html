@@ -32,6 +32,9 @@
       --accent-hover: #059669;
       --accent-dim: rgba(16, 185, 129, 0.08);
       --accent-border: rgba(16, 185, 129, 0.28);
+      --pro-accent: #38bdf8;
+      --pro-dim: rgba(56, 189, 248, 0.08);
+      --pro-border: rgba(56, 189, 248, 0.3);
       --error-bg: rgba(239, 68, 68, 0.08);
       --error-ink: #fca5a5;
       --error-border: rgba(239, 68, 68, 0.28);
@@ -69,6 +72,7 @@
       align-items: center;
       justify-content: space-between;
       height: 62px;
+      gap: 16px;
     }
 
     .brand {
@@ -89,11 +93,34 @@
       background: var(--accent);
     }
 
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 12.5px;
+    }
+
+    .nav-links a {
+      color: var(--ink-secondary);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+
+    .nav-links a:hover {
+      color: var(--ink);
+    }
+
     .header-meta {
       font-family: var(--font-mono);
       font-size: 11.5px;
       color: var(--ink-muted);
       letter-spacing: 0.02em;
+    }
+
+    @media (max-width: 720px) {
+      .header-meta {
+        display: none;
+      }
     }
 
     main {
@@ -133,6 +160,22 @@
       letter-spacing: -0.03em;
       color: var(--ink);
       margin-bottom: 16px;
+    }
+
+    h2.section-heading {
+      font-size: 24px;
+      line-height: 1.25;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+
+    .section-sub {
+      font-size: 14px;
+      color: var(--ink-secondary);
+      margin-bottom: 24px;
+      max-width: 62ch;
     }
 
     .lead {
@@ -505,6 +548,30 @@
       cursor: not-allowed;
     }
 
+    .pro-btn {
+      width: 100%;
+      height: 40px;
+      margin-top: 10px;
+      background: var(--pro-dim);
+      color: var(--pro-accent);
+      border: 1px solid var(--pro-border);
+      border-radius: 4px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .pro-btn:hover {
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    .pro-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
     .banner {
       display: none;
       margin-top: 16px;
@@ -535,6 +602,126 @@
       line-height: 1.5;
     }
 
+    /* Tiers & Explainer Sections */
+    .lower-section {
+      margin-top: 72px;
+      padding-top: 56px;
+      border-top: 1px solid var(--border);
+    }
+
+    .tier-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 780px) {
+      .tier-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .tier-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .tier-card.pro-card {
+      border-color: var(--pro-border);
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.04) 0%, var(--surface) 45%);
+    }
+
+    .tier-badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      padding: 3px 8px;
+      border-radius: 3px;
+      margin-bottom: 12px;
+      width: fit-content;
+    }
+
+    .badge-free {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+
+    .badge-pro {
+      background: var(--pro-dim);
+      color: var(--pro-accent);
+      border: 1px solid var(--pro-border);
+    }
+
+    .tier-price {
+      font-family: var(--font-mono);
+      font-size: 26px;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 6px 0 14px;
+    }
+
+    .tier-price span {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--ink-muted);
+    }
+
+    .tier-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+      margin-bottom: 20px;
+    }
+
+    .tier-list li::before {
+      content: "→ ";
+      font-family: var(--font-mono);
+      color: var(--ink-muted);
+    }
+
+    .faq-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 780px) {
+      .faq-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .faq-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 20px;
+    }
+
+    .faq-q {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+
+    .faq-a {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      line-height: 1.6;
+    }
+
     footer {
       border-top: 1px solid var(--border);
       padding: 24px 0;
@@ -562,6 +749,11 @@
         <span class="brand-dot"></span>
         <span>MDCA // DIP &amp; FILL</span>
       </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#calculator">Calculator</a>
+        <a href="#tiers">Plans</a>
+        <a href="#how-it-works">How MDCA Works</a>
+      </nav>
       <span class="header-meta">ASX &amp; GLOBAL &bull; AEST SCHEDULE</span>
     </div>
   </header>
@@ -582,139 +774,230 @@
       </div>
 
       <!-- Main Layout -->
-      <div id="main-view" class="grid">
-        <section>
-          <div class="kicker">Rule-Based Position Sizing</div>
-          <h1>Automated pullback sizing with a 200-SMA regime filter.</h1>
-          <p class="lead">
-            Calculates your exact parcel ahead of execution using trailing 21-day returns and long-term trend confirmation. Sent only on your chosen schedule.
+      <div id="main-view">
+        <div class="grid" id="calculator">
+          <section>
+            <div class="kicker">Modified Dollar-Cost Averaging</div>
+            <h1>Automated pullback sizing with a 200-SMA regime filter.</h1>
+            <p class="lead">
+              Calculates your exact parcel ahead of execution using trailing 21-day returns and long-term trend confirmation. Sent only on your chosen schedule.
+            </p>
+
+            <div class="panel">
+              <div class="panel-header">
+                <span class="panel-label">Formula Specification</span>
+                <span class="panel-label">1.0x &ndash; 6.0x Clamp</span>
+              </div>
+              <div class="formula-code">
+                multiplier <span class="op">=</span> clamp(1.0 <span class="op">-</span> A <span class="op">*</span> r_21d, 1.0, 6.0)<br />
+                order_aud &nbsp;<span class="op">=</span> min(cap_aud, round(base_aud <span class="op">*</span> multiplier, 2))
+              </div>
+              <div class="regime-row">
+                <div class="regime-cell">
+                  <div class="regime-cell-title">Close &ge; 200-SMA</div>
+                  <div class="regime-cell-val">A = 40.0</div>
+                </div>
+                <div class="regime-cell">
+                  <div class="regime-cell-title">Close &lt; 200-SMA</div>
+                  <div class="regime-cell-val">A = 15.0</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <span class="panel-label">Sizing Calculator</span>
+                <span class="mono" style="font-size: 12px; color: var(--ink-secondary);" id="sim-multi-badge">2.20x</span>
+              </div>
+
+              <div class="sim-group">
+                <div>
+                  <div class="sim-label-row">
+                    <span>21-Day Return</span>
+                    <span class="mono" style="color: var(--ink);" id="sim-return-label">-3.0%</span>
+                  </div>
+                  <input type="range" id="sim-return" min="-15" max="10" step="0.5" value="-3" />
+                </div>
+
+                <div>
+                  <div class="sim-label-row">
+                    <span>Trend Regime</span>
+                  </div>
+                  <div class="segmented">
+                    <button type="button" class="seg-btn active" id="regime-above">
+                      Above 200-SMA (A=40)
+                    </button>
+                    <button type="button" class="seg-btn" id="regime-below">
+                      Below 200-SMA (A=15)
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sim-result">
+                <span class="sim-result-meta">Calculated Order</span>
+                <span class="sim-result-amount" id="sim-order-aud">$132.00 AUD</span>
+              </div>
+            </div>
+          </section>
+
+          <aside class="form-card">
+            <h2 class="form-title">Alert Configuration</h2>
+            <p class="form-desc">Includes a 21-day close chart and regime breakdown.</p>
+
+            <form id="signup-form">
+              <div class="field">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" placeholder="you@domain.com" required />
+              </div>
+
+              <div class="field">
+                <div class="label-row">
+                  <label for="ticker">ETF or Stock Search / Ticker</label>
+                  <span class="field-hint-inline">Type &amp; search any ticker</span>
+                </div>
+                <input
+                  type="text"
+                  id="ticker"
+                  name="ticker"
+                  class="mono-field"
+                  value="GHHF.AX"
+                  placeholder="Type any ETF/stock or name (e.g. DHHF, GHHF.AX, SPY)..."
+                  autocomplete="off"
+                  required
+                />
+                <div id="ticker-preview" class="search-preview">Searching ticker...</div>
+                <div class="chips-label">Quick presets (or type your own above):</div>
+                <div class="chips">
+                  <button type="button" class="chip" data-ticker="GHHF.AX">GHHF.AX</button>
+                  <button type="button" class="chip" data-ticker="DHHF.AX">DHHF.AX</button>
+                  <button type="button" class="chip" data-ticker="VAS.AX">VAS.AX</button>
+                  <button type="button" class="chip" data-ticker="VGS.AX">VGS.AX</button>
+                  <button type="button" class="chip" data-ticker="NDQ.AX">NDQ.AX</button>
+                  <button type="button" class="chip" data-ticker="IVV.AX">IVV.AX</button>
+                </div>
+              </div>
+
+              <div class="split-fields">
+                <div class="field">
+                  <label for="base_aud">Base (AUD)</label>
+                  <input type="number" id="base_aud" name="base_aud" class="mono-field" min="1" step="1" value="60" required />
+                </div>
+
+                <div class="field">
+                  <label for="cap_aud">Max Cap (AUD)</label>
+                  <input type="number" id="cap_aud" name="cap_aud" class="mono-field" min="1" step="1" value="300" required />
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="frequency">Cadence</label>
+                <select id="frequency" name="frequency">
+                  <option value="weekly" selected>Weekly</option>
+                  <option value="fortnightly">Fortnightly (even ISO weeks)</option>
+                  <option value="monthly">Monthly (days 1&ndash;7)</option>
+                </select>
+              </div>
+
+              <button type="submit" class="submit-btn" id="submit-btn">Activate Free Alerts</button>
+
+              <div id="form-status" class="banner"></div>
+            </form>
+
+            <p class="disclaimer">
+              Quantitative sizing output only—not personal financial advice. One-click unsubscribe included in every email.
+            </p>
+          </aside>
+        </div>
+
+        <!-- Free vs Pro ("Coming Soon") Section -->
+        <section class="lower-section" id="tiers">
+          <div class="kicker">Plans &amp; Roadmap</div>
+          <h2 class="section-heading">Free weekly alerts now. Pro tools coming soon.</h2>
+          <p class="section-sub">
+            Start with rule-based single-ETF sizing for free. Join the Pro waitlist to lock in early access for multi-ETF portfolio splitting and custom strategy controls.
           </p>
 
-          <div class="panel">
-            <div class="panel-header">
-              <span class="panel-label">Formula Specification</span>
-              <span class="panel-label">1.0x &ndash; 6.0x Clamp</span>
-            </div>
-            <div class="formula-code">
-              multiplier <span class="op">=</span> clamp(1.0 <span class="op">-</span> A <span class="op">*</span> r_21d, 1.0, 6.0)<br />
-              order_aud &nbsp;<span class="op">=</span> min(cap_aud, round(base_aud <span class="op">*</span> multiplier, 2))
-            </div>
-            <div class="regime-row">
-              <div class="regime-cell">
-                <div class="regime-cell-title">Close &ge; 200-SMA</div>
-                <div class="regime-cell-val">A = 40.0</div>
-              </div>
-              <div class="regime-cell">
-                <div class="regime-cell-title">Close &lt; 200-SMA</div>
-                <div class="regime-cell-val">A = 15.0</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="panel">
-            <div class="panel-header">
-              <span class="panel-label">Sizing Calculator</span>
-              <span class="mono" style="font-size: 12px; color: var(--ink-secondary);" id="sim-multi-badge">2.20x</span>
-            </div>
-
-            <div class="sim-group">
+          <div class="tier-grid">
+            <div class="tier-card">
               <div>
-                <div class="sim-label-row">
-                  <span>21-Day Return</span>
-                  <span class="mono" style="color: var(--ink);" id="sim-return-label">-3.0%</span>
-                </div>
-                <input type="range" id="sim-return" min="-15" max="10" step="0.5" value="-3" />
+                <span class="tier-badge badge-free">Available Now</span>
+                <div class="form-title">MDCA Free</div>
+                <div class="tier-price">$0 <span>/ forever</span></div>
+                <ul class="tier-list">
+                  <li>1 ASX or global ETF ticker (e.g. GHHF.AX, DHHF.AX, VAS.AX)</li>
+                  <li>Scheduled email alerts with 21-day close chart</li>
+                  <li>Standard 21-day Dip &amp; Fill + 200-SMA regime filter</li>
+                  <li>Custom base order, max cap, and weekly/fortnightly/monthly cadence</li>
+                </ul>
+              </div>
+              <a href="#signup-form" class="submit-btn" style="display: flex; align-items: center; justify-content: center; text-decoration: none;">
+                Start Free Alerts
+              </a>
+            </div>
+
+            <div class="tier-card pro-card">
+              <div>
+                <span class="tier-badge badge-pro">Pro &bull; Coming Soon</span>
+                <div class="form-title">MDCA Pro</div>
+                <div class="tier-price">$6 AUD <span>/ month (planned)</span></div>
+                <ul class="tier-list">
+                  <li>Multi-ETF portfolio splitting (up to 5 tickers weighted by dip depth)</li>
+                  <li>Custom sensitivity (A), custom lookback window, and SMA filter toggle</li>
+                  <li>Unified portfolio allocation email with per-ETF breakdown</li>
+                  <li>Early-access priority when paid Pro launches</li>
+                </ul>
               </div>
 
               <div>
-                <div class="sim-label-row">
-                  <span>Trend Regime</span>
+                <div class="field" style="margin-bottom: 8px;">
+                  <label for="waitlist-email" style="font-size: 11.5px;">Email for Pro Waitlist</label>
+                  <input type="email" id="waitlist-email" placeholder="Uses alert email if left blank" />
                 </div>
-                <div class="segmented">
-                  <button type="button" class="seg-btn active" id="regime-above">
-                    Above 200-SMA (A=40)
-                  </button>
-                  <button type="button" class="seg-btn" id="regime-below">
-                    Below 200-SMA (A=15)
-                  </button>
-                </div>
+                <button type="button" class="pro-btn" id="pro-waitlist-btn">
+                  Join Pro Waitlist (Coming Soon)
+                </button>
+                <div id="pro-status" class="banner"></div>
               </div>
-            </div>
-
-            <div class="sim-result">
-              <span class="sim-result-meta">Calculated Order</span>
-              <span class="sim-result-amount" id="sim-order-aud">$132.00 AUD</span>
             </div>
           </div>
         </section>
 
-        <aside class="form-card">
-          <h2 class="form-title">Alert Configuration</h2>
-          <p class="form-desc">Includes a 21-day close chart and regime breakdown.</p>
-
-          <form id="signup-form">
-            <div class="field">
-              <label for="email">Email</label>
-              <input type="email" id="email" name="email" placeholder="you@domain.com" required />
-            </div>
-
-            <div class="field">
-              <div class="label-row">
-                <label for="ticker">ETF or Stock Search / Ticker</label>
-                <span class="field-hint-inline">Type &amp; search any ticker</span>
-              </div>
-              <input
-                type="text"
-                id="ticker"
-                name="ticker"
-                class="mono-field"
-                value="GHHF.AX"
-                placeholder="Type any ETF/stock or name (e.g. DHHF, GHHF.AX, SPY)..."
-                autocomplete="off"
-                required
-              />
-              <div id="ticker-preview" class="search-preview">Searching ticker...</div>
-              <div class="chips-label">Quick presets (or type your own above):</div>
-              <div class="chips">
-                <button type="button" class="chip" data-ticker="GHHF.AX">GHHF.AX</button>
-                <button type="button" class="chip" data-ticker="DHHF.AX">DHHF.AX</button>
-                <button type="button" class="chip" data-ticker="VAS.AX">VAS.AX</button>
-                <button type="button" class="chip" data-ticker="VGS.AX">VGS.AX</button>
-                <button type="button" class="chip" data-ticker="NDQ.AX">NDQ.AX</button>
-                <button type="button" class="chip" data-ticker="IVV.AX">IVV.AX</button>
-              </div>
-            </div>
-
-            <div class="split-fields">
-              <div class="field">
-                <label for="base_aud">Base (AUD)</label>
-                <input type="number" id="base_aud" name="base_aud" class="mono-field" min="1" step="1" value="60" required />
-              </div>
-
-              <div class="field">
-                <label for="cap_aud">Max Cap (AUD)</label>
-                <input type="number" id="cap_aud" name="cap_aud" class="mono-field" min="1" step="1" value="300" required />
-              </div>
-            </div>
-
-            <div class="field">
-              <label for="frequency">Cadence</label>
-              <select id="frequency" name="frequency">
-                <option value="weekly" selected>Weekly</option>
-                <option value="fortnightly">Fortnightly (even ISO weeks)</option>
-                <option value="monthly">Monthly (days 1&ndash;7)</option>
-              </select>
-            </div>
-
-            <button type="submit" class="submit-btn" id="submit-btn">Activate Alerts</button>
-
-            <div id="form-status" class="banner"></div>
-          </form>
-
-          <p class="disclaimer">
-            Quantitative sizing output only—not personal financial advice. One-click unsubscribe included in every email.
+        <!-- SEO Explainer & FAQ Section -->
+        <section class="lower-section" id="how-it-works">
+          <div class="kicker">Strategy Notes</div>
+          <h2 class="section-heading">Why Modified DCA instead of flat DCA or Value Averaging?</h2>
+          <p class="section-sub">
+            Modified Dollar-Cost Averaging (MDCA) keeps your regular investing habit intact while scaling buy size up on pullbacks—without selling shares during rallies.
           </p>
-        </aside>
+
+          <div class="faq-grid">
+            <div class="faq-item">
+              <div class="faq-q">How does MDCA differ from Value Averaging?</div>
+              <div class="faq-a">
+                Traditional Value Averaging can signal you to sell assets when prices run up, which in Australia can trigger Capital Gains Tax events. MDCA only scales your buy order up on dips (clamped between 1.0x and 6.0x) and never forces a sale.
+              </div>
+            </div>
+            <div class="faq-item">
+              <div class="faq-q">Why use a 200-day SMA regime filter?</div>
+              <div class="faq-a">
+                In prolonged downtrends, deep pullbacks can last longer than expected. Stepping down sensitivity (from A=40 to A=15 below the 200-day SMA) helps pace cash deployment rather than exhausting your budget early in a bear market.
+              </div>
+            </div>
+            <div class="faq-item">
+              <div class="faq-q">Does this work with ASX ETFs like GHHF and DHHF?</div>
+              <div class="faq-a">
+                Yes. Any ticker supported on Yahoo Finance—including Australian ETFs with the <span class="mono">.AX</span> suffix like <span class="mono">GHHF.AX</span>, <span class="mono">DHHF.AX</span>, <span class="mono">VAS.AX</span>, and <span class="mono">IVV.AX</span>—can be tracked and simulated.
+              </div>
+            </div>
+            <div class="faq-item">
+              <div class="faq-q">Is MDCA-Alert financial advice?</div>
+              <div class="faq-a">
+                No. All calculations and email alerts are automated quantitative sizing outputs for informational and educational purposes only—always check your own financial situation before investing.
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   </main>
@@ -722,7 +1005,7 @@
   <footer>
     <div class="container footer-inner">
       <span class="mono">MDCA ALERT ENGINE</span>
-      <span>Yahoo Finance &bull; Supabase</span>
+      <span>Yahoo Finance &bull; Supabase &bull; Not Financial Advice</span>
     </div>
   </footer>
 
@@ -737,6 +1020,7 @@
     const returnLabel = document.getElementById("sim-return-label");
     const multiBadge = document.getElementById("sim-multi-badge");
     const orderOutput = document.getElementById("sim-order-aud");
+    const emailInput = document.getElementById("email");
     const baseInput = document.getElementById("base_aud");
     const capInput = document.getElementById("cap_aud");
     const btnAbove = document.getElementById("regime-above");
@@ -899,7 +1183,7 @@
       formStatus.className = "banner";
       formStatus.textContent = "";
 
-      const email = document.getElementById("email").value.trim().toLowerCase();
+      const email = emailInput.value.trim().toLowerCase();
       const rawTicker = tickerInput.value.trim().toUpperCase();
       const ticker = resolvedSymbol || formatFallbackSymbol(rawTicker);
       const base_aud = parseFloat(baseInput.value);
@@ -929,6 +1213,7 @@
             base_aud,
             cap_aud,
             frequency,
+            tier: "free",
             active: true,
           },
         ]);
@@ -952,7 +1237,71 @@
         formStatus.textContent = err.message || "Could not save subscription.";
       } finally {
         submitBtn.disabled = false;
-        submitBtn.textContent = "Activate Alerts";
+        submitBtn.textContent = "Activate Free Alerts";
+      }
+    });
+
+    // Pro Waitlist Handler ("Coming Soon")
+    const proBtn = document.getElementById("pro-waitlist-btn");
+    const proEmailInput = document.getElementById("waitlist-email");
+    const proStatus = document.getElementById("pro-status");
+
+    proBtn.addEventListener("click", async () => {
+      proStatus.className = "banner";
+      proStatus.textContent = "";
+
+      const chosenEmail = (proEmailInput.value || emailInput.value || "").trim().toLowerCase();
+      if (!chosenEmail || !chosenEmail.includes("@")) {
+        proStatus.className = "banner error";
+        proStatus.textContent = "Enter an email address above (or in the Alert Configuration form) to join the Pro waitlist.";
+        return;
+      }
+
+      proBtn.disabled = true;
+      proBtn.textContent = "Joining waitlist...";
+
+      try {
+        const { data: existing, error: selErr } = await db
+          .from("subscribers")
+          .select("id")
+          .eq("email", chosenEmail)
+          .limit(1);
+
+        if (selErr) throw selErr;
+
+        if (existing && existing.length > 0) {
+          const { error: updErr } = await db
+            .from("subscribers")
+            .update({ pro_waitlist: true })
+            .eq("email", chosenEmail);
+          if (updErr) throw updErr;
+        } else {
+          const { error: insErr } = await db
+            .from("subscribers")
+            .insert([
+              {
+                email: chosenEmail,
+                ticker: resolvedSymbol || "GHHF.AX",
+                base_aud: parseFloat(baseInput.value) || 60,
+                cap_aud: parseFloat(capInput.value) || 300,
+                frequency: "weekly",
+                tier: "free",
+                pro_waitlist: true,
+                active: false,
+              },
+            ]);
+          if (insErr) throw insErr;
+        }
+
+        proStatus.className = "banner success";
+        proStatus.textContent = `Added ${chosenEmail} to the MDCA Pro waitlist. We'll email you when Pro launches.`;
+        proEmailInput.value = "";
+      } catch (err) {
+        proStatus.className = "banner error";
+        proStatus.textContent = err.message || "Could not join Pro waitlist.";
+      } finally {
+        proBtn.disabled = false;
+        proBtn.textContent = "Join Pro Waitlist (Coming Soon)";
       }
     });
 
