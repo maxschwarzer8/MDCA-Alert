@@ -19,6 +19,7 @@ from supabase import create_client
 load_dotenv()
 
 PAGES_URL = "https://maxschwarzer8.github.io/MDCA-Alert/"
+DASHBOARD_URL = f"{PAGES_URL}dashboard.html"
 
 
 def resolve_ticker_symbol(raw_ticker: str) -> str:
@@ -205,7 +206,6 @@ def build_pro_multi_ticker_email(
     lookback = max(5, min(60, int(sub.get("lookback_days") or 21)))
     use_sma = True if sub.get("use_sma_filter") is None else bool(sub.get("use_sma_filter"))
 
-    # Calculate individual multiplier scores for each ticker in the Pro portfolio
     legs = []
     for t in tickers:
         cached = market_cache.get(t)
@@ -236,7 +236,6 @@ def build_pro_multi_ticker_email(
             "above_sma": latest_close >= sma_200,
         })
 
-    # Split total portfolio budget proportionally to each ETF's Dip & Fill multiplier
     avg_multiplier = sum(leg["multiplier"] for leg in legs) / len(legs)
     total_buy = min(cap_aud, round(base_aud * avg_multiplier, 2))
     weight_sum = sum(leg["multiplier"] for leg in legs)
@@ -280,7 +279,8 @@ def build_pro_multi_ticker_email(
         f"Total Suggested Order: ${total_buy:,.2f} (Avg {avg_multiplier:.2f}x | Base ${base_aud:,.2f}, Cap ${cap_aud:,.2f})\n"
         f"Custom Settings: {lookback}-day window | Sensitivity A={custom_a:.0f} | 200-SMA Filter={'ON' if use_sma else 'OFF'}\n\n"
         + "\n".join(plain_lines)
-        + f"\n\nManage / Unsubscribe: {unsub_url}"
+        + f"\n\nManage Preferences: {DASHBOARD_URL}\n"
+        + f"Unsubscribe: {unsub_url}"
     )
 
     html_body = f"""
@@ -327,6 +327,8 @@ def build_pro_multi_ticker_email(
 
                 <div style="font-size: 12px; color: #6b7280; line-height: 1.5; border-top: 1px solid #e5e7eb; padding-top: 14px;">
                     Informational sizing model only, not financial advice.
+                    <a href="{DASHBOARD_URL}" style="color: #2563eb; text-decoration: underline;">Manage Preferences</a>
+                    &bull;
                     <a href="{unsub_url}" style="color: #2563eb; text-decoration: underline;">Unsubscribe</a>
                 </div>
             </div>
@@ -379,7 +381,6 @@ def main():
 
     sender_domain = gmail_user.split("@")[-1] if "@" in gmail_user else "gmail.com"
 
-    # Collect all primary + Pro extra tickers to cache Yahoo Finance responses once
     all_needed_tickers = set()
     for sub in due_subscribers:
         primary = resolve_and_heal_ticker(supabase, sub)
@@ -428,7 +429,6 @@ def main():
             token = sub.get("unsubscribe_token") or ""
             unsub_url = f"{PAGES_URL}?unsubscribe={token}"
 
-            # Pro multi-ETF portfolio split branch
             if tier == "pro" and sub.get("resolved_extras"):
                 portfolio_tickers = []
                 for t in [primary_ticker] + sub["resolved_extras"]:
@@ -451,7 +451,6 @@ def main():
                     time.sleep(0.4)
                     continue
 
-            # Standard single-ticker path (Free tier, or Pro user with 1 ticker + custom params)
             cached = market_cache.get(primary_ticker)
             if not cached:
                 continue
@@ -524,7 +523,8 @@ def main():
                 f"Regime: {trend_label}\n"
                 f"Latest Close: {latest_close_formatted} ({currency_code}) as of {price_history[-1][0]}\n"
                 f"200-Day SMA: {sma_200_formatted} ({currency_code})\n\n"
-                f"Manage / Unsubscribe: {unsub_url}"
+                f"Manage Preferences: {DASHBOARD_URL}\n"
+                f"Unsubscribe: {unsub_url}"
             )
 
             image_id = make_msgid(domain=sender_domain)
@@ -580,6 +580,8 @@ def main():
 
                         <div style="font-size: 12px; color: #6b7280; line-height: 1.5; border-top: 1px solid #e5e7eb; padding-top: 14px;">
                             Informational sizing model only, not financial advice.
+                            <a href="{DASHBOARD_URL}" style="color: #2563eb; text-decoration: underline;">Manage Preferences</a>
+                            &bull;
                             <a href="{unsub_url}" style="color: #2563eb; text-decoration: underline;">Unsubscribe</a>
                         </div>
                     </div>
