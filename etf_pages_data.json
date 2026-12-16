@@ -1,0 +1,192 @@
+[
+  {
+    "slug": "ghhf-dca-strategy.html",
+    "ticker": "GHHF.AX",
+    "name": "Betashares Wealth Builder Australia 200 Geared (30-40% LVR) Complex ETF",
+    "short_name": "Betashares GHHF",
+    "exchange": "ASX",
+    "currency": "AUD",
+    "mer": "0.35%",
+    "headline": "GHHF.AX Modified DCA Calculator & Dip Strategy",
+    "subtitle": "Scale your GHHF.AX buys on 21-day pullbacks while using a 200-day SMA regime filter to pace cash deployment during geared drawdowns.",
+    "why_mdca": "Because GHHF uses moderate internal gearing (30–40% LVR), 21-day pullbacks are sharper than ungeared index funds. MDCA scales up parcels during routine uptrend dips (A=40) and steps down sensitivity below the 200-day SMA (A=15) so you preserve cash during prolonged bear markets—without ever selling units or triggering CGT.",
+    "backtest": {
+      "window": "5-Year Rolling Windows",
+      "win_rate": "86.6%",
+      "median_excess": "+1.15%",
+      "worst_window": "-0.91%",
+      "preset": "A = 40 (Above 200-SMA) / A = 15 (Below 200-SMA), 21d Lookback"
+    }
+  },
+  {
+    "slug": "dhhf-dca-calculator.html",
+    "ticker": "DHHF.AX",
+    "name": "Betashares Diversified All Growth ETF",
+    "short_name": "Betashares DHHF",
+    "exchange": "ASX",
+    "currency": "AUD",
+    "mer": "0.19%",
+    "headline": "DHHF.AX Modified DCA Calculator — Scale All-in-One ETF Buys on Dips",
+    "subtitle": "Automate Dip & Fill parcel sizing for DHHF.AX across Australian and global equities without triggering Capital Gains Tax.",
+    "why_mdca": "DHHF is an all-in-one 100% equities portfolio. Traditional Value Averaging forces you to sell units during bull runs, creating unnecessary Australian CGT drag. Modified DCA enforces a 1.0x buy-only floor on rallies and scales up to your personal cap on 21-day pullbacks.",
+    "backtest": {
+      "window": "Pending backtest run",
+      "win_rate": "—",
+      "median_excess": "—",
+      "worst_window": "—",
+      "preset": "A = 40 (Above 200-SMA) / A = 15 (Below 200-SMA), 21d Lookback"
+    }
+  },
+  {
+    "slug": "bgbl-dca-calculator.html",
+    "ticker": "BGBL.AX",
+    "name": "Betashares Global Shares ETF",
+    "short_name": "Betashares BGBL",
+    "exchange": "ASX",
+    "currency": "AUD",
+    "mer": "0.08%",
+    "headline": "BGBL.AX Modified DCA Calculator & Pullback Sizing",
+    "subtitle": "Calculate rule-based Dip & Fill order sizes for BGBL.AX using trailing 21-day returns and the 200-day moving average.",
+    "why_mdca": "BGBL tracks developed global equities at a 0.08% management fee. Instead of guessing when global tech or currency dips are worth topping up, the 21-day pullback multiplier scales your base parcel automatically.",
+    "backtest": {
+      "window": "Pending backtest run",
+      "win_rate": "—",
+      "median_excess": "—",
+      "worst_window": "—",
+      "preset": "A = 40 (Above 200-SMA) / A = 15 (Below 200-SMA), 21d Lookback"
+    }
+  },
+  {
+    "slug": "vas-dca-calculator.html",
+    "ticker": "VAS.AX",
+    "name": "Vanguard Australian Shares Index ETF",
+    "short_name": "Vanguard VAS",
+    "exchange": "ASX",
+    "currency": "AUD",
+    "mer": "0.07%",
+    "headline": "VAS.AX Modified DCA Calculator — ASX 300 Dip Sizing",
+    "subtitle": "Keep your regular ASX 300 investing habit while systematically buying larger parcels of VAS.AX during market pullbacks.",
+    "why_mdca": "VAS tracks the S&P/ASX 300 and is a core holding for Australian portfolios. Modified DCA leaves your baseline weekly or fortnightly parcel untouched during flat or rising markets while concentrating extra cash into 21-day pullbacks.",
+    "backtest": {
+      "window": "Pending backtest run",
+      "win_rate": "—",
+      "median_excess": "—",
+      "worst_window": "—",
+      "preset": "A = 40 (Above 200-SMA) / A = 15 (Below 200-SMA), 21d Lookback"
+    }
+  },
+  {
+    "slug": "ivv-dca-calculator.html",
+    "ticker": "IVV.AX",
+    "name": "iShares S&P 500 ETF (ASX)",
+    "short_name": "iShares IVV.AX",
+    "exchange": "ASX",
+    "currency": "AUD",
+    "mer": "0.04%",
+    "headline": "IVV.AX Modified DCA Calculator — S&P 500 ASX Dip Strategy",
+    "subtitle": "Apply rule-based 21-day pullback sizing to S&P 500 exposure in AUD via IVV.AX.",
+    "why_mdca": "IVV.AX gives ASX investors S&P 500 exposure in Australian dollars. Using a 21-day lookback and 200-day SMA regime filter prevents emotional over-buying at highs while scaling into US equity pullbacks.",
+    "backtest": {
+      "window": "Pending backtest run",
+      "win_rate": "—",
+      "median_excess": "—",
+      "worst_window": "—",
+      "preset": "A = 40 (Above 200-SMA) / A = 15 (Below 200-SMA), 21d Lookback"
+    }
+  },
+  {
+    "slug": "ndq-dca-calculator.html",
+    "ticker": "NDQ.AX",
+    "name": "Betashares Nasdaq 100 ETF",
+    "short_name": "Betashares NDQ",
+    "exchange": "ASX",
+    "currency": "AUD",
+    "mer": "0.48%",
+    "headline": "NDQ.AX Modified DCA Calculator — Nasdaq 100 Dip Strategy",
+    "subtitle": "Capitalize on higher Nasdaq 100 volatility with capped, rule-based Dip & Fill sizing for NDQ.AX.",
+    "why_mdca": "Tech-heavy indices like NDQ.AX experience sharper 21-day pullbacks than broad market funds. Modified DCA turns that volatility into larger unit accumulation during dips while capping maximum single-order outlay.",
+    "backtest": {
+      "window": "Pending backtest run",
+      "win_rate": "—",
+      "median_excess": "—",
+      "worst_window": "—",
+      "preset": "A = 40 (Above 200-SMA) / A = 15 (Below 200-SMA), 21d Lookback"
+    }
+  },
+  {
+    "slug": "a200-dca-calculator.html",
+    "ticker": "A200.AX",
+    "name": "Betashares Australia 200 ETF",
+    "short_name": "Betashares A200",
+    "exchange": "ASX",
+    "currency": "AUD",
+    "mer": "0.04%",
+    "headline": "A200.AX Modified DCA Calculator — ASX 200 Dip Sizing",
+    "subtitle": "Automate Dip & Fill order sizing for Australia's lowest-cost ASX 200 ETF (A200.AX).",
+    "why_mdca": "With a 0.04% MER, A200.AX is built for long-term accumulation. Pairing A200 with MDCA keeps your baseline schedule intact and deploys extra cash strictly on negative 21-day returns.",
+    "backtest": {
+      "window": "Pending backtest run",
+      "win_rate": "—",
+      "median_excess": "—",
+      "worst_window": "—",
+      "preset": "A = 40 (Above 200-SMA) / A = 15 (Below 200-SMA), 21d Lookback"
+    }
+  },
+  {
+    "slug": "vgs-dca-calculator.html",
+    "ticker": "VGS.AX",
+    "name": "Vanguard MSCI Index International Shares ETF",
+    "short_name": "Vanguard VGS",
+    "exchange": "ASX",
+    "currency": "AUD",
+    "mer": "0.18%",
+    "headline": "VGS.AX Modified DCA Calculator — International Shares Dip Strategy",
+    "subtitle": "Calculate rule-based pullback multipliers for VGS.AX across 1,300+ global developed-market companies.",
+    "why_mdca": "VGS.AX is one of the most widely held global ETFs on the ASX. MDCA replaces discretionary 'should I buy extra this week?' guesswork with a transparent 21-day pullback formula.",
+    "backtest": {
+      "window": "Pending backtest run",
+      "win_rate": "—",
+      "median_excess": "—",
+      "worst_window": "—",
+      "preset": "A = 40 (Above 200-SMA) / A = 15 (Below 200-SMA), 21d Lookback"
+    }
+  },
+  {
+    "slug": "qqq-dca-calculator.html",
+    "ticker": "QQQ",
+    "name": "Invesco QQQ Trust (Nasdaq-100)",
+    "short_name": "Invesco QQQ",
+    "exchange": "NASDAQ",
+    "currency": "USD",
+    "mer": "0.20%",
+    "headline": "QQQ Modified DCA Calculator — Nasdaq-100 Dip & Fill Sizing",
+    "subtitle": "Scale USD contributions into QQQ on 21-day pullbacks while enforcing a strict buy-only floor during rallies.",
+    "why_mdca": "QQQ's higher beta makes flat DCA miss out on sharp 3–8% pullbacks. MDCA scales up order size proportionally during dips while stepping down sensitivity below the 200-day SMA.",
+    "backtest": {
+      "window": "Pending backtest run",
+      "win_rate": "—",
+      "median_excess": "—",
+      "worst_window": "—",
+      "preset": "A = 40 (Above 200-SMA) / A = 15 (Below 200-SMA), 21d Lookback"
+    }
+  },
+  {
+    "slug": "voo-dca-calculator.html",
+    "ticker": "VOO",
+    "name": "Vanguard S&P 500 ETF",
+    "short_name": "Vanguard VOO",
+    "exchange": "NYSE Arca",
+    "currency": "USD",
+    "mer": "0.03%",
+    "headline": "VOO Modified DCA Calculator — S&P 500 Dip & Fill Strategy",
+    "subtitle": "Keep your regular VOO schedule, buy more on 21-day S&P 500 pullbacks, and never sell units on rallies.",
+    "why_mdca": "For long-term VOO investors holding cash reserves on the sidelines, MDCA provides an exact mathematical rule for deploying extra USD into pullbacks without market-timing bias.",
+    "backtest": {
+      "window": "Pending backtest run",
+      "win_rate": "—",
+      "median_excess": "—",
+      "worst_window": "—",
+      "preset": "A = 40 (Above 200-SMA) / A = 15 (Below 200-SMA), 21d Lookback"
+    }
+  }
+]
