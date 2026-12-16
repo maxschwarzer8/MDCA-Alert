@@ -67,6 +67,7 @@ def render_page(etf: dict, all_etfs: list[dict], today_iso: str) -> str:
   <title>{html.escape(etf["headline"])} | MDCA</title>
   <meta name="description" content="{html.escape(etf["subtitle"])}" />
   <link rel="canonical" href="{canonical}" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
 
   <meta property="og:type" content="website" />
   <meta property="og:url" content="{canonical}" />
