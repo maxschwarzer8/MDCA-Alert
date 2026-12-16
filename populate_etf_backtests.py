@@ -1,7 +1,6 @@
 import json
 from pathlib import Path
 import numpy as np
-import pandas as pd
 import yfinance as yf
 
 DATA_FILE = Path("etf_pages_data.json")
@@ -28,7 +27,7 @@ def compute_signals(closes: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 
 
 def evaluate_rolling_windows(closes: np.ndarray, trading_days_per_year: int = 252) -> dict:
-    """Compare Current_DF_A40 vs equal-capital flat DCA across rolling windows."""
+    """Compare SMA200-filtered Modified DCA vs equal-capital flat DCA across rolling windows."""
     r_21d, sma_200 = compute_signals(closes)
     valid_start = SMA_DAYS - 1
     available_days = len(closes) - valid_start
@@ -103,14 +102,15 @@ def main() -> None:
             continue
 
         stats = evaluate_rolling_windows(closes)
+        # Only update the backtest dictionary; preserve custom 'sections' and editorial fields
         etf["backtest"] = stats
         print(
             f"  {ticker}: {stats['window']} | Win={stats['win_rate']} | "
             f"Median={stats['median_excess']} | Worst={stats['worst_window']}"
         )
 
-    DATA_FILE.write_text(json.dumps(etfs, indent=2) + "\n", encoding="utf-8")
-    print(f"\nUpdated {DATA_FILE} with empirical backtest numbers.")
+    DATA_FILE.write_text(json.dumps(etfs, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"\nUpdated {DATA_FILE} with empirical backtest numbers (custom sections preserved).")
 
 
 if __name__ == "__main__":
