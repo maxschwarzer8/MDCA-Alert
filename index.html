@@ -978,6 +978,11 @@
                 <span id="sim-cap-summary">Cap: $300</span>
               </div>
             </div>
+
+            <div style="margin-top: 14px; padding: 10px 12px; background: var(--pro-dim); border: 1px solid var(--pro-border); border-radius: 6px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12px;">
+              <span style="color: var(--ink-secondary);">Want custom <em class="mono">A</em>, lookback days, or 5-ETF splits?</span>
+              <a href="#tiers" style="font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; color: var(--pro-accent); text-decoration: none; white-space: nowrap;">Join MDCA Pro waitlist &rarr;</a>
+            </div>
           </section>
 
           <!-- Right: Alert Configuration Form -->
@@ -1015,6 +1020,9 @@
                   <button type="button" class="chip" data-ticker="BGBL.AX">BGBL.AX</button>
                   <button type="button" class="chip" data-ticker="VAS.AX">VAS.AX</button>
                   <button type="button" class="chip" data-ticker="IVV.AX">IVV.AX</button>
+                </div>
+                <div style="margin-top: 9px; font-size: 11.5px;">
+                  <a href="#tiers" style="color: var(--pro-accent); text-decoration: none; font-family: var(--font-mono);">+ Track up to 5 ETFs with target weights (MDCA Pro) &rarr;</a>
                 </div>
               </div>
 
@@ -1415,7 +1423,28 @@
           `Active: ${email} subscribed to ${ticker} (${frequency}, $${base_aud} base / $${cap_aud} cap).` +
           `<div style="font-size: 12px; color: var(--ink-secondary); margin-top: 6px;">` +
           `Check your <strong>Spam</strong> or <strong>Junk</strong> folder if your welcome email doesn't appear within a minute&mdash;and mark it as <strong>Not spam</strong> so future alerts land in your inbox.` +
+          `</div>` +
+          `<div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--accent-border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">` +
+          `<span style="font-size: 12px; color: var(--ink);">Want multi-ETF splits &amp; custom A?</span>` +
+          `<button type="button" id="inline-pro-join" style="font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; padding: 5px 10px; border-radius: 4px; background: var(--pro-dim); color: var(--pro-accent); border: 1px solid var(--pro-border); cursor: pointer;">+ Join Pro Waitlist</button>` +
           `</div>`;
+
+        document.getElementById("inline-pro-join")?.addEventListener("click", async (btnEv) => {
+          const btn = btnEv.currentTarget;
+          btn.disabled = true;
+          btn.textContent = "Joining...";
+          const { error: proErr } = await db
+            .from("subscribers")
+            .update({ pro_waitlist: true })
+            .eq("email", email);
+          if (!proErr) {
+            btn.textContent = "On Pro Waitlist ✓";
+          } else {
+            btn.disabled = false;
+            btn.textContent = "Retry Pro Waitlist";
+          }
+        });
+
         signupForm.reset();
         tickerInput.value = ticker;
         baseInput.value = base_aud;
