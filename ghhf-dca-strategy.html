@@ -3,27 +3,55 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GHHF.AX Modified DCA Strategy &amp; Dip Calculator (200-SMA Backtest)</title>
-  <meta name="description" content="How Modified Dollar-Cost Averaging (MDCA) sizes Betashares GHHF.AX orders using a 21-day Dip &amp; Fill rule and 200-day SMA regime filter—backed by rolling 5-year equal-capital backtests." />
+  <title>GHHF.AX Modified DCA Calculator &amp; Dip Strategy | MDCA</title>
+  <meta name="description" content="Scale your GHHF.AX buys on 21-day pullbacks while using a 200-day SMA regime filter to pace cash deployment during geared drawdowns." />
   <link rel="canonical" href="https://modifieddca.com/ghhf-dca-strategy.html" />
 
-  <meta property="og:type" content="article" />
+  <meta property="og:type" content="website" />
   <meta property="og:url" content="https://modifieddca.com/ghhf-dca-strategy.html" />
-  <meta property="og:title" content="GHHF.AX Modified DCA Strategy &amp; Dip Calculator" />
-  <meta property="og:description" content="Why a 200-day SMA regime switch (A=40 above, A=15 below) beat flat DCA on Betashares GHHF.AX in 86.6% of rolling 5-year windows." />
+  <meta property="og:title" content="GHHF.AX Modified DCA Calculator &amp; Dip Strategy" />
+  <meta property="og:description" content="Scale your GHHF.AX buys on 21-day pullbacks while using a 200-day SMA regime filter to pace cash deployment during geared drawdowns." />
 
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    "headline": "GHHF.AX Modified DCA Strategy & Dip Calculator (200-SMA Backtest)",
-    "description": "Quantitative Modified Dollar-Cost Averaging strategy tailored to Betashares Wealth Builder Diversified All Growth Geared Complex ETF (GHHF.AX).",
-    "author": {
-      "@type": "Organization",
-      "name": "MDCA Alert Engine"
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "GHHF.AX Modified DCA Calculator",
+      "url": "https://modifieddca.com/ghhf-dca-strategy.html",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Web",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "AUD"
+      },
+      "description": "Scale your GHHF.AX buys on 21-day pullbacks while using a 200-day SMA regime filter to pace cash deployment during geared drawdowns."
     },
-    "mainEntityOfPage": "https://modifieddca.com/ghhf-dca-strategy.html"
-  }
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How does Modified DCA work for GHHF.AX?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Modified DCA calculates multiplier = clamp(1.0 - A * r_21d, 1.0, 6.0) using GHHF.AX's trailing 21-day return and 200-day SMA regime (A=40 above 200-SMA, A=15 below 200-SMA), then multiplies your base order up to your personal cap."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Modified DCA ever tell you to sell GHHF.AX?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The multiplier has a 1.0x buy-only floor, so rallies simply result in your normal base buy without triggering Capital Gains Tax events."
+          }
+        }
+      ]
+    }
+  ]
+}
   </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -45,143 +73,140 @@
       --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
       --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
     }
-
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    html, body {
-      max-width: 100%;
-      overflow-x: hidden;
-      background-color: var(--bg);
-      color: var(--ink);
-      font-family: var(--font-sans);
-      line-height: 1.65;
+    body {
+      background: var(--bg); color: var(--ink);
+      font-family: var(--font-sans); line-height: 1.6;
       -webkit-font-smoothing: antialiased;
     }
-
-    .container { width: 100%; max-width: 860px; margin: 0 auto; padding: 0 22px; }
-
-    header { border-bottom: 1px solid var(--border); background: var(--bg); }
+    .container { width: 100%; max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+    header { border-bottom: 1px solid var(--border); }
     .header-inner {
       display: flex; align-items: center; justify-content: space-between;
-      min-height: 62px; padding: 10px 0; flex-wrap: wrap; gap: 12px 16px;
+      min-height: 64px; padding: 12px 0; flex-wrap: wrap; gap: 12px 20px;
     }
     .brand {
-      display: flex; align-items: center; gap: 10px;
-      font-weight: 600; font-size: 14px; letter-spacing: 0.02em;
-      color: var(--ink); text-decoration: none; white-space: nowrap;
+      display: flex; align-items: center; gap: 10px; font-weight: 600;
+      font-size: 14px; color: var(--ink); text-decoration: none;
     }
-    .brand-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
-    .nav-links { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 18px; font-size: 12.5px; }
-    .nav-links a { color: var(--ink-secondary); text-decoration: none; transition: color 0.15s; white-space: nowrap; }
+    .brand-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+    .nav-links { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; }
+    .nav-links a { color: var(--ink-secondary); text-decoration: none; }
     .nav-links a:hover { color: var(--ink); }
 
-    main { padding: 56px 0 88px; }
-
+    main { padding: 48px 0 84px; }
     .kicker {
       font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.08em;
-      text-transform: uppercase; color: var(--accent); margin-bottom: 12px;
+      text-transform: uppercase; color: var(--accent); margin-bottom: 10px;
     }
-
     h1 {
       font-size: 34px; line-height: 1.18; font-weight: 600;
-      letter-spacing: -0.03em; margin-bottom: 16px;
+      letter-spacing: -0.03em; margin-bottom: 14px;
     }
+    @media (max-width: 600px) { h1 { font-size: 26px; } }
+    .lead { font-size: 16px; color: var(--ink-secondary); max-width: 68ch; margin-bottom: 24px; }
 
-    @media (max-width: 640px) {
-      h1 { font-size: 27px; }
-      main { padding: 38px 0 64px; }
+    .meta-bar {
+      display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 34px;
+      font-family: var(--font-mono); font-size: 12px;
     }
-
-    .lead {
-      font-size: 16px; color: var(--ink-secondary);
-      margin-bottom: 36px; max-width: 64ch;
-    }
-
-    .stat-strip {
-      display: grid; grid-template-columns: repeat(4, 1fr);
-      gap: 12px; margin-bottom: 44px;
-    }
-    @media (max-width: 720px) { .stat-strip { grid-template-columns: repeat(2, 1fr); } }
-
-    .stat-box {
+    .meta-pill {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 6px; padding: 16px;
+      border-radius: 5px; padding: 6px 11px; color: var(--ink-secondary);
     }
-    .stat-val {
-      font-family: var(--font-mono); font-size: 22px; font-weight: 600;
-      color: var(--accent); line-height: 1.2; margin-bottom: 4px;
-    }
-    .stat-lbl { font-size: 12px; color: var(--ink-secondary); line-height: 1.4; }
+    .meta-pill strong { color: var(--ink); }
 
-    section.article-block {
-      margin-bottom: 44px; padding-top: 32px;
-      border-top: 1px solid var(--border);
+    .grid {
+      display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 28px; align-items: start;
     }
+    @media (max-width: 840px) { .grid { grid-template-columns: 1fr; } }
 
-    h2 {
-      font-size: 22px; font-weight: 600; letter-spacing: -0.02em;
-      margin-bottom: 12px; color: var(--ink);
+    .panel {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 26px;
     }
-
-    p { font-size: 14.5px; color: var(--ink-secondary); margin-bottom: 14px; }
+    .card-heading { font-size: 19px; font-weight: 600; margin-bottom: 6px; }
+    .card-sub { font-size: 13.5px; color: var(--ink-muted); margin-bottom: 20px; }
     .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
-    .formula-box {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 6px; padding: 18px 20px; margin: 18px 0;
+    .sim-row { margin-bottom: 18px; }
+    .sim-label {
+      display: flex; justify-content: space-between; font-size: 13px;
+      color: var(--ink-secondary); margin-bottom: 8px;
     }
-    .formula-code {
-      font-family: var(--font-mono); font-size: 13px; line-height: 1.75;
-      color: var(--ink); overflow-x: auto;
+    input[type="range"] {
+      width: 100%; accent-color: var(--accent); cursor: pointer;
+    }
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    label { display: block; font-size: 12.5px; color: var(--ink-secondary); margin-bottom: 5px; }
+    input[type="number"] {
+      width: 100%; height: 38px; padding: 0 11px; font-family: var(--font-mono);
+      font-size: 13.5px; color: var(--ink); background: var(--bg);
+      border: 1px solid var(--border); border-radius: 5px;
+    }
+    .segmented {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 4px;
+    }
+    .seg-btn {
+      background: transparent; border: 1px solid transparent; border-radius: 4px;
+      padding: 8px; font-size: 12px; color: var(--ink-muted); cursor: pointer;
+    }
+    .seg-btn.active {
+      background: var(--surface-elevated); border-color: var(--border-strong); color: var(--ink);
+    }
+    .result-box {
+      margin-top: 20px; padding: 16px 18px; background: var(--bg);
+      border: 1px solid var(--border-strong); border-radius: 6px;
+    }
+    .result-top { display: flex; justify-content: space-between; align-items: baseline; }
+    .result-amt { font-family: var(--font-mono); font-size: 26px; font-weight: 600; color: var(--accent); }
+    .result-sub {
+      margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border);
+      font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-muted);
+      display: flex; justify-content: space-between;
     }
 
-    .table-wrap {
-      width: 100%; overflow-x: auto; margin: 18px 0;
-      border: 1px solid var(--border); border-radius: 6px;
-      background: var(--surface);
-    }
-    table {
-      width: 100%; border-collapse: collapse; font-size: 13px;
-      text-align: left; min-width: 520px;
-    }
-    th {
-      font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;
-      letter-spacing: 0.06em; color: var(--ink-muted);
-      padding: 12px 14px; border-bottom: 1px solid var(--border-strong);
-      background: var(--surface-elevated);
-    }
-    td {
-      padding: 12px 14px; border-bottom: 1px solid var(--border);
-      color: var(--ink-secondary);
-    }
-    tr:last-child td { border-bottom: none; }
-    tr.highlight-row td { background: var(--accent-dim); color: var(--ink); font-weight: 500; }
-
-    .cta-box {
-      background: var(--surface); border: 1px solid var(--accent-border);
-      border-radius: 6px; padding: 26px; margin-top: 44px;
-      display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; gap: 18px;
-    }
     .cta-btn {
-      display: inline-block; padding: 11px 20px;
-      background: var(--ink); color: var(--bg);
-      font-size: 13.5px; font-weight: 600; border-radius: 4px;
-      text-decoration: none; white-space: nowrap;
+      display: flex; align-items: center; justify-content: center;
+      width: 100%; height: 42px; margin-top: 18px;
+      background: var(--ink); color: var(--bg); border-radius: 5px;
+      font-size: 13.5px; font-weight: 600; text-decoration: none;
     }
-    .cta-btn:hover { opacity: 0.9; }
+    .cta-btn:hover { opacity: 0.92; }
+
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0; }
+    .stat-cell {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 6px; padding: 12px;
+    }
+    .stat-label { font-size: 11px; color: var(--ink-muted); font-family: var(--font-mono); }
+    .stat-val { font-size: 18px; font-weight: 600; font-family: var(--font-mono); color: var(--accent); margin-top: 4px; }
+
+    .prose { font-size: 14px; color: var(--ink-secondary); line-height: 1.65; margin-top: 14px; }
+    .formula-box {
+      margin-top: 16px; padding: 14px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 6px; font-family: var(--font-mono); font-size: 12.5px; color: var(--ink);
+    }
+
+    .directory {
+      margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--border);
+    }
+    .etf-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .etf-link {
+      font-family: var(--font-mono); font-size: 12px; padding: 6px 11px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 4px; color: var(--ink-secondary); text-decoration: none;
+    }
+    .etf-link:hover, .etf-link.active {
+      border-color: var(--accent-border); color: var(--accent); background: var(--accent-dim);
+    }
 
     footer {
-      border-top: 1px solid var(--border); padding: 24px 0;
+      border-top: 1px solid var(--border); padding: 26px 0;
       font-size: 12px; color: var(--ink-muted);
     }
-    .footer-inner {
-      display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; gap: 12px;
-    }
-    .footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
-    .footer-links a { color: var(--ink-secondary); text-decoration: none; }
-    .footer-links a:hover { color: var(--ink); }
+    .footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
   </style>
 </head>
 <body>
@@ -192,9 +217,8 @@
         <span>MDCA // DIP &amp; FILL</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
-        <a href="./#calculator">Calculator</a>
+        <a href="./">Main Calculator</a>
         <a href="what-is-modified-dca.html">Research &amp; Guide</a>
-        <a href="dhhf-dca-calculator.html">DHHF Guide</a>
         <a href="dashboard.html">Manage Subscription</a>
       </nav>
     </div>
@@ -202,105 +226,185 @@
 
   <main>
     <div class="container">
-      <div class="kicker">ASX Geared ETF Sizing &bull; GHHF.AX</div>
-      <h1>Modified DCA Strategy for Betashares GHHF.AX</h1>
-      <p class="lead">
-        Betashares Wealth Builder Diversified All Growth Geared Complex ETF (<span class="mono">GHHF.AX</span>) uses moderate, internally managed gearing (~1.5x&ndash;2.0x) across global and Australian equities. That extra volatility makes short-term pullbacks steeper&mdash;and makes a 200-SMA regime filter essential so you capture dips without exhausting cash early in a bear market.
-      </p>
+      <div class="kicker">ASX &bull; GHHF.AX &bull; AUD</div>
+      <h1>GHHF.AX Modified DCA Calculator &amp; Dip Strategy</h1>
+      <p class="lead">Scale your GHHF.AX buys on 21-day pullbacks while using a 200-day SMA regime filter to pace cash deployment during geared drawdowns.</p>
 
-      <div class="stat-strip">
-        <div class="stat-box">
-          <div class="stat-val">86.6%</div>
-          <div class="stat-lbl">GHHF rolling 5-yr win rate vs. equal-capital flat DCA</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-val">+1.15%</div>
-          <div class="stat-lbl">Median 5-year excess return over flat DCA</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-val">$68.87</div>
-          <div class="stat-lbl">Avg weekly order on a $50 base / $300 cap</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-val">$1,710</div>
-          <div class="stat-lbl">Peak 12-week cash burn across backtest</div>
-        </div>
+      <div class="meta-bar">
+        <div class="meta-pill">Fund: <strong>Betashares Wealth Builder Australia 200 Geared (30-40% LVR) Complex ETF</strong></div>
+        <div class="meta-pill">MER: <strong>0.35%</strong></div>
+        <div class="meta-pill">Currency: <strong>AUD</strong></div>
+        <div class="meta-pill" id="live-badge">Live Signal: <strong>Loading...</strong></div>
       </div>
 
-      <section class="article-block">
-        <h2>Why GHHF Needs a 200-SMA Regime Switch</h2>
-        <p>
-          Because <span class="mono">GHHF.AX</span> carries moderate leverage, a -3% pullback in unleveraged global equities translates roughly into a -4.5% to -6% move in GHHF. On an aggressive dip-buying rule (<span class="mono">A = 40</span>), a -5% 21-day drop scales your parcel to <strong>3.0x</strong> your base order.
-        </p>
-        <p>
-          In an uptrend (when <span class="mono">GHHF.AX</span> trades at or above its 200-day Simple Moving Average), those pullbacks are usually brief V-shaped dips where leaning in with <span class="mono">A = 40</span> lowers your average entry price. However, in a sustained bear market below the 200-day SMA, keeping <span class="mono">A = 40</span> burns through your cash reserve in the first few weeks.
-        </p>
-        <p>
-          Dropping sensitivity automatically to <span class="mono">A = 15</span> below the 200-day SMA slows cash deployment during prolonged drawdowns while keeping a buy-only floor at <span class="mono">1.0x</span> (so you never sell units or trigger CGT).
-        </p>
-      </section>
+      <div class="grid">
+        <!-- Interactive ETF Calculator -->
+        <section class="panel">
+          <h2 class="card-heading">GHHF.AX Parcel Simulator</h2>
+          <p class="card-sub">Adjust trailing 21-day return or regime to preview your calculated buy parcel.</p>
 
-      <section class="article-block">
-        <h2>Example GHHF.AX Order Sizes ($60 Base / $300 Cap)</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>GHHF 21-Day Return</th>
-                <th>Above 200-SMA (<span class="mono">A=40</span>)</th>
-                <th>Below 200-SMA (<span class="mono">A=15</span>)</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td class="mono">+4.0% (Rally)</td>
-                <td class="mono">1.00x &rarr; $60.00</td>
-                <td class="mono">1.00x &rarr; $60.00</td>
-              </tr>
-              <tr>
-                <td class="mono">-2.5% (Mild Pullback)</td>
-                <td class="mono">2.00x &rarr; $120.00</td>
-                <td class="mono">1.38x &rarr; $82.50</td>
-              </tr>
-              <tr class="highlight-row">
-                <td class="mono">-5.0% (Sharp Dip)</td>
-                <td class="mono">3.00x &rarr; $180.00</td>
-                <td class="mono">1.75x &rarr; $105.00</td>
-              </tr>
-              <tr>
-                <td class="mono">-10.0% (Deep Correction)</td>
-                <td class="mono">5.00x (Cap) &rarr; $300.00</td>
-                <td class="mono">2.50x &rarr; $150.00</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
+          <div class="split">
+            <div>
+              <label for="base-input">Base Order (AUD)</label>
+              <input type="number" id="base-input" value="100" min="1" step="1" />
+            </div>
+            <div>
+              <label for="cap-input">Max Cap (AUD)</label>
+              <input type="number" id="cap-input" value="500" min="1" step="1" />
+            </div>
+          </div>
 
-      <div class="cta-box">
-        <div>
-          <div class="kicker" style="margin-bottom: 4px;">Automated GHHF Alerts</div>
-          <div style="font-size: 18px; font-weight: 600; color: var(--ink);">
-            Get your exact GHHF.AX parcel emailed automatically
+          <div class="sim-row">
+            <div class="sim-label">
+              <span>GHHF.AX 21-Day Return</span>
+              <span class="mono" id="ret-label" style="color: var(--ink); font-weight: 600;">-3.0%</span>
+            </div>
+            <input type="range" id="ret-slider" min="-15" max="10" step="0.5" value="-3" />
           </div>
-          <div style="font-size: 13px; color: var(--ink-secondary); margin-top: 2px;">
-            Free weekly, fortnightly, or monthly midday AEST sizing alerts with a 21-day chart.
+
+          <div class="sim-row">
+            <div class="sim-label"><span>200-Day Moving Average Regime</span></div>
+            <div class="segmented">
+              <button type="button" class="seg-btn active" id="btn-above">Above 200-SMA (A = 40)</button>
+              <button type="button" class="seg-btn" id="btn-below">Below 200-SMA (A = 15)</button>
+            </div>
           </div>
-        </div>
-        <a href="./#calculator" class="cta-btn">Open GHHF Calculator &rarr;</a>
+
+          <div class="result-box">
+            <div class="result-top">
+              <span style="font-size: 13px; color: var(--ink-secondary);">Calculated Order</span>
+              <span class="result-amt" id="order-out">$220.00 AUD</span>
+            </div>
+            <div class="result-sub">
+              <span id="formula-out">$100 base &times; 2.20x</span>
+              <span id="cap-out">Cap: $500</span>
+            </div>
+          </div>
+
+          <a href="./?ticker=GHHF.AX#signup-form" class="cta-btn">
+            Automate Free GHHF.AX Email Alerts &rarr;
+          </a>
+        </section>
+
+        <!-- Empirical Backtest & Strategy Rationale -->
+        <aside class="panel">
+          <h2 class="card-heading">Why Modified DCA for GHHF.AX?</h2>
+          <p class="card-sub">5-Year Rolling Windows &bull; A = 40 (Above 200-SMA) / A = 15 (Below 200-SMA), 21d Lookback</p>
+
+          <div class="stat-grid">
+            <div class="stat-cell">
+              <div class="stat-label">Win Rate vs DCA</div>
+              <div class="stat-val">86.6%</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-label">Median Excess</div>
+              <div class="stat-val">+1.15%</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-label">Worst Window</div>
+              <div class="stat-val" style="color: var(--ink);">-0.91%</div>
+            </div>
+          </div>
+
+          <p class="prose">Because GHHF uses moderate internal gearing (30–40% LVR), 21-day pullbacks are sharper than ungeared index funds. MDCA scales up parcels during routine uptrend dips (A=40) and steps down sensitivity below the 200-day SMA (A=15) so you preserve cash during prolonged bear markets—without ever selling units or triggering CGT.</p>
+
+          <div class="formula-box">
+            multiplier = clamp(1.0 - A * r_21d, 1.0, 6.0)<br />
+            order = min(cap, round(base * multiplier, 2))
+          </div>
+
+          <p class="prose" style="font-size: 12px; color: var(--ink-muted);">
+            Updated 2026-12-16. User-configured mathematical sizing tool only&mdash;not financial advice.
+          </p>
+        </aside>
       </div>
+
+      <section class="directory">
+        <div class="kicker">Supported ETF Calculators</div>
+        <div class="etf-links">
+          <a href="ghhf-dca-strategy.html" class="etf-link active">GHHF.AX</a>
+<a href="dhhf-dca-calculator.html" class="etf-link">DHHF.AX</a>
+<a href="bgbl-dca-calculator.html" class="etf-link">BGBL.AX</a>
+<a href="vas-dca-calculator.html" class="etf-link">VAS.AX</a>
+<a href="ivv-dca-calculator.html" class="etf-link">IVV.AX</a>
+<a href="ndq-dca-calculator.html" class="etf-link">NDQ.AX</a>
+<a href="a200-dca-calculator.html" class="etf-link">A200.AX</a>
+<a href="vgs-dca-calculator.html" class="etf-link">VGS.AX</a>
+<a href="qqq-dca-calculator.html" class="etf-link">QQQ</a>
+<a href="voo-dca-calculator.html" class="etf-link">VOO</a>
+        </div>
+      </section>
     </div>
   </main>
 
   <footer>
     <div class="container footer-inner">
-      <span class="mono">MDCA ALERT ENGINE</span>
-      <div class="footer-links">
-        <a href="./">Calculator</a>
-        <a href="what-is-modified-dca.html">Backtest Research</a>
-        <a href="dhhf-dca-calculator.html">DHHF Strategy</a>
-      </div>
+      <span class="mono">MDCA ALERT ENGINE &bull; GHHF.AX</span>
+      <span><a href="what-is-modified-dca.html" style="color: var(--ink-secondary); text-decoration: none;">Methodology</a> &bull; Not Financial Advice</span>
     </div>
   </footer>
+
+  <script>
+    const TICKER = "GHHF.AX";
+    const CURRENCY = "AUD";
+    const slider = document.getElementById("ret-slider");
+    const retLabel = document.getElementById("ret-label");
+    const baseIn = document.getElementById("base-input");
+    const capIn = document.getElementById("cap-input");
+    const orderOut = document.getElementById("order-out");
+    const formulaOut = document.getElementById("formula-out");
+    const capOut = document.getElementById("cap-out");
+    const btnAbove = document.getElementById("btn-above");
+    const btnBelow = document.getElementById("btn-below");
+    let sensA = 40;
+
+    function recalc() {
+      const pct = parseFloat(slider.value);
+      const base = Math.max(1, parseFloat(baseIn.value) || 100);
+      const cap = Math.max(base, parseFloat(capIn.value) || 500);
+      const mult = Math.min(6.0, Math.max(1.0, 1.0 - sensA * (pct / 100)));
+      const raw = Math.round(base * mult * 100) / 100;
+      const finalAmt = Math.min(cap, raw);
+      retLabel.textContent = `${pct > 0 ? "+" : ""}${pct.toFixed(1)}%`;
+      orderOut.textContent = `$${finalAmt.toFixed(2)} ${CURRENCY}`;
+      formulaOut.textContent = `$${base} base × ${mult.toFixed(2)}x${raw > cap ? " (capped)" : ""}`;
+      capOut.textContent = `Cap: $${cap}`;
+    }
+
+    slider.addEventListener("input", recalc);
+    baseIn.addEventListener("input", recalc);
+    capIn.addEventListener("input", recalc);
+    btnAbove.addEventListener("click", () => {
+      sensA = 40;
+      btnAbove.classList.add("active");
+      btnBelow.classList.remove("active");
+      recalc();
+    });
+    btnBelow.addEventListener("click", () => {
+      sensA = 15;
+      btnBelow.classList.add("active");
+      btnAbove.classList.remove("active");
+      recalc();
+    });
+    recalc();
+
+    // Auto-load live market_status.json reading if this ticker is tracked
+    fetch(`./market_status.json?t=${Date.now()}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        const badge = document.getElementById("live-badge");
+        const match = (data?.tickers || []).find((t) => t.ticker === TICKER);
+        if (!match) {
+          badge.innerHTML = `Schedule: <strong>Midday AEST</strong>`;
+          return;
+        }
+        const sign = match.return_21d_pct > 0 ? "+" : "";
+        badge.innerHTML = `Live 21d: <strong>${sign}${match.return_21d_pct.toFixed(2)}% (${match.multiplier.toFixed(2)}x)</strong>`;
+        slider.value = Math.max(-15, Math.min(10, match.return_21d_pct)).toFixed(1);
+        if (match.above_sma) btnAbove.click();
+        else btnBelow.click();
+      })
+      .catch(() => {});
+  </script>
 </body>
 </html>
