@@ -9,7 +9,7 @@
     "mer": "0.35%",
     "headline": "GHHF.AX Modified DCA Strategy & Empirical Research Guide",
     "subtitle": "Scale your GHHF.AX buys on 21-day pullbacks while using a 200-day SMA regime filter to pace cash deployment during geared drawdowns.",
-    "why_mdca": "Because GHHF uses moderate internal gearing (30\u201340% LVR), 21-day pullbacks are sharper than ungeared index funds. MDCA scales up parcels during routine uptrend dips (A=40) and steps down sensitivity below the 200-day SMA (A=15) so you preserve cash during prolonged bear markets\u2014without ever selling units or triggering CGT.",
+    "why_mdca": "Because GHHF uses moderate internal gearing (30–40% LVR), 21-day pullbacks are sharper than ungeared index funds. MDCA scales up parcels during routine uptrend dips (A=40) and steps down sensitivity below the 200-day SMA (A=15) so you preserve cash during prolonged bear markets—without ever selling units or triggering CGT.",
     "backtest": {
       "window": "5-Year Rolling Windows",
       "win_rate": "86.6%",
@@ -394,7 +394,7 @@
     "mer": "0.20%",
     "headline": "QQQ Modified DCA Guide — Nasdaq-100 Dip & Fill Sizing",
     "subtitle": "Scale USD contributions into QQQ on 21-day pullbacks while enforcing a strict buy-only floor during rallies.",
-    "why_mdca": "QQQ's higher beta makes flat DCA miss out on sharp 3\u20138% pullbacks. MDCA scales up order size proportionally during dips while stepping down sensitivity below the 200-day SMA.",
+    "why_mdca": "QQQ's higher beta makes flat DCA miss out on sharp 3–8% pullbacks. MDCA scales up order size proportionally during dips while stepping down sensitivity below the 200-day SMA.",
     "backtest": {
       "window": "5-Year Rolling Windows (264 windows)",
       "win_rate": "81.4%",

@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>A200.AX Modified DCA Calculator — ASX 200 Dip Sizing | MDCA</title>
+  <title>A200.AX Modified DCA Guide — ASX 200 Dip Sizing | MDCA Research</title>
   <meta name="description" content="Automate Dip &amp; Fill order sizing for Australia&#x27;s lowest-cost ASX 200 ETF (A200.AX)." />
   <link rel="canonical" href="https://modifieddca.com/a200-dca-calculator.html" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
 
-  <meta property="og:type" content="website" />
+  <meta property="og:type" content="article" />
   <meta property="og:url" content="https://modifieddca.com/a200-dca-calculator.html" />
-  <meta property="og:title" content="A200.AX Modified DCA Calculator — ASX 200 Dip Sizing" />
+  <meta property="og:title" content="A200.AX Modified DCA Guide — ASX 200 Dip Sizing" />
   <meta property="og:description" content="Automate Dip &amp; Fill order sizing for Australia&#x27;s lowest-cost ASX 200 ETF (A200.AX)." />
 
   <script type="application/ld+json">
@@ -18,17 +18,20 @@
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": "WebApplication",
-      "name": "A200.AX Modified DCA Calculator",
+      "@type": "Article",
+      "headline": "A200.AX Modified DCA Guide \u2014 ASX 200 Dip Sizing",
+      "description": "Automate Dip & Fill order sizing for Australia's lowest-cost ASX 200 ETF (A200.AX).",
       "url": "https://modifieddca.com/a200-dca-calculator.html",
-      "applicationCategory": "FinanceApplication",
-      "operatingSystem": "Web",
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "AUD"
+      "dateModified": "2026-12-16",
+      "author": {
+        "@type": "Organization",
+        "name": "MDCA Research"
       },
-      "description": "Automate Dip & Fill order sizing for Australia's lowest-cost ASX 200 ETF (A200.AX)."
+      "publisher": {
+        "@type": "Organization",
+        "name": "Modified DCA"
+      },
+      "mainEntityOfPage": "https://modifieddca.com/a200-dca-calculator.html"
     },
     {
       "@type": "FAQPage",
@@ -38,15 +41,15 @@
           "name": "How does Modified DCA work for A200.AX?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Modified DCA calculates multiplier = clamp(1.0 - A * r_21d, 1.0, 6.0) using A200.AX's trailing 21-day return and 200-day SMA regime (A=40 above 200-SMA, A=15 below 200-SMA), then multiplies your base order up to your personal cap."
+            "text": "Modified DCA scales your base A200.AX order using multiplier = clamp(1.0 - A * r_21d, 1.0, 6.0), where A=40 above the 200-day SMA and A=15 below the 200-day SMA, capped at your chosen maximum parcel."
           }
         },
         {
           "@type": "Question",
-          "name": "Does Modified DCA ever tell you to sell A200.AX?",
+          "name": "Does Modified DCA ever sell A200.AX units during rallies?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. The multiplier has a 1.0x buy-only floor, so rallies simply result in your normal base buy without triggering Capital Gains Tax events."
+            "text": "No. Modified DCA uses a 1.0x buy-only floor, meaning rallies simply revert to your normal base buy without selling shares or triggering Capital Gains Tax events."
           }
         }
       ]
@@ -77,10 +80,12 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       background: var(--bg); color: var(--ink);
-      font-family: var(--font-sans); line-height: 1.6;
+      font-family: var(--font-sans); line-height: 1.7;
       -webkit-font-smoothing: antialiased;
     }
     .container { width: 100%; max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+    .article-wrap { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 24px; }
+
     header { border-bottom: 1px solid var(--border); }
     .header-inner {
       display: flex; align-items: center; justify-content: space-between;
@@ -95,20 +100,20 @@
     .nav-links a { color: var(--ink-secondary); text-decoration: none; }
     .nav-links a:hover { color: var(--ink); }
 
-    main { padding: 48px 0 84px; }
+    main { padding: 52px 0 88px; }
     .kicker {
       font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.08em;
-      text-transform: uppercase; color: var(--accent); margin-bottom: 10px;
+      text-transform: uppercase; color: var(--accent); margin-bottom: 12px;
     }
     h1 {
-      font-size: 34px; line-height: 1.18; font-weight: 600;
-      letter-spacing: -0.03em; margin-bottom: 14px;
+      font-size: 36px; line-height: 1.18; font-weight: 700;
+      letter-spacing: -0.03em; margin-bottom: 16px;
     }
-    @media (max-width: 600px) { h1 { font-size: 26px; } }
-    .lead { font-size: 16px; color: var(--ink-secondary); max-width: 68ch; margin-bottom: 24px; }
+    @media (max-width: 600px) { h1 { font-size: 27px; } }
+    .lead { font-size: 17px; color: var(--ink-secondary); line-height: 1.65; margin-bottom: 24px; }
 
     .meta-bar {
-      display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 34px;
+      display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 32px;
       font-family: var(--font-mono); font-size: 12px;
     }
     .meta-pill {
@@ -117,81 +122,79 @@
     }
     .meta-pill strong { color: var(--ink); }
 
-    .grid {
-      display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 28px; align-items: start;
-    }
-    @media (max-width: 840px) { .grid { grid-template-columns: 1fr; } }
-
-    .panel {
+    .summary-card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 8px; padding: 26px;
+      border-radius: 8px; padding: 22px 24px; margin-bottom: 42px;
     }
-    .card-heading { font-size: 19px; font-weight: 600; margin-bottom: 6px; }
-    .card-sub { font-size: 13.5px; color: var(--ink-muted); margin-bottom: 20px; }
-    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-
-    .sim-row { margin-bottom: 18px; }
-    .sim-label {
-      display: flex; justify-content: space-between; font-size: 13px;
-      color: var(--ink-secondary); margin-bottom: 8px;
-    }
-    input[type="range"] {
-      width: 100%; accent-color: var(--accent); cursor: pointer;
-    }
-    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
-    label { display: block; font-size: 12.5px; color: var(--ink-secondary); margin-bottom: 5px; }
-    input[type="number"] {
-      width: 100%; height: 38px; padding: 0 11px; font-family: var(--font-mono);
-      font-size: 13.5px; color: var(--ink); background: var(--bg);
-      border: 1px solid var(--border); border-radius: 5px;
-    }
-    .segmented {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
-      background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 4px;
-    }
-    .seg-btn {
-      background: transparent; border: 1px solid transparent; border-radius: 4px;
-      padding: 8px; font-size: 12px; color: var(--ink-muted); cursor: pointer;
-    }
-    .seg-btn.active {
-      background: var(--surface-elevated); border-color: var(--border-strong); color: var(--ink);
-    }
-    .result-box {
-      margin-top: 20px; padding: 16px 18px; background: var(--bg);
-      border: 1px solid var(--border-strong); border-radius: 6px;
-    }
-    .result-top { display: flex; justify-content: space-between; align-items: baseline; }
-    .result-amt { font-family: var(--font-mono); font-size: 26px; font-weight: 600; color: var(--accent); }
-    .result-sub {
-      margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border);
+    .summary-head {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 8px; margin-bottom: 14px;
       font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-muted);
-      display: flex; justify-content: space-between;
     }
-
-    .cta-btn {
-      display: flex; align-items: center; justify-content: center;
-      width: 100%; height: 42px; margin-top: 18px;
-      background: var(--ink); color: var(--bg); border-radius: 5px;
-      font-size: 13.5px; font-weight: 600; text-decoration: none;
-    }
-    .cta-btn:hover { opacity: 0.92; }
-
-    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0; }
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 560px) { .stat-grid { grid-template-columns: 1fr; } }
     .stat-cell {
       background: var(--bg); border: 1px solid var(--border);
-      border-radius: 6px; padding: 12px;
+      border-radius: 6px; padding: 12px 14px;
     }
     .stat-label { font-size: 11px; color: var(--ink-muted); font-family: var(--font-mono); }
-    .stat-val { font-size: 18px; font-weight: 600; font-family: var(--font-mono); color: var(--accent); margin-top: 4px; }
+    .stat-val { font-size: 19px; font-weight: 600; font-family: var(--font-mono); color: var(--accent); margin-top: 4px; }
 
-    .prose { font-size: 14px; color: var(--ink-secondary); line-height: 1.65; margin-top: 14px; }
+    .article-sec { margin-bottom: 36px; }
+    .article-sec h2 {
+      font-size: 22px; font-weight: 600; letter-spacing: -0.02em;
+      color: var(--ink); margin-bottom: 14px;
+    }
+    .article-sec p {
+      font-size: 15.5px; color: var(--ink-secondary);
+      margin-bottom: 16px;
+    }
+    .article-sec strong { color: var(--ink); font-weight: 600; }
+    code {
+      font-family: var(--font-mono); font-size: 13px;
+      background: var(--surface-elevated); border: 1px solid var(--border);
+      padding: 2px 6px; border-radius: 4px; color: var(--ink);
+    }
     .formula-box {
-      margin-top: 16px; padding: 14px; background: var(--bg); border: 1px solid var(--border);
-      border-radius: 6px; font-family: var(--font-mono); font-size: 12.5px; color: var(--ink);
+      margin: 18px 0; padding: 16px 18px; background: var(--surface);
+      border: 1px solid var(--border-strong); border-left: 3px solid var(--accent);
+      border-radius: 6px; font-family: var(--font-mono); font-size: 13px; color: var(--ink);
     }
 
+    .cta-banner {
+      margin: 44px 0; padding: 26px; background: var(--surface);
+      border: 1px solid var(--accent-border); border-radius: 8px;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 18px;
+    }
+    .cta-banner h3 { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+    .cta-banner p { font-size: 13.5px; color: var(--ink-secondary); }
+    .cta-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center;
+      height: 40px; padding: 0 18px; background: var(--ink); color: var(--bg);
+      border-radius: 5px; font-size: 13.5px; font-weight: 600; text-decoration: none;
+    }
+    .btn-secondary {
+      display: inline-flex; align-items: center; justify-content: center;
+      height: 40px; padding: 0 16px; background: var(--bg); color: var(--ink);
+      border: 1px solid var(--border-strong); border-radius: 5px;
+      font-size: 13.5px; font-weight: 500; text-decoration: none;
+    }
+
+    .faq-sec {
+      margin-top: 44px; padding-top: 32px; border-top: 1px solid var(--border);
+    }
+    .faq-sec h2 { font-size: 20px; margin-bottom: 18px; }
+    .faq-item {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 6px; padding: 18px 20px; margin-bottom: 12px;
+    }
+    .faq-item h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; color: var(--ink); }
+    .faq-item p { font-size: 14px; color: var(--ink-secondary); }
+
     .directory {
-      margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--border);
+      margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--border);
     }
     .etf-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     .etf-link {
@@ -218,17 +221,17 @@
         <span>MDCA // DIP &amp; FILL</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
-        <a href="./">Main Calculator</a>
-        <a href="what-is-modified-dca.html">Research &amp; Guide</a>
+        <a href="./">Calculator</a>
+        <a href="what-is-modified-dca.html">What is MDCA?</a>
         <a href="dashboard.html">Manage Subscription</a>
       </nav>
     </div>
   </header>
 
   <main>
-    <div class="container">
-      <div class="kicker">ASX &bull; A200.AX &bull; AUD</div>
-      <h1>A200.AX Modified DCA Calculator — ASX 200 Dip Sizing</h1>
+    <article class="article-wrap">
+      <div class="kicker">ASX &bull; A200.AX &bull; RESEARCH GUIDE</div>
+      <h1>A200.AX Modified DCA Guide — ASX 200 Dip Sizing</h1>
       <p class="lead">Automate Dip &amp; Fill order sizing for Australia&#x27;s lowest-cost ASX 200 ETF (A200.AX).</p>
 
       <div class="meta-bar">
@@ -238,90 +241,75 @@
         <div class="meta-pill" id="live-badge">Live Signal: <strong>Loading...</strong></div>
       </div>
 
-      <div class="grid">
-        <!-- Interactive ETF Calculator -->
-        <section class="panel">
-          <h2 class="card-heading">A200.AX Parcel Simulator</h2>
-          <p class="card-sub">Adjust trailing 21-day return or regime to preview your calculated buy parcel.</p>
-
-          <div class="split">
-            <div>
-              <label for="base-input">Base Order (AUD)</label>
-              <input type="number" id="base-input" value="100" min="1" step="1" />
-            </div>
-            <div>
-              <label for="cap-input">Max Cap (AUD)</label>
-              <input type="number" id="cap-input" value="500" min="1" step="1" />
-            </div>
+      <div class="summary-card">
+        <div class="summary-head">
+          <span>EMPIRICAL BACKTEST SUMMARY &bull; 5-YEAR ROLLING WINDOWS (35 WINDOWS)</span>
+          <span>A = 40 (Above 200-SMA) / A = 15 (Below 200-SMA), 21d Lookback</span>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-cell">
+            <div class="stat-label">Win Rate vs Flat DCA</div>
+            <div class="stat-val">88.6%</div>
           </div>
-
-          <div class="sim-row">
-            <div class="sim-label">
-              <span>A200.AX 21-Day Return</span>
-              <span class="mono" id="ret-label" style="color: var(--ink); font-weight: 600;">-3.0%</span>
-            </div>
-            <input type="range" id="ret-slider" min="-15" max="10" step="0.5" value="-3" />
+          <div class="stat-cell">
+            <div class="stat-label">Median Excess Return</div>
+            <div class="stat-val">+0.83%</div>
           </div>
-
-          <div class="sim-row">
-            <div class="sim-label"><span>200-Day Moving Average Regime</span></div>
-            <div class="segmented">
-              <button type="button" class="seg-btn active" id="btn-above">Above 200-SMA (A = 40)</button>
-              <button type="button" class="seg-btn" id="btn-below">Below 200-SMA (A = 15)</button>
-            </div>
+          <div class="stat-cell">
+            <div class="stat-label">Worst Window Spread</div>
+            <div class="stat-val" style="color: var(--ink);">-0.33%</div>
           </div>
-
-          <div class="result-box">
-            <div class="result-top">
-              <span style="font-size: 13px; color: var(--ink-secondary);">Calculated Order</span>
-              <span class="result-amt" id="order-out">$220.00 AUD</span>
-            </div>
-            <div class="result-sub">
-              <span id="formula-out">$100 base &times; 2.20x</span>
-              <span id="cap-out">Cap: $500</span>
-            </div>
-          </div>
-
-          <a href="./?ticker=A200.AX#signup-form" class="cta-btn">
-            Automate Free A200.AX Email Alerts &rarr;
-          </a>
-        </section>
-
-        <!-- Empirical Backtest & Strategy Rationale -->
-        <aside class="panel">
-          <h2 class="card-heading">Why Modified DCA for A200.AX?</h2>
-          <p class="card-sub">5-Year Rolling Windows (35 windows) &bull; A = 40 (Above 200-SMA) / A = 15 (Below 200-SMA), 21d Lookback</p>
-
-          <div class="stat-grid">
-            <div class="stat-cell">
-              <div class="stat-label">Win Rate vs DCA</div>
-              <div class="stat-val">88.6%</div>
-            </div>
-            <div class="stat-cell">
-              <div class="stat-label">Median Excess</div>
-              <div class="stat-val">+0.83%</div>
-            </div>
-            <div class="stat-cell">
-              <div class="stat-label">Worst Window</div>
-              <div class="stat-val" style="color: var(--ink);">-0.33%</div>
-            </div>
-          </div>
-
-          <p class="prose">With a 0.04% MER, A200.AX is built for long-term accumulation. Pairing A200 with MDCA keeps your baseline schedule intact and deploys extra cash strictly on negative 21-day returns.</p>
-
-          <div class="formula-box">
-            multiplier = clamp(1.0 - A * r_21d, 1.0, 6.0)<br />
-            order = min(cap, round(base * multiplier, 2))
-          </div>
-
-          <p class="prose" style="font-size: 12px; color: var(--ink-muted);">
-            Updated 2026-12-16. User-configured mathematical sizing tool only&mdash;not financial advice.
-          </p>
-        </aside>
+        </div>
       </div>
 
+      <section class="article-sec">
+<h2>1. Ultra-Low-Cost ASX 200 Accumulation at 0.04% MER</h2>
+<p>Betashares Australia 200 ETF (A200.AX) tracks the 200 largest companies on the ASX at a 0.04% management fee—making it the lowest-cost broad Australian equity ETF available.</p>
+<p>Because the top 200 ASX companies are dominated by financials and resources that frequently rotate in 3%–6% waves, A200 regularly presents clean 21-trading-day pullback windows without prolonged runaway momentum.</p>
+</section>
+
+<section class="article-sec">
+<h2>2. How 200-SMA Filtering Protects Domestic Core Holdings</h2>
+<p>Above the 200-SMA, A = 40 scales your base order into routine ASX 200 dips—a 4% 21-day pullback generates a 2.60x parcel, acquiring extra units and future franked dividend streams at discounted prices.</p>
+<p>When domestic rate hikes or global credit shocks push A200 below its 200-SMA, stepping down to A = 15 paces your cash buffer across multi-month troughs.</p>
+</section>
+
+<section class="article-sec">
+<h2>3. Rolling 5-Year Backtest Results (88.6% Win Rate)</h2>
+<p>Across 35 rolling 5-year windows against equal-capital flat DCA, 200-SMA Modified DCA on A200.AX outperformed flat DCA in 88.6% of windows, generating a +0.83% median cumulative excess return and a narrow -0.33% worst-window spread.</p>
+<p>These numbers closely mirror VAS.AX (+1.03% median excess, -0.39% worst window), confirming that return-scaled DCA works consistently across large-cap Australian indices.</p>
+</section>
+
+<section class="article-sec">
+<h2>4. Combining A200.AX With Global ETFs</h2>
+<p>If you hold A200.AX alongside BGBL.AX or VGS.AX, running Modified DCA on A200 lets you deploy spare AUD cash selectively during local ASX pullbacks while never selling units or disrupting your long-term CGT holding period.</p>
+</section>
+
+      <div class="cta-banner">
+        <div>
+          <h3>Run Your Own A200.AX Numbers</h3>
+          <p>Test custom base parcels, max caps, or subscribe to free midday A200.AX dip alerts.</p>
+        </div>
+        <div class="cta-actions">
+          <a href="./?ticker=A200.AX" class="btn-primary">Open A200.AX Calculator &rarr;</a>
+          <a href="what-is-modified-dca.html" class="btn-secondary">Full Methodology</a>
+        </div>
+      </div>
+
+      <section class="faq-sec">
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-item">
+          <h3>How does Modified DCA size orders for A200.AX?</h3>
+          <p>The formula multiplies your base parcel by <code>clamp(1.0 - A * r_21d, 1.0, 6.0)</code> using A200.AX's trailing 21-trading-day return, with <code>A = 40</code> above the 200-day SMA and <code>A = 15</code> below it, capped at your personal maximum.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Does Modified DCA ever sell A200.AX during rallies?</h3>
+          <p>No. Because the multiplier cannot drop below <code>1.0x</code>, rallies simply result in your regular base purchase—never triggering sell orders or Capital Gains Tax events.</p>
+        </div>
+      </section>
+
       <section class="directory">
-        <div class="kicker">Supported ETF Calculators</div>
+        <div class="kicker">ETF Research Guides</div>
         <div class="etf-links">
           <a href="ghhf-dca-strategy.html" class="etf-link">GHHF.AX</a>
 <a href="dhhf-dca-calculator.html" class="etf-link">DHHF.AX</a>
@@ -335,75 +323,29 @@
 <a href="voo-dca-calculator.html" class="etf-link">VOO</a>
         </div>
       </section>
-    </div>
+    </article>
   </main>
 
   <footer>
     <div class="container footer-inner">
-      <span class="mono">MDCA ALERT ENGINE &bull; A200.AX</span>
-      <span><a href="what-is-modified-dca.html" style="color: var(--ink-secondary); text-decoration: none;">Methodology</a> &bull; Not Financial Advice</span>
+      <span class="mono">MDCA RESEARCH &bull; A200.AX &bull; UPDATED 2026-12-16</span>
+      <span><a href="what-is-modified-dca.html" style="color: var(--ink-secondary); text-decoration: none;">Methodology</a> &bull; Mathematical sizing tool only, not financial advice</span>
     </div>
   </footer>
 
   <script>
     const TICKER = "A200.AX";
-    const CURRENCY = "AUD";
-    const slider = document.getElementById("ret-slider");
-    const retLabel = document.getElementById("ret-label");
-    const baseIn = document.getElementById("base-input");
-    const capIn = document.getElementById("cap-input");
-    const orderOut = document.getElementById("order-out");
-    const formulaOut = document.getElementById("formula-out");
-    const capOut = document.getElementById("cap-out");
-    const btnAbove = document.getElementById("btn-above");
-    const btnBelow = document.getElementById("btn-below");
-    let sensA = 40;
-
-    function recalc() {
-      const pct = parseFloat(slider.value);
-      const base = Math.max(1, parseFloat(baseIn.value) || 100);
-      const cap = Math.max(base, parseFloat(capIn.value) || 500);
-      const mult = Math.min(6.0, Math.max(1.0, 1.0 - sensA * (pct / 100)));
-      const raw = Math.round(base * mult * 100) / 100;
-      const finalAmt = Math.min(cap, raw);
-      retLabel.textContent = `${pct > 0 ? "+" : ""}${pct.toFixed(1)}%`;
-      orderOut.textContent = `$${finalAmt.toFixed(2)} ${CURRENCY}`;
-      formulaOut.textContent = `$${base} base × ${mult.toFixed(2)}x${raw > cap ? " (capped)" : ""}`;
-      capOut.textContent = `Cap: $${cap}`;
-    }
-
-    slider.addEventListener("input", recalc);
-    baseIn.addEventListener("input", recalc);
-    capIn.addEventListener("input", recalc);
-    btnAbove.addEventListener("click", () => {
-      sensA = 40;
-      btnAbove.classList.add("active");
-      btnBelow.classList.remove("active");
-      recalc();
-    });
-    btnBelow.addEventListener("click", () => {
-      sensA = 15;
-      btnBelow.classList.add("active");
-      btnAbove.classList.remove("active");
-      recalc();
-    });
-    recalc();
-
-    // Auto-load live market_status.json reading if this ticker is tracked
     fetch(`./market_status.json?t=${Date.now()}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         const badge = document.getElementById("live-badge");
         const match = (data?.tickers || []).find((t) => t.ticker === TICKER);
         if (!match) {
-          badge.innerHTML = `Schedule: <strong>Midday AEST</strong>`;
+          badge.innerHTML = `Alert Run: <strong>Midday AEST</strong>`;
           return;
         }
         const sign = match.return_21d_pct > 0 ? "+" : "";
         badge.innerHTML = `Live 21d: <strong>${sign}${match.return_21d_pct.toFixed(2)}% (${match.multiplier.toFixed(2)}x)</strong>`;
-        slider.value = Math.max(-15, Math.min(10, match.return_21d_pct)).toFixed(1);
-        if (match.above_sma) btnAbove.click();
-        else btnBelow.click();
       })
       .catch(() => {});
   </script>
