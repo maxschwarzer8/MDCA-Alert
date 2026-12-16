@@ -33,11 +33,17 @@ BENCHMARK_TICKERS = [
     ("SPY", "SPDR S&P 500 ETF Trust"),
 ]
 
+TICKER_ALIASES = {
+    "JEPQ.AX": "JPEQ.AX",
+}
+
 
 def resolve_ticker_symbol(raw_ticker: str) -> str:
     raw = (raw_ticker or "GHHF.AX").strip().upper()
     if not raw:
         return "GHHF.AX"
+    if raw in TICKER_ALIASES:
+        return TICKER_ALIASES[raw]
     if "." in raw:
         return raw
 
@@ -63,7 +69,8 @@ def resolve_ticker_symbol(raw_ticker: str) -> str:
                 break
         except Exception:
             continue
-    return resolved
+
+    return TICKER_ALIASES.get(resolved, resolved)
 
 
 def resolve_and_heal_ticker(supabase, sub: dict) -> str:
@@ -80,12 +87,13 @@ def resolve_and_heal_ticker(supabase, sub: dict) -> str:
 
 
 def fetch_closes(ticker: str):
-    clean_ticker = ticker.strip().upper()
+    clean_ticker = TICKER_ALIASES.get(ticker.strip().upper(), ticker.strip().upper())
     url = f"https://query1.finance.yahoo.com/v8/finance/chart/{clean_ticker}?range=1y&interval=1d"
     resp = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=15)
     resp.raise_for_status()
     data = resp.json()
     result = data["chart"]["result"][0]
+    meta = result.get("meta", {})
     timestamps = result["timestamp"]
     closes = result["indicators"]["quote"][0]["close"]
     clean_data = []
@@ -95,6 +103,13 @@ def fetch_closes(ticker: str):
             continue
         date_string = dt.datetime.fromtimestamp(ts, tz=tz).strftime("%Y-%m-%d")
         clean_data.append((date_string, float(close)))
+
+    live_price = meta.get("regularMarketPrice")
+    if clean_data and live_price is not None:
+        today_str = dt.datetime.now(tz).strftime("%Y-%m-%d")
+        if clean_data[-1][0] == today_str:
+            clean_data[-1] = (today_str, float(live_price))
+
     return clean_data
 
 
@@ -480,15 +495,16 @@ def build_pro_multi_ticker_email(
 
 
 def main():
+    if "--status-only" in sys.argv:
+        export_market_status({})
+        return
+
     supabase_url = os.getenv("SUPABASE_URL")
     supabase_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
     if not supabase_url or not supabase_key:
         sys.exit("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY")
 
     supabase = create_client(supabase_url, supabase_key)
-    if "--status-only" in sys.argv:
-        export_market_status({})
-        return
     response = supabase.table("subscribers").select("*").eq("active", True).execute()
     subscribers = response.data or []
     print(f"Active subscribers fetched: {len(subscribers)}")
