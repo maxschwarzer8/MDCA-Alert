@@ -172,6 +172,8 @@ def mark_welcome_sent(supabase, sub: dict) -> None:
         query = query.eq("id", sub["id"])
     else:
         query = query.eq("email", sub["email"])
+        if sub.get("ticker"):
+            query = query.eq("ticker", sub["ticker"])
     query.execute()
 
 
@@ -204,29 +206,50 @@ def main():
             .select("*")
             .eq("email", target_email)
             .eq("active", True)
-            .limit(1)
+            .or_("welcome_sent.is.null,welcome_sent.eq.false")
             .execute()
         )
         recipients = res.data or []
+        if not recipients:
+            fallback = (
+                supabase.table("subscribers")
+                .select("*")
+                .eq("email", target_email)
+                .eq("active", True)
+                .order("created_at", desc=True)
+                .limit(1)
+                .execute()
+            )
+            recipients = fallback.data or []
     else:
         raw_payload = os.getenv("WEBHOOK_PAYLOAD", "{}").strip()
         payload = json.loads(raw_payload) if raw_payload else {}
         sub = payload.get("record") or payload
         if sub and sub.get("email"):
             email = sub["email"].strip().lower()
-            res = (
-                supabase.table("subscribers")
-                .select("*")
-                .eq("email", email)
-                .limit(1)
-                .execute()
-            )
+            row_id = sub.get("id")
+            raw_ticker = (sub.get("ticker") or "").strip().upper()
+
+            query = supabase.table("subscribers").select("*")
+            if row_id is not None:
+                query = query.eq("id", row_id)
+            else:
+                query = (
+                    query.eq("email", email)
+                    .or_("welcome_sent.is.null,welcome_sent.eq.false")
+                    .order("created_at", desc=True)
+                )
+                if raw_ticker:
+                    query = query.eq("ticker", raw_ticker)
+
+            res = query.limit(1).execute()
             full_row = res.data[0] if res.data else sub
+
             if full_row.get("active") is False:
-                print(f"Subscriber {email} is inactive; skipping.")
+                print(f"Subscriber {email} (id={row_id}) is inactive; skipping.")
                 recipients = []
             elif full_row.get("welcome_sent") is True:
-                print(f"Welcome email already sent to {email}; skipping.")
+                print(f"Welcome email already sent for row id={full_row.get('id')} ({email}); skipping.")
                 recipients = []
             else:
                 recipients = [full_row]
