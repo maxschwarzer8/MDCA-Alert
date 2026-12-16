@@ -980,7 +980,7 @@
             </div>
 
             <div style="margin-top: 14px; padding: 10px 12px; background: var(--pro-dim); border: 1px solid var(--pro-border); border-radius: 6px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12px;">
-              <span style="color: var(--ink-secondary);">Want custom volatilty, lookback days, or 5-ETF splits?</span>
+              <span style="color: var(--ink-secondary);">Want custom volatility, lookback days, or 5-ETF splits?</span>
               <a href="#tiers" style="font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; color: var(--pro-accent); text-decoration: none; white-space: nowrap;">Join MDCA Pro waitlist &rarr;</a>
             </div>
           </section>
@@ -1369,6 +1369,21 @@
       debounceTimer = setTimeout(() => lookupTicker(tickerInput.value), 300);
     });
 
+    // Apply URL query parameters (?ticker=NDQ.AX&base=100&cap=500) before initial lookup
+    const initialParams = new URLSearchParams(window.location.search);
+    const urlTicker = (initialParams.get("ticker") || "").trim().toUpperCase();
+    const urlBase = parseFloat(initialParams.get("base"));
+    const urlCap = parseFloat(initialParams.get("cap"));
+
+    if (!isNaN(urlBase) && urlBase >= 1) baseInput.value = urlBase;
+    if (!isNaN(urlCap) && urlCap >= 1) capInput.value = urlCap;
+    updatePreview();
+
+    if (urlTicker) {
+      tickerInput.value = urlTicker;
+      resolvedSymbol = formatFallbackSymbol(urlTicker);
+    }
+
     lookupTicker(tickerInput.value);
 
     // Signup Submission
@@ -1535,7 +1550,8 @@
         const data = await res.json();
         updatedEl.textContent = `Updated ${data.updated_at}`;
 
-        grid.innerHTML = (data.tickers || []).map((item) => {
+        const tickersList = data.tickers || [];
+        grid.innerHTML = tickersList.map((item) => {
           const sign = item.return_21d_pct > 0 ? "+" : "";
           const smaLabel = item.above_sma ? "Above 200-SMA" : "Below 200-SMA";
           return `
@@ -1567,6 +1583,22 @@
             }
           });
         });
+
+        // If ?ticker= matched a live reading in market_status.json, load its pullback into the simulator
+        if (urlTicker) {
+          const preselected = tickersList.find(
+            (t) => t.ticker.toUpperCase() === resolvedSymbol
+          );
+          if (preselected) {
+            const ret = Math.max(-15, Math.min(10, parseFloat(preselected.return_21d_pct) || 0));
+            returnSlider.value = ret.toFixed(1);
+            if (preselected.above_sma) {
+              btnAbove.click();
+            } else {
+              btnBelow.click();
+            }
+          }
+        }
       } catch {
         strip.classList.add("hidden");
       }
