@@ -1,0 +1,38 @@
+name: Update Live Market Status
+
+on:
+  schedule:
+    - cron: "25 23 * * 0-4"  # 9:25 AM AEST (after ASX open in AEDT)
+    - cron: "0 3 * * 1-5"    # 1:00 PM AEST (ASX midday)
+    - cron: "30 6 * * 1-5"   # 4:30 PM AEST (after ASX close)
+    - cron: "30 21 * * 1-5"  # 7:30 AM AEST (after US close)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-status:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Refresh market_status.json
+        run: python calculator.py --status-only
+
+      - name: Commit updated market_status.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add market_status.json
+          git diff --staged --quiet || git commit -m "Update live market_status.json"
+          git push
