@@ -193,7 +193,7 @@ def main():
             supabase.table("subscribers")
             .select("*")
             .eq("active", True)
-            .eq("welcome_sent", False)
+            .or_("welcome_sent.is.null,welcome_sent.eq.false")
             .execute()
         )
         recipients = res.data or []
@@ -218,12 +218,14 @@ def main():
                 supabase.table("subscribers")
                 .select("*")
                 .eq("email", email)
-                .eq("active", True)
                 .limit(1)
                 .execute()
             )
             full_row = res.data[0] if res.data else sub
-            if full_row.get("welcome_sent") is True:
+            if full_row.get("active") is False:
+                print(f"Subscriber {email} is inactive; skipping.")
+                recipients = []
+            elif full_row.get("welcome_sent") is True:
                 print(f"Welcome email already sent to {email}; skipping.")
                 recipients = []
             else:
@@ -232,7 +234,8 @@ def main():
             recipients = []
 
     if not recipients:
-        sys.exit("No recipients to send welcome email to.")
+        print("No recipients to send welcome email to.")
+        sys.exit(0)
 
     market_cache = {}
     for sub in recipients:
