@@ -1,3 +1,4 @@
+from collections import defaultdict
 import datetime as dt
 from email.message import EmailMessage
 from email.utils import make_msgid
@@ -35,6 +36,7 @@ BENCHMARK_TICKERS = [
 
 TICKER_ALIASES = {
     "JEPQ.AX": "JPEQ.AX",
+    "SCHD.AX": "SCHD",
 }
 
 
@@ -209,7 +211,7 @@ def log_alert_event(
             "currency": currency,
         }).execute()
     except Exception as e:
-        print(f"Log insert skipped for {sub.get('email')}: {e}")
+        print(f"Log insert skipped for {sub.get('email')} ({ticker}): {e}")
 
 
 def deduct_cash_reserve(supabase, sub: dict, spent_aud: float):
@@ -297,8 +299,118 @@ def send_email_with_retry(server, email_msg: EmailMessage, gmail_user: str, gmai
             server.send_message(email_msg)
             return server, True
         except Exception as retry_err:
-            print(f"Failed to send to {email_msg['To']} after retry: {retry_err}")
+            print(f"FAILED to send to {email_msg['To']} after retry: {retry_err}")
             return server, False
+
+
+def build_free_digest_email(
+    email: str,
+    frequency_label: str,
+    legs: list[dict],
+    market_cache: dict,
+    gmail_user: str,
+    sender_domain: str,
+    unsub_url: str,
+) -> EmailMessage:
+    rows_html = ""
+    plain_lines = []
+    total_buy = 0.0
+
+    for leg in legs:
+        currency_code = leg["currency_code"]
+        buy_aud = leg["buy_aud"]
+        total_buy += buy_aud
+        sma_tag = "Above 200-SMA" if leg["above_sma"] else "Below 200-SMA"
+        plain_lines.append(
+            f"- {leg['ticker']}: ${buy_aud:,.2f} {currency_code} "
+            f"({leg['multiplier']:.2f}x, 21d: {leg['period_return']:+.2f}%, {sma_tag})"
+        )
+        rows_html += f"""
+        <tr>
+            <td style="padding: 10px 0; border-bottom: 1px solid #f1f5f9;">
+                <div style="font-weight: 700; color: #0f172a;">{leg['ticker']}</div>
+                <div style="font-size: 12px; color: #64748b;">
+                    21d: {leg['period_return']:+.2f}% &bull; {sma_tag} (A={leg['sensitivity']:.0f})
+                    &bull; Base ${leg['base_aud']:,.0f} / Cap ${leg['cap_aud']:,.0f}
+                </div>
+            </td>
+            <td style="padding: 10px 0; text-align: center; font-weight: 600; color: #334155; border-bottom: 1px solid #f1f5f9;">
+                {leg['multiplier']:.2f}x
+            </td>
+            <td style="padding: 10px 0; text-align: right; font-weight: 700; color: #0f172a; border-bottom: 1px solid #f1f5f9;">
+                ${buy_aud:,.2f} {currency_code}
+            </td>
+        </tr>
+        """
+
+    primary_ticker = legs[0]["ticker"]
+    chart_bytes = market_cache[primary_ticker]["price_graph"]
+    image_id = make_msgid(domain=sender_domain)
+    clean_cid = image_id.strip("<>")
+
+    email_msg = EmailMessage()
+    email_msg["From"] = gmail_user
+    email_msg["To"] = email
+    email_msg["Subject"] = f"MDCA {frequency_label} Digest: {len(legs)} ETFs (${total_buy:,.2f} total)"
+    email_msg["List-Unsubscribe"] = f"<{unsub_url}>"
+    email_msg.set_content(
+        f"MDCA {frequency_label} Digest — {', '.join(l['ticker'] for l in legs)}\n"
+        f"Scheduled midday run (12:00 PM AEST)\n\n"
+        + "\n".join(plain_lines)
+        + f"\n\nManage Preferences: {DASHBOARD_URL}\n"
+        + f"Unsubscribe: {unsub_url}"
+    )
+
+    html_body = f"""
+    <div style="background-color: #f3f4f6; padding: 24px 12px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; color: #111827;">
+        <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden;">
+            <div style="background-color: #0f172a; padding: 18px 24px; color: #ffffff;">
+                <div style="font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: #93c5fd; font-weight: 600;">
+                    MDCA {frequency_label} Digest &bull; Midday (12:00 PM AEST)
+                </div>
+                <div style="font-size: 20px; font-weight: 700; margin-top: 4px;">
+                    {", ".join(l["ticker"] for l in legs)}
+                </div>
+            </div>
+
+            <div style="padding: 24px;">
+                <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 14px;">
+                    <thead>
+                        <tr style="border-bottom: 2px solid #e2e8f0; color: #64748b; font-size: 12px; text-transform: uppercase;">
+                            <th style="padding-bottom: 8px; text-align: left; width: 54%;">ETF</th>
+                            <th style="padding-bottom: 8px; text-align: center; width: 18%;">Signal</th>
+                            <th style="padding-bottom: 8px; text-align: right; width: 28%;">Suggested Buy</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {rows_html}
+                    </tbody>
+                </table>
+
+                <div style="margin-bottom: 20px; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px; background-color: #ffffff;">
+                    <img src="cid:{clean_cid}" alt="{primary_ticker} 21-day price chart" style="max-width: 100%; width: 100%; height: auto; display: block; border-radius: 6px;" />
+                </div>
+
+                <div style="font-size: 12px; color: #6b7280; line-height: 1.5; border-top: 1px solid #e5e7eb; padding-top: 14px;">
+                    Informational sizing model only, not financial advice.
+                    <a href="{DASHBOARD_URL}" style="color: #2563eb; text-decoration: underline;">Manage Preferences</a>
+                    &bull;
+                    <a href="{unsub_url}" style="color: #2563eb; text-decoration: underline;">Unsubscribe</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    """
+
+    email_msg.add_alternative(html_body, subtype="html")
+    email_msg.get_payload()[-1].add_related(
+        chart_bytes,
+        maintype="image",
+        subtype="png",
+        cid=image_id,
+        disposition="inline",
+    )
+    return email_msg
 
 
 def build_pro_multi_ticker_email(
@@ -571,209 +683,264 @@ def main():
 
     export_market_status(market_cache)
 
+    # Separate Pro portfolio-split subs from free/single-ticker subs so same-email digests group cleanly.
+    pro_split_subs = []
+    free_buckets = defaultdict(list)
+    for sub in due_subscribers:
+        tier = (sub.get("tier") or "free").strip().lower()
+        primary_ticker = sub.get("resolved_ticker") or (sub.get("ticker") or "GHHF.AX").strip().upper()
+        frequency_key = (sub.get("frequency") or "weekly").strip().lower()
+        email_key = (sub.get("email") or "").strip().lower()
+
+        if tier == "pro" and sub.get("resolved_extras"):
+            portfolio_tickers = []
+            for t in [primary_ticker] + sub["resolved_extras"]:
+                if t in market_cache and t not in portfolio_tickers:
+                    portfolio_tickers.append(t)
+            if len(portfolio_tickers) >= 2:
+                sub["portfolio_tickers"] = portfolio_tickers
+                pro_split_subs.append(sub)
+                continue
+
+        free_buckets[(email_key, frequency_key)].append(sub)
+
+    total_messages = len(pro_split_subs) + len(free_buckets)
     server = connect_smtp(gmail_user, gmail_password)
     sent_count = 0
 
     try:
-        for sub in due_subscribers:
-            tier = (sub.get("tier") or "free").strip().lower()
-            primary_ticker = sub.get("resolved_ticker") or (sub.get("ticker") or "GHHF.AX").strip().upper()
+        for sub in pro_split_subs:
             frequency_label = (sub.get("frequency") or "weekly").strip().capitalize()
             token = sub.get("unsubscribe_token") or ""
             unsub_url = f"{PAGES_URL}?unsubscribe={token}"
+            email_msg = build_pro_multi_ticker_email(
+                supabase=supabase,
+                sub=sub,
+                tickers=sub["portfolio_tickers"],
+                market_cache=market_cache,
+                gmail_user=gmail_user,
+                sender_domain=sender_domain,
+                frequency_label=frequency_label,
+                unsub_url=unsub_url,
+            )
+            server, ok = send_email_with_retry(server, email_msg, gmail_user, gmail_password)
+            if ok:
+                sent_count += 1
+                print(f"Pro portfolio email sent to {sub['email']}!")
+            else:
+                print(f"FAILED Pro portfolio email to {sub['email']}")
+            time.sleep(0.4)
 
-            if tier == "pro" and sub.get("resolved_extras"):
-                portfolio_tickers = []
-                for t in [primary_ticker] + sub["resolved_extras"]:
-                    if t in market_cache and t not in portfolio_tickers:
-                        portfolio_tickers.append(t)
-                if len(portfolio_tickers) >= 2:
-                    email_msg = build_pro_multi_ticker_email(
-                        supabase=supabase,
-                        sub=sub,
-                        tickers=portfolio_tickers,
-                        market_cache=market_cache,
-                        gmail_user=gmail_user,
-                        sender_domain=sender_domain,
-                        frequency_label=frequency_label,
-                        unsub_url=unsub_url,
-                    )
-                    server, ok = send_email_with_retry(server, email_msg, gmail_user, gmail_password)
-                    if ok:
-                        sent_count += 1
-                        print(f"Pro portfolio email sent to {sub['email']}!")
-                    time.sleep(0.4)
+        for (email_key, frequency_key), bucket in free_buckets.items():
+            frequency_label = frequency_key.capitalize()
+            token = next((s.get("unsubscribe_token") for s in bucket if s.get("unsubscribe_token")), "")
+            unsub_url = f"{PAGES_URL}?unsubscribe={token}"
+
+            legs = []
+            for sub in bucket:
+                primary_ticker = sub.get("resolved_ticker") or (sub.get("ticker") or "GHHF.AX").strip().upper()
+                cached = market_cache.get(primary_ticker)
+                if not cached:
+                    print(f"Skipping {email_key} ({primary_ticker}): missing market data")
                     continue
 
-            cached = market_cache.get(primary_ticker)
-            if not cached:
+                price_history = cached["price_history"]
+                latest_close = cached["latest_close"]
+                sma_200 = cached["sma_200"]
+                base_aud = float(sub.get("base_aud") or 60.0)
+                cap_aud = float(sub.get("cap_aud") or 300.0)
+
+                tier = (sub.get("tier") or "free").strip().lower()
+                if tier == "pro":
+                    custom_a = float(sub.get("sensitivity_a") or 40.0)
+                    lookback = max(5, min(60, int(sub.get("lookback_days") or 21)))
+                    use_sma = True if sub.get("use_sma_filter") is None else bool(sub.get("use_sma_filter"))
+                    idx = -(lookback + 1) if len(price_history) > lookback else 0
+                    past_close = price_history[idx][1]
+                else:
+                    custom_a = 40.0
+                    lookback = 21
+                    use_sma = True
+                    past_close = price_history[-22][1]
+
+                percentage_return = ((latest_close - past_close) / past_close) * 100
+                order_info = calculate_df_order(
+                    latest_close=latest_close,
+                    past_close=past_close,
+                    sma_200=sma_200,
+                    base_aud=base_aud,
+                    cap_aud=cap_aud,
+                    custom_sensitivity=custom_a,
+                    use_sma_filter=use_sma,
+                )
+
+                currency_code = "AUD" if primary_ticker.endswith(".AX") else "USD"
+                print(
+                    "Buy", order_info["buy_aud"], currency_code,
+                    "Multiplier:", round(order_info["multiplier"], 2),
+                    "Sensitivity:", order_info["sensitivity"],
+                    "SMA200:", order_info["sma_200"],
+                    f"Previous {lookback} Days Return:", round(percentage_return, 2),
+                    f"-> {email_key} ({primary_ticker})",
+                )
+                legs.append({
+                    "sub": sub,
+                    "ticker": primary_ticker,
+                    "currency_code": currency_code,
+                    "base_aud": base_aud,
+                    "cap_aud": cap_aud,
+                    "buy_aud": order_info["buy_aud"],
+                    "multiplier": order_info["multiplier"],
+                    "sensitivity": order_info["sensitivity"],
+                    "period_return": percentage_return,
+                    "above_sma": latest_close >= sma_200,
+                    "latest_close": latest_close,
+                })
+
+            if not legs:
                 continue
 
-            price_history = cached["price_history"]
-            latest_close = cached["latest_close"]
-            sma_200 = cached["sma_200"]
+            if len(legs) == 1:
+                leg = legs[0]
+                sub = leg["sub"]
+                primary_ticker = leg["ticker"]
+                cached = market_cache[primary_ticker]
+                price_history = cached["price_history"]
+                sma_200 = cached["sma_200"]
+                currency_code = leg["currency_code"]
+                buy_formatted = f"{leg['buy_aud']:,.2f}"
+                multi_formatted = f"{round(leg['multiplier'], 2)}x"
+                ret_formatted = f"{round(leg['period_return'], 2):+.2f}%"
+                sma_200_formatted = f"${sma_200:,.2f}"
+                latest_close_formatted = f"${round(leg['latest_close'], 2):,.2f}"
+                trend_label = (
+                    f"Above 200-SMA (A={leg['sensitivity']:.0f})"
+                    if leg["above_sma"]
+                    else "Below 200-SMA (A=15)"
+                )
 
-            base_aud = float(sub.get("base_aud") or 60.0)
-            cap_aud = float(sub.get("cap_aud") or 300.0)
+                email_msg = EmailMessage()
+                email_msg["From"] = gmail_user
+                email_msg["To"] = email_key
+                email_msg["Subject"] = f"{primary_ticker} {frequency_label} Alert: ${buy_formatted} {currency_code}"
+                email_msg["List-Unsubscribe"] = f"<{unsub_url}>"
+                email_msg.set_content(
+                    f"MDCA {frequency_label} Alert — {primary_ticker}\n"
+                    f"Scheduled midday run (12:00 PM AEST)\n\n"
+                    f"Suggested Buy: ${buy_formatted} {currency_code}\n"
+                    f"Multiplier: {multi_formatted} (Base ${leg['base_aud']:,.2f}, Cap ${leg['cap_aud']:,.2f})\n"
+                    f"21-Day Return: {ret_formatted}\n"
+                    f"Regime: {trend_label}\n"
+                    f"Latest Close: {latest_close_formatted} ({currency_code}) as of {price_history[-1][0]}\n"
+                    f"200-Day SMA: {sma_200_formatted} ({currency_code})\n\n"
+                    f"Manage Preferences: {DASHBOARD_URL}\n"
+                    f"Unsubscribe: {unsub_url}"
+                )
 
-            if tier == "pro":
-                custom_a = float(sub.get("sensitivity_a") or 40.0)
-                lookback = max(5, min(60, int(sub.get("lookback_days") or 21)))
-                use_sma = True if sub.get("use_sma_filter") is None else bool(sub.get("use_sma_filter"))
-                idx = -(lookback + 1) if len(price_history) > lookback else 0
-                past_close = price_history[idx][1]
-                price_graph = create_email_chart(price_history, primary_ticker, lookback)
-            else:
-                custom_a = 40.0
-                lookback = 21
-                use_sma = True
-                past_close = price_history[-22][1]
-                price_graph = cached["price_graph"]
-
-            percentage_return = ((latest_close - past_close) / past_close) * 100
-            order_info = calculate_df_order(
-                latest_close=latest_close,
-                past_close=past_close,
-                sma_200=sma_200,
-                base_aud=base_aud,
-                cap_aud=cap_aud,
-                custom_sensitivity=custom_a,
-                use_sma_filter=use_sma,
-            )
-
-            currency_code = "AUD" if primary_ticker.endswith(".AX") else "USD"
-            buy_formatted = f"{order_info['buy_aud']:,.2f}"
-            multi_formatted = f"{round(order_info['multiplier'], 2)}x"
-            ret_formatted = f"{round(percentage_return, 2):+.2f}%"
-            sma_200_formatted = f"${order_info['sma_200']:,.2f}"
-            latest_close_formatted = f"${round(latest_close, 2):,.2f}"
-
-            if not use_sma:
-                trend_label = f"SMA Filter Off (A={order_info['sensitivity']:.0f})"
-            elif latest_close >= sma_200:
-                trend_label = f"Above 200-SMA (A={order_info['sensitivity']:.0f})"
-            else:
-                trend_label = "Below 200-SMA (A=15)"
-
-            print(
-                "Buy", order_info["buy_aud"], currency_code,
-                "Multiplier:", round(order_info["multiplier"], 2),
-                "Sensitivity:", order_info["sensitivity"],
-                "SMA200:", order_info["sma_200"],
-                f"Previous {lookback} Days Return:", round(percentage_return, 2),
-            )
-
-            email_msg = EmailMessage()
-            email_msg["From"] = gmail_user
-            email_msg["To"] = sub["email"]
-            email_msg["Subject"] = f"{primary_ticker} {frequency_label} Alert: ${buy_formatted} {currency_code}"
-            email_msg["List-Unsubscribe"] = f"<{unsub_url}>"
-            email_msg.set_content(
-                f"MDCA {frequency_label} Alert — {primary_ticker}\n"
-                f"Scheduled midday run (12:00 PM AEST)\n\n"
-                f"Suggested Buy: ${buy_formatted} {currency_code}\n"
-                f"Multiplier: {multi_formatted} (Base ${base_aud:,.2f}, Cap ${cap_aud:,.2f})\n"
-                f"{lookback}-Day Return: {ret_formatted}\n"
-                f"Regime: {trend_label}\n"
-                f"Latest Close: {latest_close_formatted} ({currency_code}) as of {price_history[-1][0]}\n"
-                f"200-Day SMA: {sma_200_formatted} ({currency_code})\n\n"
-                f"Manage Preferences: {DASHBOARD_URL}\n"
-                f"Unsubscribe: {unsub_url}"
-            )
-
-            image_id = make_msgid(domain=sender_domain)
-            clean_cid = image_id.strip("<>")
-
-            html_body = f"""
-            <div style="background-color: #f3f4f6; padding: 24px 12px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; color: #111827;">
-                <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden;">
-                    <div style="background-color: #0f172a; padding: 18px 24px; color: #ffffff;">
-                        <div style="font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: #93c5fd; font-weight: 600;">
-                            MDCA {frequency_label} Alert &bull; Midday (12:00 PM AEST)
-                        </div>
-                        <div style="font-size: 20px; font-weight: 700; margin-top: 4px;">
-                            {primary_ticker}
-                        </div>
-                    </div>
-
-                    <div style="padding: 24px;">
-                        <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px 20px; margin-bottom: 20px;">
-                            <div style="font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600;">
-                                Suggested Buy Order
+                image_id = make_msgid(domain=sender_domain)
+                clean_cid = image_id.strip("<>")
+                html_body = f"""
+                <div style="background-color: #f3f4f6; padding: 24px 12px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; color: #111827;">
+                    <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden;">
+                        <div style="background-color: #0f172a; padding: 18px 24px; color: #ffffff;">
+                            <div style="font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: #93c5fd; font-weight: 600;">
+                                MDCA {frequency_label} Alert &bull; Midday (12:00 PM AEST)
                             </div>
-                            <div style="font-size: 34px; font-weight: 800; color: #0f172a; margin-top: 4px; line-height: 1.15;">
-                                ${buy_formatted} <span style="font-size: 16px; font-weight: 600; color: #475569;">{currency_code}</span>
-                            </div>
-                            <div style="font-size: 13px; color: #475569; margin-top: 6px;">
-                                Multiplier <strong>{multi_formatted}</strong> &bull; {trend_label}
+                            <div style="font-size: 20px; font-weight: 700; margin-top: 4px;">
+                                {primary_ticker}
                             </div>
                         </div>
 
-                        <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 14px;">
-                            <tr>
-                                <td style="padding: 8px 0; color: #64748b; border-bottom: 1px solid #f1f5f9;">{lookback}-Day Return</td>
-                                <td style="padding: 8px 0; color: #0f172a; font-weight: 600; text-align: right; border-bottom: 1px solid #f1f5f9;">{ret_formatted}</td>
-                            </tr>
-                            <tr>
-                                <td style="padding: 8px 0; color: #64748b; border-bottom: 1px solid #f1f5f9;">Latest Close ({price_history[-1][0]})</td>
-                                <td style="padding: 8px 0; color: #0f172a; font-weight: 600; text-align: right; border-bottom: 1px solid #f1f5f9;">{latest_close_formatted} {currency_code}</td>
-                            </tr>
-                            <tr>
-                                <td style="padding: 8px 0; color: #64748b; border-bottom: 1px solid #f1f5f9;">200-Day SMA</td>
-                                <td style="padding: 8px 0; color: #0f172a; font-weight: 600; text-align: right; border-bottom: 1px solid #f1f5f9;">{sma_200_formatted} {currency_code}</td>
-                            </tr>
-                            <tr>
-                                <td style="padding: 8px 0; color: #64748b;">Base / Cap</td>
-                                <td style="padding: 8px 0; color: #0f172a; font-weight: 600; text-align: right;">${base_aud:,.2f} / ${cap_aud:,.2f} AUD</td>
-                            </tr>
-                        </table>
+                        <div style="padding: 24px;">
+                            <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px 20px; margin-bottom: 20px;">
+                                <div style="font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600;">
+                                    Suggested Buy Order
+                                </div>
+                                <div style="font-size: 34px; font-weight: 800; color: #0f172a; margin-top: 4px; line-height: 1.15;">
+                                    ${buy_formatted} <span style="font-size: 16px; font-weight: 600; color: #475569;">{currency_code}</span>
+                                </div>
+                                <div style="font-size: 13px; color: #475569; margin-top: 6px;">
+                                    Multiplier <strong>{multi_formatted}</strong> &bull; {trend_label}
+                                </div>
+                            </div>
 
-                        <div style="margin-bottom: 20px; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px; background-color: #ffffff;">
-                            <img src="cid:{clean_cid}" alt="{primary_ticker} {lookback}-day price chart" style="max-width: 100%; width: 100%; height: auto; display: block; border-radius: 6px;" />
-                        </div>
+                            <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 14px;">
+                                <tr>
+                                    <td style="padding: 8px 0; color: #64748b; border-bottom: 1px solid #f1f5f9;">21-Day Return</td>
+                                    <td style="padding: 8px 0; color: #0f172a; font-weight: 600; text-align: right; border-bottom: 1px solid #f1f5f9;">{ret_formatted}</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 8px 0; color: #64748b; border-bottom: 1px solid #f1f5f9;">Latest Close ({price_history[-1][0]})</td>
+                                    <td style="padding: 8px 0; color: #0f172a; font-weight: 600; text-align: right; border-bottom: 1px solid #f1f5f9;">{latest_close_formatted} {currency_code}</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 8px 0; color: #64748b; border-bottom: 1px solid #f1f5f9;">200-Day SMA</td>
+                                    <td style="padding: 8px 0; color: #0f172a; font-weight: 600; text-align: right; border-bottom: 1px solid #f1f5f9;">{sma_200_formatted} {currency_code}</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 8px 0; color: #64748b;">Base / Cap</td>
+                                    <td style="padding: 8px 0; color: #0f172a; font-weight: 600; text-align: right;">${leg['base_aud']:,.2f} / ${leg['cap_aud']:,.2f} AUD</td>
+                                </tr>
+                            </table>
 
-                        <div style="font-size: 12px; color: #6b7280; line-height: 1.5; border-top: 1px solid #e5e7eb; padding-top: 14px;">
-                            Informational sizing model only, not financial advice.
-                            <a href="{DASHBOARD_URL}" style="color: #2563eb; text-decoration: underline;">Manage Preferences</a>
-                            &bull;
-                            <a href="{unsub_url}" style="color: #2563eb; text-decoration: underline;">Unsubscribe</a>
+                            <div style="margin-bottom: 20px; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px; background-color: #ffffff;">
+                                <img src="cid:{clean_cid}" alt="{primary_ticker} 21-day price chart" style="max-width: 100%; width: 100%; height: auto; display: block; border-radius: 6px;" />
+                            </div>
+
+                            <div style="font-size: 12px; color: #6b7280; line-height: 1.5; border-top: 1px solid #e5e7eb; padding-top: 14px;">
+                                Informational sizing model only, not financial advice.
+                                <a href="{DASHBOARD_URL}" style="color: #2563eb; text-decoration: underline;">Manage Preferences</a>
+                                &bull;
+                                <a href="{unsub_url}" style="color: #2563eb; text-decoration: underline;">Unsubscribe</a>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
-            """
-
-            email_msg.add_alternative(html_body, subtype="html")
-            email_msg.get_payload()[-1].add_related(
-                price_graph,
-                maintype="image",
-                subtype="png",
-                cid=image_id,
-                disposition="inline",
-            )
+                """
+                email_msg.add_alternative(html_body, subtype="html")
+                email_msg.get_payload()[-1].add_related(
+                    cached["price_graph"],
+                    maintype="image",
+                    subtype="png",
+                    cid=image_id,
+                    disposition="inline",
+                )
+            else:
+                email_msg = build_free_digest_email(
+                    email=email_key,
+                    frequency_label=frequency_label,
+                    legs=legs,
+                    market_cache=market_cache,
+                    gmail_user=gmail_user,
+                    sender_domain=sender_domain,
+                    unsub_url=unsub_url,
+                )
 
             server, ok = send_email_with_retry(server, email_msg, gmail_user, gmail_password)
             if ok:
                 sent_count += 1
-                log_alert_event(
-                    supabase,
-                    sub,
-                    primary_ticker,
-                    order_info["buy_aud"],
-                    order_info["multiplier"],
-                    latest_close,
-                    "scheduled",
-                )
-                if tier == "pro":
-                    deduct_cash_reserve(supabase, sub, order_info["buy_aud"])
-                print(f"Email has been sent to {sub['email']}!")
+                for leg in legs:
+                    log_alert_event(
+                        supabase,
+                        leg["sub"],
+                        leg["ticker"],
+                        leg["buy_aud"],
+                        leg["multiplier"],
+                        leg["latest_close"],
+                        "scheduled",
+                    )
+                    if (leg["sub"].get("tier") or "free").strip().lower() == "pro":
+                        deduct_cash_reserve(supabase, leg["sub"], leg["buy_aud"])
+                print(f"Email has been sent to {email_key} ({len(legs)} leg(s))!")
+            else:
+                print(f"FAILED to send digest to {email_key} ({[l['ticker'] for l in legs]})")
             time.sleep(0.4)
     finally:
         try:
             server.quit()
         except Exception:
             pass
-        print(f"Done. Total emails sent: {sent_count}/{len(due_subscribers)}")
+        print(f"Done. Total emails sent: {sent_count}/{total_messages}")
 
 
 if __name__ == "__main__":
