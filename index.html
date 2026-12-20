@@ -49,6 +49,10 @@
       padding: 0;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     html, body {
       max-width: 100%;
       overflow-x: hidden;
@@ -59,6 +63,10 @@
       -webkit-font-smoothing: antialiased;
     }
 
+    #calculator, #formula, #tiers, #faq, #signup-form {
+      scroll-margin-top: 84px;
+    }
+
     .container {
       width: 100%;
       max-width: 1080px;
@@ -67,18 +75,23 @@
     }
 
     header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
       border-bottom: 1px solid var(--border);
-      background: var(--bg);
+      background: rgba(9, 9, 11, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
     }
 
     .header-inner {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      min-height: 64px;
-      padding: 12px 0;
+      min-height: 62px;
+      padding: 10px 0;
       flex-wrap: wrap;
-      gap: 12px 20px;
+      gap: 10px 20px;
     }
 
     .brand {
@@ -98,6 +111,7 @@
       height: 7px;
       border-radius: 50%;
       background: var(--accent);
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.6);
       flex-shrink: 0;
     }
 
@@ -105,7 +119,7 @@
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 12px 22px;
+      gap: 10px 22px;
       font-size: 13px;
     }
 
@@ -135,16 +149,16 @@
     }
 
     main {
-      padding: 56px 0 96px;
+      padding: 48px 0 96px;
     }
 
     /* Live ETF Strip */
     .live-strip {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 18px 22px;
-      margin-bottom: 44px;
+      margin-bottom: 42px;
     }
 
     .live-strip-top {
@@ -152,7 +166,7 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px 12px;
       margin-bottom: 14px;
     }
 
@@ -168,25 +182,25 @@
       }
     }
 
-    @media (max-width: 460px) {
-      .live-pills {
-        grid-template-columns: 1fr;
-      }
-    }
-
     .live-pill {
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 6px;
+      border-radius: 7px;
       padding: 11px 13px;
       cursor: pointer;
       text-align: left;
-      transition: border-color 0.15s, background 0.15s;
+      transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
     }
 
     .live-pill:hover {
       border-color: var(--accent-border);
       background: var(--surface-elevated);
+      transform: translateY(-1px);
+    }
+
+    .live-pill.active {
+      border-color: var(--accent);
+      background: var(--accent-dim);
     }
 
     .live-pill-head {
@@ -197,6 +211,7 @@
       font-size: 12.5px;
       font-weight: 600;
       color: var(--ink);
+      gap: 6px;
     }
 
     .live-pill-mult {
@@ -208,6 +223,7 @@
       font-size: 11px;
       color: var(--ink-muted);
       margin-top: 4px;
+      line-height: 1.35;
     }
 
     /* Main Hero & Two-Column Grid */
@@ -234,12 +250,6 @@
       margin-bottom: 14px;
     }
 
-    @media (max-width: 600px) {
-      h1 {
-        font-size: 28px;
-      }
-    }
-
     .lead {
       font-size: 16px;
       color: var(--ink-secondary);
@@ -249,17 +259,17 @@
     .grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 36px;
+      gap: 32px;
       align-items: start;
     }
 
     @media (max-width: 880px) {
       .grid {
         grid-template-columns: 1fr;
-        gap: 32px;
+        gap: 24px;
       }
       main {
-        padding: 36px 0 72px;
+        padding: 32px 0 72px;
       }
     }
 
@@ -282,8 +292,13 @@
     .panel {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 28px;
+      transition: border-color 0.2s ease;
+    }
+
+    .panel:hover {
+      border-color: var(--border-strong);
     }
 
     .step-badge {
@@ -336,6 +351,7 @@
       font-size: 13.5px;
       color: var(--ink-secondary);
       margin-bottom: 10px;
+      gap: 8px;
     }
 
     .mono {
@@ -347,7 +363,7 @@
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
-      height: 5px;
+      height: 6px;
       background: var(--border-strong);
       border-radius: 3px;
       outline: none;
@@ -357,20 +373,22 @@
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 16px;
-      height: 16px;
+      width: 18px;
+      height: 18px;
       border-radius: 50%;
       background: var(--accent);
       border: 2px solid var(--bg);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
       cursor: pointer;
     }
 
     input[type="range"]::-moz-range-thumb {
-      width: 16px;
-      height: 16px;
+      width: 18px;
+      height: 18px;
       border-radius: 50%;
       background: var(--accent);
       border: 2px solid var(--bg);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
       cursor: pointer;
     }
 
@@ -380,7 +398,7 @@
       font-family: var(--font-mono);
       font-size: 10.5px;
       color: var(--ink-muted);
-      margin-top: 6px;
+      margin-top: 8px;
     }
 
     .segmented {
@@ -388,7 +406,7 @@
       grid-template-columns: 1fr 1fr;
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 6px;
+      border-radius: 7px;
       padding: 4px;
       gap: 4px;
     }
@@ -396,14 +414,15 @@
     .seg-btn {
       background: transparent;
       border: 1px solid transparent;
-      border-radius: 4px;
-      padding: 9px 10px;
+      border-radius: 5px;
+      padding: 10px 10px;
       font-family: var(--font-sans);
       font-size: 12.5px;
       font-weight: 500;
       color: var(--ink-muted);
       cursor: pointer;
       transition: color 0.15s, background 0.15s, border-color 0.15s;
+      line-height: 1.3;
     }
 
     .seg-btn:hover {
@@ -421,15 +440,16 @@
       padding: 18px 20px;
       background: var(--bg);
       border: 1px solid var(--border-strong);
-      border-radius: 6px;
+      border-radius: 8px;
     }
 
     .sim-result-top {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      gap: 12px;
-      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      margin-bottom: 10px;
     }
 
     .sim-result-meta {
@@ -449,10 +469,12 @@
     .sim-breakdown {
       display: flex;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px 12px;
       font-family: var(--font-mono);
       font-size: 11.5px;
       color: var(--ink-muted);
-      padding-top: 8px;
+      padding-top: 10px;
       border-top: 1px solid var(--border);
     }
 
@@ -467,6 +489,7 @@
       align-items: baseline;
       margin-bottom: 6px;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     label {
@@ -493,14 +516,14 @@
     select {
       width: 100%;
       max-width: 100%;
-      height: 40px;
+      height: 42px;
       padding: 0 12px;
       font-family: var(--font-sans);
-      font-size: 13.5px;
+      font-size: 14px;
       color: var(--ink);
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 5px;
+      border-radius: 6px;
       outline: none;
       transition: border-color 0.15s;
     }
@@ -520,7 +543,7 @@
       padding: 9px 11px;
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 5px;
+      border-radius: 6px;
       font-size: 12px;
       color: var(--ink-secondary);
       line-height: 1.45;
@@ -547,10 +570,10 @@
       text-align: left;
       background: var(--surface-elevated);
       border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 6px 9px;
+      border-radius: 5px;
+      padding: 7px 10px;
       font-family: var(--font-sans);
-      font-size: 11.5px;
+      font-size: 12px;
       color: var(--ink-secondary);
       cursor: pointer;
       gap: 8px;
@@ -576,26 +599,27 @@
 
     .chips {
       display: flex;
-      gap: 6px;
+      gap: 7px;
       margin-top: 6px;
       flex-wrap: wrap;
     }
 
     .chip {
       font-family: var(--font-mono);
-      font-size: 11px;
-      padding: 4px 9px;
+      font-size: 11.5px;
+      padding: 6px 10px;
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 4px;
+      border-radius: 5px;
       color: var(--ink-muted);
       cursor: pointer;
-      transition: color 0.15s, border-color 0.15s;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
     }
 
     .chip:hover {
       color: var(--ink);
       border-color: var(--border-strong);
+      background: var(--surface-elevated);
     }
 
     .split-fields {
@@ -606,57 +630,61 @@
 
     .submit-btn {
       width: 100%;
-      height: 42px;
+      height: 44px;
       margin-top: 6px;
       background: var(--ink);
       color: var(--bg);
       border: none;
-      border-radius: 5px;
+      border-radius: 6px;
       font-family: var(--font-sans);
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 600;
       cursor: pointer;
-      transition: opacity 0.15s;
+      transition: opacity 0.15s, transform 0.15s;
     }
 
     .submit-btn:hover {
-      opacity: 0.9;
+      opacity: 0.92;
+      transform: translateY(-1px);
     }
 
     .submit-btn:disabled {
       opacity: 0.5;
       cursor: not-allowed;
+      transform: none;
     }
 
     .pro-btn {
       width: 100%;
-      height: 42px;
+      height: 44px;
       margin-top: 10px;
       background: var(--pro-dim);
       color: var(--pro-accent);
       border: 1px solid var(--pro-border);
-      border-radius: 5px;
+      border-radius: 6px;
       font-family: var(--font-sans);
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s, border-color 0.15s;
+      transition: background 0.15s, border-color 0.15s, transform 0.15s;
     }
 
     .pro-btn:hover {
       background: rgba(56, 189, 248, 0.14);
+      transform: translateY(-1px);
     }
 
     .pro-btn:disabled {
       opacity: 0.5;
       cursor: not-allowed;
+      transform: none;
     }
 
     .banner {
       display: none;
       margin-top: 16px;
       padding: 12px 14px;
-      border-radius: 5px;
+      border-radius: 6px;
       font-size: 13px;
       line-height: 1.45;
       overflow-wrap: anywhere;
@@ -685,8 +713,8 @@
 
     /* Lower Sections */
     .lower-section {
-      margin-top: 80px;
-      padding-top: 60px;
+      margin-top: 72px;
+      padding-top: 56px;
       border-top: 1px solid var(--border);
     }
 
@@ -709,10 +737,12 @@
       line-height: 1.8;
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 6px;
+      border-radius: 7px;
       padding: 18px 20px;
       color: var(--ink);
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      white-space: nowrap;
     }
 
     .formula-code .op {
@@ -728,7 +758,7 @@
     .regime-cell {
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 6px;
+      border-radius: 7px;
       padding: 14px 16px;
       flex: 1;
     }
@@ -761,16 +791,25 @@
     .tier-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 28px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      transition: border-color 0.2s ease;
+    }
+
+    .tier-card:hover {
+      border-color: var(--border-strong);
     }
 
     .tier-card.pro-card {
       border-color: var(--pro-border);
-      background: linear-gradient(180deg, rgba(56, 189, 248, 0.04) 0%, var(--surface) 45%);
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.05) 0%, var(--surface) 45%);
+    }
+
+    .tier-card.pro-card:hover {
+      border-color: var(--pro-accent);
     }
 
     .tier-badge {
@@ -842,8 +881,13 @@
     .faq-item {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 22px;
+      transition: border-color 0.2s ease;
+    }
+
+    .faq-item:hover {
+      border-color: var(--border-strong);
     }
 
     .faq-q {
@@ -876,6 +920,131 @@
 
     .hidden {
       display: none !important;
+    }
+
+    /* Mobile-specific refinements */
+    @media (max-width: 600px) {
+      .container {
+        padding: 0 16px;
+      }
+
+      .header-inner {
+        padding: 10px 0;
+        gap: 8px 14px;
+      }
+
+      .nav-links {
+        gap: 8px 14px;
+        font-size: 12.5px;
+      }
+
+      main {
+        padding: 24px 0 64px;
+      }
+
+      .live-strip {
+        padding: 14px;
+        margin-bottom: 28px;
+      }
+
+      .live-pills {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+
+      .live-pill {
+        padding: 10px;
+      }
+
+      .live-pill-head {
+        font-size: 12px;
+      }
+
+      .live-pill-sub {
+        font-size: 10.5px;
+      }
+
+      .hero-intro {
+        margin-bottom: 24px;
+      }
+
+      h1 {
+        font-size: 27px;
+        line-height: 1.18;
+      }
+
+      .lead {
+        font-size: 15px;
+      }
+
+      h2.section-heading {
+        font-size: 21px;
+      }
+
+      .panel, .tier-card {
+        padding: 20px;
+      }
+
+      .faq-item {
+        padding: 18px;
+      }
+
+      /* Prevent iOS Safari auto-zoom on inputs < 16px */
+      input[type="email"],
+      input[type="text"],
+      input[type="number"],
+      select {
+        font-size: 16px;
+        height: 44px;
+      }
+
+      input[type="range"]::-webkit-slider-thumb {
+        width: 22px;
+        height: 22px;
+      }
+
+      input[type="range"]::-moz-range-thumb {
+        width: 22px;
+        height: 22px;
+      }
+
+      .seg-btn {
+        font-size: 12px;
+        padding: 9px 6px;
+      }
+
+      .sim-result-amount {
+        font-size: 25px;
+      }
+
+      .lower-section {
+        margin-top: 52px;
+        padding-top: 40px;
+      }
+
+      .footer-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .split-fields {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+
+      .sim-result-top {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+      }
+
+      .formula-code {
+        font-size: 12px;
+        padding: 14px 16px;
+      }
     }
   </style>
 </head>
@@ -917,7 +1086,7 @@
         <!-- Live Multi-ETF Strip -->
         <div class="live-strip" id="live-market-strip">
           <div class="live-strip-top">
-            <span class="panel-label">Live ETF Pullback Readings (Click any ETF to load into calculator)</span>
+            <span class="panel-label">Live ETF Pullback Readings (Tap any ETF to load)</span>
             <span class="mono" style="font-size: 11px; color: var(--ink-muted);" id="live-updated-at">Loading live readings...</span>
           </div>
           <div class="live-pills" id="live-pills-grid"></div>
@@ -938,7 +1107,7 @@
           <section class="panel">
             <span class="step-badge">Step 1 &bull; Interactive Simulator</span>
             <h2 class="card-heading">Test Your Order Sizing</h2>
-            <p class="card-sub">Adjust the 21-day pullback or click a live ETF card above to preview your calculated parcel.</p>
+            <p class="card-sub">Adjust the 21-day pullback or tap a live ETF card above to preview your calculated parcel.</p>
 
             <div class="sim-group">
               <div>
@@ -980,7 +1149,7 @@
               </div>
             </div>
 
-            <div style="margin-top: 14px; padding: 10px 12px; background: var(--pro-dim); border: 1px solid var(--pro-border); border-radius: 6px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12px;">
+            <div style="margin-top: 14px; padding: 10px 12px; background: var(--pro-dim); border: 1px solid var(--pro-border); border-radius: 7px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12px;">
               <span style="color: var(--ink-secondary);">Want custom volatility, lookback days, or 5-ETF splits?</span>
               <a href="#tiers" style="font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; color: var(--pro-accent); text-decoration: none; white-space: nowrap;">Join MDCA Pro waitlist &rarr;</a>
             </div>
@@ -1570,8 +1739,12 @@
           `;
         }).join("");
 
-        grid.querySelectorAll(".live-pill").forEach((pill) => {
+        const pillButtons = grid.querySelectorAll(".live-pill");
+        pillButtons.forEach((pill) => {
           pill.addEventListener("click", () => {
+            pillButtons.forEach((p) => p.classList.remove("active"));
+            pill.classList.add("active");
+
             const sym = pill.dataset.ticker;
             const ret = Math.max(-15, Math.min(10, parseFloat(pill.dataset.ret) || 0));
             const isAbove = pill.dataset.above === "true";
@@ -1602,6 +1775,10 @@
             } else {
               btnBelow.click();
             }
+            const matchingPill = Array.from(pillButtons).find(
+              (p) => p.dataset.ticker.toUpperCase() === resolvedSymbol
+            );
+            matchingPill?.classList.add("active");
           }
         }
       } catch {
