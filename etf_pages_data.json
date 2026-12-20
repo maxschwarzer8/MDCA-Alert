@@ -204,9 +204,9 @@
     "subtitle": "Apply rule-based 21-day pullback sizing to S&P 500 exposure in AUD via IVV.AX.",
     "why_mdca": "IVV.AX gives ASX investors S&P 500 exposure in Australian dollars. Using a 21-day lookback and 200-day SMA regime filter prevents emotional over-buying at highs while scaling into US equity pullbacks.",
     "backtest": {
-      "window": "5-Year Rolling Windows (159 windows)",
-      "win_rate": "74.2%",
-      "median_excess": "+0.69%",
+      "window": "5-Year Rolling Windows (160 windows)",
+      "win_rate": "74.4%",
+      "median_excess": "+0.67%",
       "worst_window": "-1.88%",
       "preset": "A = 40 (Above 200-SMA) / A = 15 (Below 200-SMA), 21d Lookback"
     },
