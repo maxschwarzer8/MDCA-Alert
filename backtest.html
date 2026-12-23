@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/svg+xml" href="https://modifieddca.com/favicon.svg" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MDCA Backtest Tool — Compare Flat DCA vs Modified DCA</title>
+  <meta name="description" content="Backtest any ASX or US ETF with equal-capital Flat DCA vs Modified DCA (MDCA) Dip & Fill strategies using historical Yahoo Finance data." />
+  <link rel="canonical" href="https://modifieddca.com/backtest.html" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #08080a;
+      --surface: #121215;
+      --surface-elevated: #18181c;
+      --border: #242429;
+      --border-strong: #36363e;
+      --ink: #f4f4f5;
+      --ink-secondary: #b4b4bc;
+      --ink-muted: #7c7c86;
+      --accent: #10b981;
+      --accent-dim: rgba(16, 185, 129, 0.1);
+      --accent-border: rgba(16, 185, 129, 0.32);
+      --pro-accent: #38bdf8;
+      --pro-dim: rgba(56, 189, 248, 0.09);
+      --pro-border: rgba(56, 189, 248, 0.32);
+      --warn: #f59e0b;
+      --purple: #a78bfa;
+      --error-bg: rgba(239, 68, 68, 0.09);
+      --error-ink: #fca5a5;
+      --error-border: rgba(239, 68, 68, 0.3);
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+      --shadow-card: 0 12px 36px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; max-width: 100%; overflow-x: clip;
+      background-color: var(--bg);
+      background-image: radial-gradient(ellipse 80% 420px at 50% -60px, rgba(16, 185, 129, 0.1), transparent 70%);
+      background-repeat: no-repeat;
+      color: var(--ink); font-family: var(--font-sans); line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+    header {
+      position: sticky; top: 0; z-index: 40;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(8, 8, 10, 0.8); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; min-height: 64px; padding: 10px 0; flex-wrap: wrap; gap: 10px 20px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 13.5px; letter-spacing: 0.03em; color: var(--ink); text-decoration: none; }
+    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px rgba(16, 185, 129, 0.75); }
+    .nav-links { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 22px; font-size: 13px; }
+    .nav-links a { color: var(--ink-secondary); text-decoration: none; transition: color 0.15s; white-space: nowrap; }
+    .nav-links a:hover, .nav-links a.active { color: var(--ink); }
+
+    main { padding: 44px 0 88px; }
+    .kicker { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+    h1 { font-size: 38px; line-height: 1.14; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 12px; }
+    .lead { font-size: 16px; color: var(--ink-secondary); max-width: 68ch; margin-bottom: 32px; }
+
+    .layout-grid { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 24px; align-items: start; }
+    .layout-grid > * { min-width: 0; }
+
+    .panel {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.022) 0%, transparent 28%), var(--surface);
+      border: 1px solid var(--border); border-radius: 12px; padding: 24px;
+      box-shadow: var(--shadow-card); width: 100%; max-width: 100%;
+    }
+    .panel-title { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+    .panel-sub { font-size: 12.5px; color: var(--ink-muted); margin-bottom: 18px; }
+
+    .field { margin-bottom: 16px; }
+    label { display: block; font-size: 12.5px; font-weight: 500; color: var(--ink-secondary); margin-bottom: 6px; }
+    .label-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; gap: 8px; }
+    .label-row label { margin-bottom: 0; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    input[type="text"], input[type="number"], select {
+      width: 100%; height: 40px; padding: 0 12px; font-size: 14px; color: var(--ink);
+      background: var(--bg); border: 1px solid var(--border); border-radius: 7px; outline: none;
+      font-family: var(--font-mono);
+    }
+    input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14); }
+    input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; background: var(--border-strong); border-radius: 999px; outline: none; cursor: pointer; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--pro-accent); border: 2px solid var(--bg); cursor: pointer; }
+
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .chip { font-family: var(--font-mono); font-size: 11px; padding: 5px 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 5px; color: var(--ink-secondary); cursor: pointer; }
+    .chip:hover { border-color: var(--accent-border); color: var(--ink); }
+
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .custom-box { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .custom-badge { display: inline-block; font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--pro-accent); background: var(--pro-dim); border: 1px solid var(--pro-border); border-radius: 4px; padding: 2px 7px; margin-bottom: 10px; }
+
+    .run-btn {
+      width: 100%; height: 42px; margin-top: 6px; background: var(--ink); color: var(--bg);
+      border: none; border-radius: 7px; font-family: var(--font-sans); font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .run-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .status { display: none; margin-top: 14px; padding: 10px 12px; border-radius: 7px; font-size: 12.5px; }
+    .status.error { display: block; background: var(--error-bg); color: var(--error-ink); border: 1px solid var(--error-border); }
+    .status.info { display: block; background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent-border); }
+
+    .chart-wrap { position: relative; width: 100%; height: 340px; margin-top: 8px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+    .stat-card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; min-width: 0; }
+    .stat-name { font-size: 11px; font-family: var(--font-mono); color: var(--ink-muted); margin-bottom: 4px; }
+    .stat-val { font-family: var(--font-mono); font-size: 16px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+    .stat-diff { font-family: var(--font-mono); font-size: 11px; margin-top: 3px; }
+    .pos { color: var(--accent); }
+    .neg { color: #f87171; }
+
+    .table-wrap { width: 100%; overflow-x: auto; margin-top: 18px; border: 1px solid var(--border); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-family: var(--font-mono); min-width: 520px; }
+    th, td { padding: 10px 12px; text-align: right; border-bottom: 1px solid var(--border); }
+    th:first-child, td:first-child { text-align: left; font-family: var(--font-sans); font-weight: 600; }
+    th { background: var(--bg); color: var(--ink-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+    tr:last-child td { border-bottom: none; }
+
+    .pro-cta {
+      margin-top: 20px; padding: 16px 18px; border-radius: 10px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.1) 0%, rgba(18, 18, 21, 0.9) 70%);
+      border: 1px solid var(--pro-border);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    }
+    .pro-cta a {
+      display: inline-block; padding: 9px 14px; border-radius: 6px;
+      background: var(--pro-accent); color: #04121a; font-weight: 700; font-size: 12.5px; text-decoration: none; white-space: nowrap;
+    }
+    .disclaimer { margin-top: 14px; font-size: 11.5px; color: var(--ink-muted); }
+
+    @media (max-width: 900px) {
+      .layout-grid { grid-template-columns: minmax(0, 1fr); }
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      .container { padding: 0 16px; }
+      main { padding: 26px 0 64px; }
+      h1 { font-size: 27px; }
+      .panel { padding: 18px; }
+      .chart-wrap { height: 260px; }
+      input[type="text"], input[type="number"], select { font-size: 16px; height: 44px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container header-inner">
+      <a href="./" class="brand"><span class="brand-dot"></span><span>MDCA // DIP &amp; FILL</span></a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="./">Calculator</a>
+        <a href="backtest.html" class="active">Backtester</a>
+        <a href="./#formula">How It Works</a>
+        <a href="./#tiers">Plans</a>
+        <a href="dashboard.html">Manage Subscription</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="kicker">Historical Simulation &bull; Equal Capital</div>
+      <h1>ETF DCA Strategy Backtester</h1>
+      <p class="lead">
+        Compare what would have happened using <strong>Flat DCA</strong>, your default <strong>MDCA (200-SMA Filtered)</strong>, <strong>Aggressive MDCA</strong>, and a <strong>Custom Strategy</strong>—all scaled to deploy the exact same total capital.
+      </p>
+
+      <div class="layout-grid">
+        <!-- Controls -->
+        <aside class="panel">
+          <div class="panel-title">Backtest Settings</div>
+          <div class="panel-sub">Fetches daily historical closes via Yahoo Finance.</div>
+
+          <div class="field">
+            <label for="bt-ticker">ETF / Stock Ticker</label>
+            <input type="text" id="bt-ticker" value="IVV.AX" placeholder="e.g. DHHF.AX, IVV.AX, SPY" />
+            <div class="chips">
+              <button type="button" class="chip" data-sym="GHHF.AX">GHHF.AX</button>
+              <button type="button" class="chip" data-sym="DHHF.AX">DHHF.AX</button>
+              <button type="button" class="chip" data-sym="BGBL.AX">BGBL.AX</button>
+              <button type="button" class="chip" data-sym="IVV.AX">IVV.AX</button>
+              <button type="button" class="chip" data-sym="VAS.AX">VAS.AX</button>
+              <button type="button" class="chip" data-sym="SPY">SPY</button>
+            </div>
+          </div>
+
+          <div class="split">
+            <div class="field">
+              <label for="bt-range">Timeframe</label>
+              <select id="bt-range">
+                <option value="1y">1 Year</option>
+                <option value="2y">2 Years</option>
+                <option value="3y">3 Years</option>
+                <option value="5y" selected>5 Years</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="bt-base">Base Weekly ($)</label>
+              <input type="number" id="bt-base" min="10" step="10" value="60" />
+            </div>
+          </div>
+
+          <div class="custom-box">
+            <span class="custom-badge">Custom Strategy (Pro Preview)</span>
+            <div class="field">
+              <div class="label-row">
+                <label for="custom-a">Sensitivity (A)</label>
+                <span class="mono" style="font-size:12px;color:var(--pro-accent);" id="custom-a-val">30</span>
+              </div>
+              <input type="range" id="custom-a" min="5" max="80" step="5" value="30" />
+            </div>
+            <div class="field">
+              <div class="label-row">
+                <label for="custom-lb">Lookback Days</label>
+                <span class="mono" style="font-size:12px;color:var(--pro-accent);" id="custom-lb-val">14d</span>
+              </div>
+              <input type="range" id="custom-lb" min="5" max="63" step="1" value="14" />
+            </div>
+            <div class="field">
+              <div class="label-row">
+                <label for="custom-cap">Max Multiplier Cap</label>
+                <span class="mono" style="font-size:12px;color:var(--pro-accent);" id="custom-cap-val">5.0x</span>
+              </div>
+              <input type="range" id="custom-cap" min="2" max="8" step="0.5" value="5" />
+            </div>
+          </div>
+
+          <button type="button" class="run-btn" id="run-bt-btn">Run Backtest</button>
+          <div id="bt-status" class="status"></div>
+        </aside>
+
+        <!-- Results -->
+        <section class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;">
+            <div>
+              <div class="panel-title" id="chart-title">Portfolio Value Comparison</div>
+              <div class="panel-sub" id="chart-sub" style="margin-bottom:4px;">Equal-capital normalized weekly buys</div>
+            </div>
+            <span class="mono" style="font-size:11px;color:var(--ink-muted);" id="data-span"></span>
+          </div>
+
+          <div class="chart-wrap">
+            <canvas id="bt-chart"></canvas>
+          </div>
+
+          <div class="stats-grid" id="stats-grid"></div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Strategy</th>
+                  <th>Total Invested</th>
+                  <th>Final Value</th>
+                  <th>Avg Cost / Unit</th>
+                  <th>vs Flat DCA</th>
+                </tr>
+              </thead>
+              <tbody id="results-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="pro-cta">
+            <div>
+              <div style="font-size:14px;font-weight:600;color:var(--ink);">Like your custom strategy?</div>
+              <div style="font-size:12.5px;color:var(--ink-secondary);">Get automated weekly email alerts using your exact sensitivity, lookback window &amp; cap in MDCA Pro.</div>
+            </div>
+            <a href="./#tiers">Unlock with Pro &rarr;</a>
+          </div>
+
+          <p class="disclaimer">
+            Past historical simulation results are for educational and mathematical comparison only and do not guarantee future performance. Excludes brokerage fees, dividends, and taxes.
+          </p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const tickerEl = document.getElementById("bt-ticker");
+    const rangeEl = document.getElementById("bt-range");
+    const baseEl = document.getElementById("bt-base");
+    const customAEl = document.getElementById("custom-a");
+    const customLbEl = document.getElementById("custom-lb");
+    const customCapEl = document.getElementById("custom-cap");
+    const runBtn = document.getElementById("run-bt-btn");
+    const statusEl = document.getElementById("bt-status");
+    let chartInstance = null;
+    let cachedCloses = null;
+    let cachedKey = "";
+
+    document.querySelectorAll(".chip").forEach((c) => {
+      c.addEventListener("click", () => {
+        tickerEl.value = c.dataset.sym;
+        runBacktest();
+      });
+    });
+
+    const syncLabels = () => {
+      document.getElementById("custom-a-val").textContent = customAEl.value;
+      document.getElementById("custom-lb-val").textContent = `${customLbEl.value}d`;
+      document.getElementById("custom-cap-val").textContent = `${parseFloat(customCapEl.value).toFixed(1)}x`;
+    };
+    [customAEl, customLbEl, customCapEl].forEach((el) => {
+      el.addEventListener("input", () => {
+        syncLabels();
+        if (cachedCloses) computeAndRender(cachedCloses, tickerEl.value.trim().toUpperCase());
+      });
+    });
+    syncLabels();
+
+    async function fetchHistory(ticker, range) {
+      // Fetch extra ~1 year lookback so the 200-SMA is warm at start of window
+      const fetchRange = range === "5y" ? "10y" : range === "3y" ? "5y" : "3y";
+      const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}?range=${fetchRange}&interval=1d`;
+      const proxy = `https://corsproxy.io/?${encodeURIComponent(url)}`;
+      const res = await fetch(proxy);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      const result = json?.chart?.result?.[0];
+      if (!result || !result.timestamp) throw new Error("No price data found for that ticker.");
+      const closes = result.indicators?.adjclose?.[0]?.adjclose || result.indicators?.quote?.[0]?.close || [];
+      const rows = [];
+      for (let i = 0; i < result.timestamp.length; i++) {
+        const c = closes[i];
+        if (c != null && !isNaN(c) && c > 0) {
+          const d = new Date(result.timestamp[i] * 1000).toISOString().slice(0, 10);
+          rows.push({ date: d, close: c });
+        }
+      }
+      if (rows.length < 60) throw new Error("Not enough trading history to backtest this ticker.");
+      return rows;
+    }
+
+    function simulateStrategy(rows, startIdx, weeklyIndices, base, multFn) {
+      let units = 0, spent = 0;
+      const rawSpends = weeklyIndices.map((idx) => {
+        const mult = multFn(rows, idx);
+        return Math.min(base * 6, base * mult);
+      });
+      const totalRaw = rawSpends.reduce((a, b) => a + b, 0);
+      return { rawSpends, totalRaw };
+    }
+
+    function buildSeries(rows, weeklyIndices, rawSpends, scaleFactor) {
+      let units = 0, spent = 0;
+      const labels = [], values = [];
+      weeklyIndices.forEach((idx, i) => {
+        const buy = rawSpends[i] * scaleFactor;
+        const price = rows[idx].close;
+        units += buy / price;
+        spent += buy;
+        labels.push(rows[idx].date);
+        values.push(Number((units * price).toFixed(2)));
+      });
+      const finalValue = values[values.length - 1] || 0;
+      const avgCost = units > 0 ? spent / units : 0;
+      return { labels, values, spent, finalValue, avgCost };
+    }
+
+    function smaAt(rows, idx, period) {
+      if (idx < period - 1) return null;
+      let sum = 0;
+      for (let i = idx - period + 1; i <= idx; i++) sum += rows[i].close;
+      return sum / period;
+    }
+
+    function computeAndRender(rows, ticker) {
+      const range = rangeEl.value;
+      const base = Math.max(10, parseFloat(baseEl.value) || 60);
+      const years = parseInt(range, 10) || 5;
+      const targetDays = years * 252;
+      const startIdx = Math.max(21, rows.length - targetDays);
+
+      // Pick roughly weekly trading days (every 5 trading days)
+      const weeklyIndices = [];
+      for (let i = startIdx; i < rows.length; i += 5) weeklyIndices.push(i);
+      if (weeklyIndices[weeklyIndices.length - 1] !== rows.length - 1) {
+        weeklyIndices.push(rows.length - 1);
+      }
+
+      const customA = parseFloat(customAEl.value);
+      const customLb = parseInt(customLbEl.value, 10);
+      const customCap = parseFloat(customCapEl.value);
+
+      const strategies = [
+        {
+          name: "Flat DCA",
+          color: "#7c7c86",
+          mult: () => 1.0,
+        },
+        {
+          name: "MDCA (200-SMA Filtered)",
+          color: "#10b981",
+          mult: (r, i) => {
+            const p0 = r[Math.max(0, i - 21)].close;
+            const ret = (r[i].close / p0) - 1;
+            const sma = smaAt(r, i, 200);
+            const A = (sma !== null && r[i].close < sma) ? 15 : 40;
+            return Math.min(6.0, Math.max(1.0, 1.0 - A * ret));
+          },
+        },
+        {
+          name: "MDCA Aggressive (A=40)",
+          color: "#f59e0b",
+          mult: (r, i) => {
+            const p0 = r[Math.max(0, i - 21)].close;
+            const ret = (r[i].close / p0) - 1;
+            return Math.min(6.0, Math.max(1.0, 1.0 - 40 * ret));
+          },
+        },
+        {
+          name: `Custom (A=${customA}, ${customLb}d, ${customCap}x)`,
+          color: "#38bdf8",
+          mult: (r, i) => {
+            const p0 = r[Math.max(0, i - customLb)].close;
+            const ret = (r[i].close / p0) - 1;
+            return Math.min(customCap, Math.max(1.0, 1.0 - customA * ret));
+          },
+        },
+      ];
+
+      // Equal-capital normalization: match every strategy's total spent to Flat DCA
+      const flatTotal = weeklyIndices.length * base;
+      const results = strategies.map((s) => {
+        const raw = weeklyIndices.map((idx) => base * s.mult(rows, idx));
+        const rawSum = raw.reduce((a, b) => a + b, 0);
+        const scale = rawSum > 0 ? flatTotal / rawSum : 1;
+        return { ...s, ...buildSeries(rows, weeklyIndices, raw, scale) };
+      });
+
+      const flatFinal = results[0].finalValue;
+      document.getElementById("chart-title").textContent = `${ticker} — ${range.toUpperCase()} Equal-Capital Backtest`;
+      document.getElementById("data-span").textContent = `${rows[startIdx].date} → ${rows[rows.length - 1].date}`;
+
+      // Stats cards
+      document.getElementById("stats-grid").innerHTML = results.map((r) => {
+        const diff = r.finalValue - flatFinal;
+        const diffPct = flatFinal > 0 ? (diff / flatFinal) * 100 : 0;
+        const cls = diff > 0.01 ? "pos" : diff < -0.01 ? "neg" : "";
+        const diffTxt = r.name === "Flat DCA" ? "Baseline" : `${diff >= 0 ? "+" : ""}$${diff.toFixed(0)} (${diffPct >= 0 ? "+" : ""}${diffPct.toFixed(2)}%)`;
+        return `
+          <div class="stat-card" style="border-top:2px solid ${r.color};">
+            <div class="stat-name">${r.name}</div>
+            <div class="stat-val">$${r.finalValue.toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
+            <div class="stat-diff ${cls}">${diffTxt}</div>
+          </div>
+        `;
+      }).join("");
+
+      // Table
+      document.getElementById("results-tbody").innerHTML = results.map((r) => {
+        const diff = r.finalValue - flatFinal;
+        const diffPct = flatFinal > 0 ? (diff / flatFinal) * 100 : 0;
+        const cls = diff > 0.01 ? "pos" : diff < -0.01 ? "neg" : "";
+        return `
+          <tr>
+            <td style="color:${r.color};">${r.name}</td>
+            <td>$${r.spent.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</td>
+            <td>$${r.finalValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+            <td>$${r.avgCost.toFixed(2)}</td>
+            <td class="${cls}">${r.name === "Flat DCA" ? "—" : `${diffPct >= 0 ? "+" : ""}${diffPct.toFixed(2)}%`}</td>
+          </tr>
+        `;
+      }).join("");
+
+      // Chart
+      const ctx = document.getElementById("bt-chart").getContext("2d");
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: results[0].labels,
+          datasets: results.map((r) => ({
+            label: r.name,
+            data: r.values,
+            borderColor: r.color,
+            backgroundColor: "transparent",
+            borderWidth: r.name === "Flat DCA" ? 1.5 : 2.2,
+            borderDash: r.name === "Flat DCA" ? [5, 5] : [],
+            pointRadius: 0,
+            tension: 0.15,
+          })),
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { labels: { color: "#b4b4bc", font: { family: "IBM Plex Mono", size: 11 } } },
+            tooltip: {
+              backgroundColor: "#121215",
+              borderColor: "#36363e",
+              borderWidth: 1,
+              titleColor: "#f4f4f5",
+              bodyColor: "#b4b4bc",
+            },
+          },
+          scales: {
+            x: { ticks: { color: "#7c7c86", maxTicksLimit: 8 }, grid: { color: "rgba(255,255,255,0.04)" } },
+            y: {
+              ticks: {
+                color: "#7c7c86",
+                callback: (v) => "$" + Number(v).toLocaleString(),
+              },
+              grid: { color: "rgba(255,255,255,0.05)" },
+            },
+          },
+        },
+      });
+    }
+
+    async function runBacktest() {
+      const ticker = (tickerEl.value || "IVV.AX").trim().toUpperCase();
+      const range = rangeEl.value;
+      const key = `${ticker}_${range}`;
+      statusEl.className = "status info";
+      statusEl.textContent = `Loading historical data for ${ticker}...`;
+      runBtn.disabled = true;
+
+      try {
+        if (key !== cachedKey || !cachedCloses) {
+          cachedCloses = await fetchHistory(ticker, range);
+          cachedKey = key;
+        }
+        computeAndRender(cachedCloses, ticker);
+        statusEl.className = "status";
+        statusEl.textContent = "";
+      } catch (err) {
+        statusEl.className = "status error";
+        statusEl.textContent = `Could not load ${ticker}: ${err.message}. Try adding .AX for ASX ETFs (e.g. DHHF.AX).`;
+      } finally {
+        runBtn.disabled = false;
+      }
+    }
+
+    runBtn.addEventListener("click", runBacktest);
+    rangeEl.addEventListener("change", runBacktest);
+    baseEl.addEventListener("change", () => { if (cachedCloses) computeAndRender(cachedCloses, tickerEl.value.trim().toUpperCase()); });
+    tickerEl.addEventListener("keydown", (e) => { if (e.key === "Enter") runBacktest(); });
+
+    runBacktest();
+  </script>
+</body>
+</html>
