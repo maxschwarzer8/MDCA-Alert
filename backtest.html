@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MDCA Backtest Tool — Compare DCA &amp; Modified DCA Strategies</title>
-  <meta name="description" content="Backtest Flat DCA, MDCA 200-SMA Filtered, ATH Drawdown, Bidirectional Band, and custom strategies on equal capital." />
+  <meta name="description" content="Backtest Flat DCA, MDCA 200-SMA Filtered, Richardson &amp; Bagamery MDCA, Value Averaging, ATH Drawdown, Bidirectional Band, and custom strategies." />
   <link rel="canonical" href="https://modifieddca.com/backtest.html" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -30,6 +30,7 @@
       --warn: #f59e0b;
       --pink: #f472b6;
       --purple: #a78bfa;
+      --cyan: #22d3ee;
       --error-bg: rgba(239, 68, 68, 0.09);
       --error-ink: #fca5a5;
       --error-border: rgba(239, 68, 68, 0.3);
@@ -64,7 +65,7 @@
     main { padding: 44px 0 88px; }
     .kicker { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
     h1 { font-size: 38px; line-height: 1.14; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 12px; }
-    .lead { font-size: 16px; color: var(--ink-secondary); max-width: 70ch; margin-bottom: 30px; }
+    .lead { font-size: 16px; color: var(--ink-secondary); max-width: 72ch; margin-bottom: 30px; }
 
     .layout-grid { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: 24px; align-items: start; }
     .layout-grid > * { min-width: 0; }
@@ -103,7 +104,6 @@
     .toggle-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-secondary); margin-bottom: 14px; cursor: pointer; }
     .toggle-row input { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
 
-    /* Hover info tooltip */
     .info-wrap { position: relative; display: inline-flex; align-items: center; gap: 5px; }
     .info-btn {
       display: inline-flex; align-items: center; justify-content: center;
@@ -114,13 +114,11 @@
     }
     .info-pop {
       display: none; position: fixed; z-index: 80;
-      width: 260px; padding: 10px 12px; border-radius: 8px;
+      width: 270px; padding: 10px 12px; border-radius: 8px;
       background: #19191f; border: 1px solid var(--border-strong);
       color: var(--ink-secondary); font-family: var(--font-sans); font-size: 12px; line-height: 1.45;
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55); pointer-events: none;
     }
-    .info-wrap:hover .info-pop,
-    .info-wrap:focus-within .info-pop { display: block; }
 
     .run-btn {
       width: 100%; height: 42px; margin-top: 6px; background: var(--ink); color: var(--bg);
@@ -133,54 +131,63 @@
     .status.info { display: block; background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent-border); }
 
     .chart-wrap { position: relative; width: 100%; height: 340px; margin-top: 8px; }
-    .stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
     .stat-card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; min-width: 0; }
-    .stat-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
-    .stat-name { font-size: 11px; font-family: var(--font-mono); color: var(--ink-muted); }
-    .stat-val { font-family: var(--font-mono); font-size: 16px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+    .stat-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; margin-bottom: 4px; }
+    .stat-name { font-size: 11px; font-family: var(--font-mono); color: var(--ink-muted); line-height: 1.3; }
+    .stat-val { font-family: var(--font-mono); font-size: 15px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
     .stat-diff { font-family: var(--font-mono); font-size: 11px; margin-top: 3px; }
     .pos { color: var(--accent); }
     .neg { color: #f87171; }
 
     .table-wrap { width: 100%; overflow-x: auto; margin-top: 18px; border: 1px solid var(--border); border-radius: 8px; }
-    table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-family: var(--font-mono); min-width: 540px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-family: var(--font-mono); min-width: 560px; }
     th, td { padding: 10px 12px; text-align: right; border-bottom: 1px solid var(--border); }
     th:first-child, td:first-child { text-align: left; font-family: var(--font-sans); font-weight: 600; }
     th { background: var(--bg); color: var(--ink-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
     tr:last-child td { border-bottom: none; }
 
-    .note-row {
-      margin-top: 18px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px;
-    }
-    .why-box {
-      padding: 16px 18px; border-radius: 10px;
-      background: var(--accent-dim); border: 1px solid var(--accent-border);
-    }
-    .why-box-title { font-size: 13px; font-weight: 700; color: var(--accent); margin-bottom: 5px; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.05em; }
-    .why-box p { font-size: 13px; color: var(--ink-secondary); line-height: 1.55; }
-
     .pro-cta {
-      padding: 16px 18px; border-radius: 10px;
+      margin-top: 18px; padding: 16px 18px; border-radius: 10px;
       background: linear-gradient(135deg, rgba(56, 189, 248, 0.1) 0%, rgba(18, 18, 21, 0.9) 70%);
       border: 1px solid var(--pro-border);
-      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
     }
     .pro-cta a {
-      display: inline-block; width: fit-content; padding: 9px 14px; border-radius: 6px;
-      background: var(--pro-accent); color: #04121a; font-weight: 700; font-size: 12.5px; text-decoration: none;
+      display: inline-block; padding: 9px 14px; border-radius: 6px;
+      background: var(--pro-accent); color: #04121a; font-weight: 700; font-size: 12.5px; text-decoration: none; white-space: nowrap;
     }
     .disclaimer { margin-top: 14px; font-size: 11.5px; color: var(--ink-muted); line-height: 1.5; }
 
-    @media (max-width: 960px) {
+    /* Standalone section separated from the main tool */
+    .default-section {
+      margin-top: 32px;
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.06) 0%, transparent 100%), var(--surface);
+      border: 1px solid var(--accent-border);
+      border-radius: 12px;
+      padding: 26px 28px;
+    }
+    .default-kicker {
+      font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--accent); margin-bottom: 6px;
+    }
+    .default-section h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 10px; }
+    .default-section p { font-size: 14.5px; color: var(--ink-secondary); max-width: 74ch; margin-bottom: 14px; }
+    .reason-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 8px; }
+    .reason-card { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 14px 16px; }
+    .reason-card strong { display: block; font-size: 13.5px; color: var(--ink); margin-bottom: 4px; }
+    .reason-card span { font-size: 12.5px; color: var(--ink-secondary); line-height: 1.5; }
+
+    @media (max-width: 980px) {
       .layout-grid { grid-template-columns: minmax(0, 1fr); }
       .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .note-row { grid-template-columns: minmax(0, 1fr); }
+      .reason-grid { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 600px) {
       .container { padding: 0 16px; }
       main { padding: 26px 0 64px; }
       h1 { font-size: 27px; }
-      .panel { padding: 18px; }
+      .panel, .default-section { padding: 18px; }
       .chart-wrap { height: 260px; }
       input[type="text"], input[type="number"], select { font-size: 16px; height: 44px; }
     }
@@ -203,15 +210,15 @@
   <main>
     <div class="container">
       <div class="kicker">Historical Simulation &bull; Equal Capital</div>
-      <h1>ETF DCA Strategy Backtester</h1>
+      <h1>MDCA Strategy Backtester</h1>
       <p class="lead">
-        Compare flat buying, dip scaling, drawdown rules, and a custom strategy on the same total capital. Hover any <strong>?</strong> badge to see what each rule actually does.
+        Compare flat buying, academic modified DCA, value averaging, drawdown rules, and Dip &amp; Fill on equal capital. Hover any <strong>?</strong> icon for a plain-English explanation.
       </p>
 
       <div class="layout-grid">
         <aside class="panel">
           <div class="panel-title">Backtest Settings</div>
-          <div class="panel-sub">Uses cached repo JSON for core ETFs; falls back to proxies for custom tickers.</div>
+          <div class="panel-sub">Loads <code>./data/history/&lt;TICKER&gt;.json</code> first, then falls back to proxies.</div>
 
           <div class="field">
             <label for="bt-ticker">ETF / Stock Ticker</label>
@@ -250,14 +257,14 @@
 
             <label class="toggle-row">
               <input type="checkbox" id="custom-sma" checked />
-              <span>Use 200-SMA regime filter (cuts A in downtrends)</span>
+              <span>Use 200-SMA regime filter (cuts A below trend)</span>
             </label>
 
             <div class="field">
               <div class="label-row">
                 <span class="info-wrap">
                   <label for="custom-a">Sensitivity (A)</label>
-                  <button type="button" class="info-btn" data-tip="How aggressively your buy scales up on pullbacks. Higher A = bigger dip buys.">?</button>
+                  <button type="button" class="info-btn" data-tip="Controls how strongly buys ramp up on pullbacks. Higher A = larger dip orders.">?</button>
                 </span>
                 <span class="mono" style="font-size:12px;color:var(--pro-accent);" id="custom-a-val">30</span>
               </div>
@@ -268,7 +275,7 @@
               <div class="label-row">
                 <span class="info-wrap">
                   <label for="custom-lb">Lookback Days</label>
-                  <button type="button" class="info-btn" data-tip="How many trading days back the formula measures returns (e.g. 21 days ≈ 1 trading month).">?</button>
+                  <button type="button" class="info-btn" data-tip="Trading days used to measure the return before the buy (21d ≈ 1 trading month).">?</button>
                 </span>
                 <span class="mono" style="font-size:12px;color:var(--pro-accent);" id="custom-lb-val">21d</span>
               </div>
@@ -279,7 +286,7 @@
               <div class="label-row">
                 <span class="info-wrap">
                   <label for="custom-cap">Max Multiplier Cap</label>
-                  <button type="button" class="info-btn" data-tip="Hard ceiling on how big a single dip order can get relative to your base order.">?</button>
+                  <button type="button" class="info-btn" data-tip="Upper cap on how big a single weekly buy can get relative to your base order.">?</button>
                 </span>
                 <span class="mono" style="font-size:12px;color:var(--pro-accent);" id="custom-cap-val">5.0x</span>
               </div>
@@ -321,30 +328,42 @@
             </table>
           </div>
 
-          <div class="note-row">
-            <div class="why-box">
-              <div class="why-box-title">Why I Use MDCA (200-SMA Filtered)</div>
-              <p>
-                It’s my default because it works well most of the time without needing constant babysitting. Stepping down sensitivity below the 200-SMA paces cash during long bear markets, and the buy-only floor avoids selling units or triggering unnecessary CGT events.
-              </p>
+          <div class="pro-cta">
+            <div>
+              <div style="font-size:14px;font-weight:600;color:var(--ink);">Want weekly alerts for your custom strategy?</div>
+              <div style="font-size:12.5px;color:var(--ink-secondary);">Free alerts use the default rule; MDCA Pro lets you automate custom parameters.</div>
             </div>
-
-            <div class="pro-cta">
-              <div>
-                <div style="font-size:14px;font-weight:600;color:var(--ink);">Want weekly alerts for your custom rule?</div>
-                <div style="font-size:12.5px;color:var(--ink-secondary);margin-top:4px;">
-                  Free alerts cover the default formula; MDCA Pro automates custom A, lookback windows, and caps.
-                </div>
-              </div>
-              <a href="./#tiers">Join MDCA Pro Waitlist &rarr;</a>
-            </div>
+            <a href="./#tiers">Unlock with Pro &rarr;</a>
           </div>
 
           <p class="disclaimer">
-            Disclaimer: This tool is strictly math and historical data simulation—not financial advice. Past performance is not indicative of future results, and simulations exclude brokerage fees, dividends, and tax.
+            Math &amp; historical data only — not financial advice. Past performance is not indicative of future results; excludes fees, dividends, and tax.
           </p>
         </section>
       </div>
+
+      <!-- Standalone section explaining why 200-SMA MDCA is the default -->
+      <section class="default-section" aria-labelledby="default-heading">
+        <div class="default-kicker">Default Strategy Rationale</div>
+        <h2 id="default-heading">Why we made 200-SMA Filtered MDCA the default</h2>
+        <p>
+          No single modified-DCA rule wins in every market — Value Averaging can demand awkward cash swings, ATH Drawdown can over-allocate in slow recoveries, and Bidirectional Band adds trading complexity. We chose <strong>MDCA (200-SMA Filtered)</strong> as the default because it works best most of the time while staying realistic for a weekly investor to actually follow.
+        </p>
+        <div class="reason-grid">
+          <div class="reason-card">
+            <strong>Works across most regimes</strong>
+            <span>Leans into normal pullbacks above the 200-SMA, then steps down sensitivity in prolonged downtrends so you don't empty cash early.</span>
+          </div>
+          <div class="reason-card">
+            <strong>Manageable cash burn</strong>
+            <span>Clamped multipliers and a buy-only floor keep weekly orders predictable instead of spiking into unmanageable lump sums.</span>
+          </div>
+          <div class="reason-card">
+            <strong>No forced selling</strong>
+            <span>Avoids trimming units on green weeks, which keeps execution simple and reduces unnecessary tax friction.</span>
+          </div>
+        </div>
+      </section>
     </div>
   </main>
 
@@ -352,12 +371,13 @@
 
   <script>
     const STRATEGY_TIPS = {
-      "Flat DCA": "Buys the exact same dollar amount every week regardless of price. Simple baseline with zero timing logic.",
-      "MDCA (200-SMA Filtered)": "Scales up on 21-day pullbacks (A=40 above 200-SMA) and eases off (A=15 below 200-SMA). Never sells.",
-      "MDCA Aggressive (A=40)": "Applies full A=40 dip scaling on every 21-day pullback even in downtrends. Higher upside in V-dips, heavier cash burn in bear markets.",
-      "ATH Drawdown DCA": "Scales buys based on how far the ETF is below its all-time high rather than short-term 21-day returns.",
-      "Bidirectional Band": "Buys more on dips (up to 4x) and trims down to 0.5x during rallies. More active than buy-only MDCA.",
-      "Custom Strategy": "Your live sliders—test your own sensitivity, lookback window, cap, and optional 200-SMA filter."
+      "Flat DCA": "Classic baseline: invests the exact same dollar amount every week regardless of price or trend.",
+      "MDCA (200-SMA Filtered)": "Default Dip & Fill: scales up on 21-day dips (A=40 above 200-SMA) and eases off (A=15 below). Buy-only.",
+      "Richardson & Bagamery (1 - r)": "Academic modified-DCA rule: scales each buy inversely by the prior return (1 - r), clamped to stay buy-only.",
+      "Value Averaging (Target Path)": "Adjusts weekly buys to steer portfolio value toward a steady compounding target path (buy-only approximation).",
+      "ATH Drawdown DCA": "Scales buys by how far price sits below its running all-time high rather than short-term 21-day returns.",
+      "Bidirectional Band": "Active band: buys more on dips (up to 4x) and trims down to 0.5x during rallies.",
+      "Custom Strategy": "Your live Pro-preview settings: test custom sensitivity, lookback window, cap, and optional 200-SMA filter."
     };
 
     const pop = document.getElementById("info-pop");
@@ -369,8 +389,8 @@
           const r = btn.getBoundingClientRect();
           pop.textContent = tip;
           pop.style.display = "block";
-          const left = Math.min(window.innerWidth - 276, Math.max(12, r.left - 110));
-          const top = Math.min(window.innerHeight - 110, r.bottom + 8);
+          const left = Math.min(window.innerWidth - 286, Math.max(12, r.left - 115));
+          const top = Math.min(window.innerHeight - 115, r.bottom + 8);
           pop.style.left = `${left}px`;
           pop.style.top = `${top}px`;
         };
@@ -496,6 +516,21 @@
       return { labels, values, spent, finalValue, avgCost };
     }
 
+    function computeValueAveragingRaw(rows, weeklyIndices, base) {
+      // Buy-only target-path approximation: step target by base each week, buy shortfall clamped [0.25x, 5x]
+      let units = 0, target = 0;
+      return weeklyIndices.map((idx, step) => {
+        const price = rows[idx].close;
+        const currentVal = units * price;
+        target = (target + base) * (step > 0 ? price / rows[weeklyIndices[step - 1]].close : 1);
+        const shortfall = target - currentVal;
+        const mult = shortfall > 0 ? Math.min(5.0, Math.max(1.0, shortfall / base)) : 0.25;
+        const buy = base * mult;
+        units += buy / price;
+        return buy;
+      });
+    }
+
     function computeAndRender(rows, ticker) {
       const range = rangeEl.value;
       const base = Math.max(10, parseFloat(baseEl.value) || 60);
@@ -508,7 +543,6 @@
         weeklyIndices.push(rows.length - 1);
       }
 
-      // Precompute running ATH up to each index
       const ath = new Array(rows.length);
       let runningMax = 0;
       for (let i = 0; i < rows.length; i++) {
@@ -534,12 +568,17 @@
           },
         },
         {
-          name: "MDCA Aggressive (A=40)",
-          color: "#f59e0b",
+          name: "Richardson & Bagamery (1 - r)",
+          color: "#22d3ee",
           mult: (r, i) => {
             const ret = (r[i].close / r[Math.max(0, i - 21)].close) - 1;
-            return Math.min(6.0, Math.max(1.0, 1.0 - 40 * ret));
+            return Math.min(3.0, Math.max(1.0, 1.0 - ret));
           },
+        },
+        {
+          name: "Value Averaging (Target Path)",
+          color: "#f59e0b",
+          customRaw: () => computeValueAveragingRaw(rows, weeklyIndices, base),
         },
         {
           name: "ATH Drawdown DCA",
@@ -574,7 +613,7 @@
 
       const flatTotal = weeklyIndices.length * base;
       const results = strategies.map((s) => {
-        const raw = weeklyIndices.map((idx) => base * s.mult(rows, idx));
+        const raw = s.customRaw ? s.customRaw() : weeklyIndices.map((idx) => base * s.mult(rows, idx));
         const rawSum = raw.reduce((a, b) => a + b, 0);
         const scale = rawSum > 0 ? flatTotal / rawSum : 1;
         return { ...s, ...buildSeries(rows, weeklyIndices, raw, scale) };
