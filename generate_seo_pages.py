@@ -7,6 +7,26 @@ BASE_URL = "https://modifieddca.com"
 DATA_FILE = Path("etf_pages_data.json")
 
 
+def build_guide_nav_links(all_etfs: list[dict], current_slug: str) -> tuple[str, bool]:
+    """Generate the Guides dropdown links dynamically from etf_pages_data.json."""
+    ordered = sorted(
+        all_etfs,
+        key=lambda item: (0 if item["slug"] == "ghhf-dca-strategy.html" else 1, item["ticker"]),
+    )
+    links = []
+    in_guides = False
+    for item in ordered:
+        slug = item["slug"]
+        ticker = item["ticker"]
+        label = f"{ticker} Strategy" if slug == "ghhf-dca-strategy.html" else f"{ticker} Guide"
+        is_active = slug == current_slug
+        if is_active:
+            in_guides = True
+        cls = ' class="active"' if is_active else ""
+        links.append(f'<a href="{html.escape(slug)}"{cls}>{html.escape(label)}</a>')
+    return "\n            ".join(links), in_guides
+
+
 def build_article_sections(etf: dict) -> str:
     """Render custom multi-paragraph article sections from etf_pages_data.json,
     or fall back to a structured 4-section deep-dive generated from ETF metadata."""
@@ -71,6 +91,8 @@ def render_page(etf: dict, all_etfs: list[dict], today_iso: str) -> str:
         for item in all_etfs
     )
 
+    guide_nav_links, in_guides = build_guide_nav_links(all_etfs, slug)
+
     schema_json = json.dumps(
         {
             "@context": "https://schema.org",
@@ -114,12 +136,12 @@ def render_page(etf: dict, all_etfs: list[dict], today_iso: str) -> str:
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
+  <link rel="icon" type="image/svg+xml" href="https://modifieddca.com/favicon.svg" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{html.escape(etf["headline"])} | MDCA Research</title>
   <meta name="description" content="{html.escape(etf["subtitle"])}" />
   <link rel="canonical" href="{canonical}" />
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
 
   <meta property="og:type" content="article" />
   <meta property="og:url" content="{canonical}" />
@@ -135,42 +157,48 @@ def render_page(etf: dict, all_etfs: list[dict], today_iso: str) -> str:
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {{
-      --bg: #09090b;
-      --surface: #111113;
-      --surface-elevated: #16161a;
-      --border: #222226;
-      --border-strong: #323238;
+      --bg: #08080a;
+      --surface: #121215;
+      --surface-elevated: #18181c;
+      --border: #242429;
+      --border-strong: #36363e;
       --ink: #f4f4f5;
-      --ink-secondary: #a1a1aa;
-      --ink-muted: #71717a;
+      --ink-secondary: #b4b4bc;
+      --ink-muted: #7c7c86;
       --accent: #10b981;
-      --accent-dim: rgba(16, 185, 129, 0.08);
-      --accent-border: rgba(16, 185, 129, 0.28);
+      --accent-dim: rgba(16, 185, 129, 0.1);
+      --accent-border: rgba(16, 185, 129, 0.32);
       --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
       --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+      --shadow-card: 0 12px 36px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.04);
     }}
     *, *::before, *::after {{ box-sizing: border-box; margin: 0; padding: 0; }}
+    html {{ scroll-behavior: smooth; width: 100%; max-width: 100%; overflow-x: clip; }}
     body {{
-      background: var(--bg); color: var(--ink);
+      width: 100%; max-width: 100%; overflow-x: clip;
+      background-color: var(--bg); color: var(--ink);
       font-family: var(--font-sans); line-height: 1.7;
       -webkit-font-smoothing: antialiased;
     }}
-    .container {{ width: 100%; max-width: 1040px; margin: 0 auto; padding: 0 24px; }}
+    .container {{ width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 28px; }}
     .article-wrap {{ width: 100%; max-width: 760px; margin: 0 auto; padding: 0 24px; }}
 
-    header {{ border-bottom: 1px solid var(--border); }}
     .header-inner {{
       display: flex; align-items: center; justify-content: space-between;
-      min-height: 64px; padding: 12px 0; flex-wrap: wrap; gap: 12px 20px;
+      min-height: 64px; padding: 10px 0; flex-wrap: wrap; gap: 10px 20px;
     }}
     .brand {{
-      display: flex; align-items: center; gap: 10px; font-weight: 600;
-      font-size: 14px; color: var(--ink); text-decoration: none;
+      display: flex; align-items: center; gap: 10px; font-weight: 700;
+      font-size: 13.5px; letter-spacing: 0.03em; color: var(--ink);
+      text-decoration: none; white-space: nowrap;
     }}
-    .brand-dot {{ width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }}
-    .nav-links {{ display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; }}
-    .nav-links a {{ color: var(--ink-secondary); text-decoration: none; }}
-    .nav-links a:hover {{ color: var(--ink); }}
+    .brand-dot {{
+      width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.75); flex-shrink: 0;
+    }}
+    .nav-links {{ display: flex; align-items: center; gap: 10px 22px; flex-wrap: wrap; font-size: 13px; max-width: 100%; }}
+    .nav-links a {{ color: var(--ink-secondary); text-decoration: none; transition: color 0.15s; white-space: nowrap; }}
+    .nav-links a:hover, .nav-links a.active {{ color: var(--ink); }}
 
     main {{ padding: 52px 0 88px; }}
     .kicker {{
@@ -181,7 +209,10 @@ def render_page(etf: dict, all_etfs: list[dict], today_iso: str) -> str:
       font-size: 36px; line-height: 1.18; font-weight: 700;
       letter-spacing: -0.03em; margin-bottom: 16px;
     }}
-    @media (max-width: 600px) {{ h1 {{ font-size: 27px; }} }}
+    @media (max-width: 600px) {{
+      .container, .article-wrap {{ padding: 0 16px; }}
+      h1 {{ font-size: 27px; }}
+    }}
     .lead {{ font-size: 17px; color: var(--ink-secondary); line-height: 1.65; margin-bottom: 24px; }}
 
     .meta-bar {{
@@ -190,13 +221,14 @@ def render_page(etf: dict, all_etfs: list[dict], today_iso: str) -> str:
     }}
     .meta-pill {{
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 5px; padding: 6px 11px; color: var(--ink-secondary);
+      border-radius: 6px; padding: 6px 11px; color: var(--ink-secondary);
     }}
     .meta-pill strong {{ color: var(--ink); }}
 
     .summary-card {{
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 8px; padding: 22px 24px; margin-bottom: 42px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.022) 0%, rgba(255, 255, 255, 0) 28%), var(--surface);
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 22px 24px; margin-bottom: 42px; box-shadow: var(--shadow-card);
     }}
     .summary-head {{
       display: flex; justify-content: space-between; align-items: center;
@@ -207,7 +239,7 @@ def render_page(etf: dict, all_etfs: list[dict], today_iso: str) -> str:
     @media (max-width: 560px) {{ .stat-grid {{ grid-template-columns: 1fr; }} }}
     .stat-cell {{
       background: var(--bg); border: 1px solid var(--border);
-      border-radius: 6px; padding: 12px 14px;
+      border-radius: 8px; padding: 12px 14px;
     }}
     .stat-label {{ font-size: 11px; color: var(--ink-muted); font-family: var(--font-mono); }}
     .stat-val {{ font-size: 19px; font-weight: 600; font-family: var(--font-mono); color: var(--accent); margin-top: 4px; }}
@@ -230,14 +262,15 @@ def render_page(etf: dict, all_etfs: list[dict], today_iso: str) -> str:
     .formula-box {{
       margin: 18px 0; padding: 16px 18px; background: var(--surface);
       border: 1px solid var(--border-strong); border-left: 3px solid var(--accent);
-      border-radius: 6px; font-family: var(--font-mono); font-size: 13px; color: var(--ink);
+      border-radius: 8px; font-family: var(--font-mono); font-size: 13px; color: var(--ink);
     }}
 
     .cta-banner {{
-      margin: 44px 0; padding: 26px; background: var(--surface);
-      border: 1px solid var(--accent-border); border-radius: 8px;
+      margin: 44px 0; padding: 26px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.07) 0%, rgba(18, 18, 21, 0.96) 60%);
+      border: 1px solid var(--accent-border); border-radius: 12px;
       display: flex; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; gap: 18px;
+      flex-wrap: wrap; gap: 18px; box-shadow: var(--shadow-card);
     }}
     .cta-banner h3 {{ font-size: 18px; font-weight: 600; margin-bottom: 4px; }}
     .cta-banner p {{ font-size: 13.5px; color: var(--ink-secondary); }}
@@ -245,12 +278,12 @@ def render_page(etf: dict, all_etfs: list[dict], today_iso: str) -> str:
     .btn-primary {{
       display: inline-flex; align-items: center; justify-content: center;
       height: 40px; padding: 0 18px; background: var(--ink); color: var(--bg);
-      border-radius: 5px; font-size: 13.5px; font-weight: 600; text-decoration: none;
+      border-radius: 6px; font-size: 13.5px; font-weight: 600; text-decoration: none;
     }}
     .btn-secondary {{
       display: inline-flex; align-items: center; justify-content: center;
       height: 40px; padding: 0 16px; background: var(--bg); color: var(--ink);
-      border: 1px solid var(--border-strong); border-radius: 5px;
+      border: 1px solid var(--border-strong); border-radius: 6px;
       font-size: 13.5px; font-weight: 500; text-decoration: none;
     }}
 
@@ -260,7 +293,7 @@ def render_page(etf: dict, all_etfs: list[dict], today_iso: str) -> str:
     .faq-sec h2 {{ font-size: 20px; margin-bottom: 18px; }}
     .faq-item {{
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 6px; padding: 18px 20px; margin-bottom: 12px;
+      border-radius: 8px; padding: 18px 20px; margin-bottom: 12px;
     }}
     .faq-item h3 {{ font-size: 15px; font-weight: 600; margin-bottom: 6px; color: var(--ink); }}
     .faq-item p {{ font-size: 14px; color: var(--ink-secondary); }}
@@ -272,17 +305,94 @@ def render_page(etf: dict, all_etfs: list[dict], today_iso: str) -> str:
     .etf-link {{
       font-family: var(--font-mono); font-size: 12px; padding: 6px 11px;
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 4px; color: var(--ink-secondary); text-decoration: none;
+      border-radius: 6px; color: var(--ink-secondary); text-decoration: none;
     }}
     .etf-link:hover, .etf-link.active {{
       border-color: var(--accent-border); color: var(--accent); background: var(--accent-dim);
     }}
 
     footer {{
-      border-top: 1px solid var(--border); padding: 26px 0;
+      border-top: 1px solid var(--border); padding: 28px 0;
       font-size: 12px; color: var(--ink-muted);
     }}
     .footer-inner {{ display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }}
+
+    /* MDCA-NAV-START */
+    /* MDCA Shared Backdrop & Header */
+    body {{
+      background-color: var(--bg, #08080a);
+      background-image:
+        radial-gradient(ellipse 80% 420px at 50% -60px, rgba(16, 185, 129, 0.11), transparent 70%),
+        radial-gradient(ellipse 50% 300px at 85% 180px, rgba(56, 189, 248, 0.05), transparent 70%);
+      background-repeat: no-repeat;
+    }}
+    header {{
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 40;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(8, 8, 10, 0.78) !important;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }}
+
+    /* MDCA Shared Header Dropdown */
+    .nav-dropdown {{ position: relative; display: inline-flex; align-items: center; }}
+    .nav-drop-btn {{
+      background: none; border: none; color: var(--ink-secondary, #b4b4bc);
+      font: inherit; cursor: pointer; padding: 0; white-space: nowrap;
+    }}
+    .nav-drop-btn:hover, .nav-drop-btn.active {{ color: var(--ink, #f4f4f5); }}
+    .nav-menu {{
+      display: none; position: absolute; top: calc(100% + 8px); right: 0;
+      min-width: 215px; max-height: 75vh; overflow-y: auto;
+      background: var(--surface-elevated, #18181c);
+      border: 1px solid var(--border-strong, #36363e);
+      border-radius: 8px; padding: 6px; z-index: 80;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    }}
+    .nav-dropdown.open .nav-menu,
+    .nav-dropdown:hover .nav-menu,
+    .nav-dropdown:focus-within .nav-menu {{ display: flex; flex-direction: column; gap: 2px; }}
+    .nav-group-label {{
+      font-family: var(--font-mono, monospace); font-size: 10px;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--ink-muted, #7c7c86); padding: 6px 10px 2px;
+    }}
+    .nav-menu a {{ padding: 6px 10px; border-radius: 6px; font-size: 12.5px; }}
+    .nav-menu a:hover, .nav-menu a.active {{
+      background: rgba(255, 255, 255, 0.06); color: var(--ink, #f4f4f5);
+    }}
+
+    /* MDCA Mobile Header Fixes */
+    @media (max-width: 768px) {{
+      header {{ max-height: none; overflow: visible; }}
+      .header-inner {{
+        flex-direction: column; align-items: stretch;
+        gap: 8px; min-height: 0; padding: 8px 0;
+      }}
+      .brand {{ font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; }}
+      .nav-links {{
+        display: flex; flex-wrap: nowrap; overflow-x: auto;
+        -webkit-overflow-scrolling: touch; scrollbar-width: none;
+        gap: 14px; padding-bottom: 2px; font-size: 12px;
+      }}
+      .nav-links::-webkit-scrollbar {{ display: none; }}
+      .nav-links a, .nav-drop-btn {{
+        flex: 0 0 auto; min-height: 34px;
+        display: inline-flex; align-items: center; white-space: nowrap;
+      }}
+      .nav-dropdown:hover .nav-menu,
+      .nav-dropdown:focus-within .nav-menu {{ display: none; }}
+      .nav-dropdown.open .nav-menu {{
+        display: flex; flex-direction: column; gap: 2px;
+        position: fixed; left: 12px; right: 12px;
+        top: var(--mdca-header-bottom, 92px); min-width: 0;
+        max-height: calc(100dvh - var(--mdca-header-bottom, 92px) - 16px);
+        overflow-y: auto;
+      }}
+    }}
+    /* MDCA-NAV-END */
   </style>
 </head>
 <body>
@@ -290,11 +400,21 @@ def render_page(etf: dict, all_etfs: list[dict], today_iso: str) -> str:
     <div class="container header-inner">
       <a href="./" class="brand">
         <span class="brand-dot"></span>
-        <span>MDCA // DIP &amp; FILL</span>
+        <span>Modified Dollar Cost Averaging</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
         <a href="./">Calculator</a>
-        <a href="what-is-modified-dca.html">What is MDCA?</a>
+        <a href="backtest.html">Backtester</a>
+        <a href="strategies.html">Strategy Guide</a>
+        <a href="what-is-modified-dca.html">What Is Modified DCA?</a>
+        <div class="nav-dropdown">
+          <button type="button" class="nav-drop-btn{" active" if in_guides else ""}">Guides &#9662;</button>
+          <div class="nav-menu">
+            <div class="nav-group-label">Guides</div>
+            {guide_nav_links}
+          </div>
+        </div>
+        <a href="./#tiers">Plans</a>
         <a href="dashboard.html">Manage Subscription</a>
       </nav>
     </div>
@@ -391,6 +511,45 @@ def render_page(etf: dict, all_etfs: list[dict], today_iso: str) -> str:
       }})
       .catch(() => {{}});
   </script>
+
+  <script data-mdca-nav>
+    (() => {{
+      if (window.__mdcaNavBound) return;
+      window.__mdcaNavBound = true;
+
+      const closeAll = () =>
+        document.querySelectorAll(".nav-dropdown.open").forEach((d) => d.classList.remove("open"));
+
+      const syncHeaderOffset = () => {{
+        const hdr = document.querySelector("header");
+        if (!hdr) return;
+        const bottom = Math.round(hdr.getBoundingClientRect().bottom);
+        document.documentElement.style.setProperty("--mdca-header-bottom", `${{bottom + 6}}px`);
+      }};
+
+      document.addEventListener("click", (e) => {{
+        const btn = e.target.closest(".nav-drop-btn");
+        if (btn) {{
+          const drop = btn.closest(".nav-dropdown");
+          const willOpen = !drop.classList.contains("open");
+          closeAll();
+          if (willOpen) {{
+            syncHeaderOffset();
+            drop.classList.add("open");
+          }}
+          return;
+        }}
+        if (!e.target.closest(".nav-dropdown")) closeAll();
+      }});
+
+      document.addEventListener("keydown", (e) => {{
+        if (e.key === "Escape") closeAll();
+      }});
+
+      window.addEventListener("scroll", closeAll, {{ passive: true }});
+      window.addEventListener("resize", syncHeaderOffset, {{ passive: true }});
+    }})();
+  </script>
 </body>
 </html>
 """
@@ -399,6 +558,8 @@ def render_page(etf: dict, all_etfs: list[dict], today_iso: str) -> str:
 def build_sitemap_and_robots(all_etfs: list[dict], today_iso: str) -> None:
     static_urls = [
         (f"{BASE_URL}/", "1.0", "daily"),
+        (f"{BASE_URL}/backtest.html", "0.9", "weekly"),
+        (f"{BASE_URL}/strategies.html", "0.9", "weekly"),
         (f"{BASE_URL}/what-is-modified-dca.html", "0.9", "weekly"),
     ]
     etf_urls = [(f"{BASE_URL}/{item['slug']}", "0.85", "weekly") for item in all_etfs]
