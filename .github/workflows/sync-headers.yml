@@ -1,0 +1,109 @@
+name: Sync Site Headers
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Preview changes only (true/false)"
+        required: true
+        default: "true"
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Sync headers across HTML files
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          python - <<'EOF'
+          import os, pathlib, re
+
+          root = pathlib.Path(".")
+          skip_dirs = {".git", ".github", "node_modules", ".venv", "venv"}
+          html_files = sorted(
+              p for p in root.rglob("*.html")
+              if not (set(p.parts) & skip_dirs)
+          )
+
+          article_files = [
+              p for p in html_files
+              if "article" in p.as_posix().lower() or "blog" in p.as_posix().lower()
+          ]
+
+          def web_path(p: pathlib.Path) -> str:
+              return "/" + p.as_posix().lstrip("./")
+
+          def build_header(current: pathlib.Path) -> str:
+              cur = web_path(current)
+              top_links = [
+                  ("/", "Calculator"),
+                  ("/backtest.html", "Backtester"),
+                  ("/strategies.html", "Strategy Guide"),
+              ]
+              nav = [
+                  f'<a href="{href}"{" class=\"active\"" if cur == href else ""}>{label}</a>'
+                  for href, label in top_links
+              ]
+
+              if article_files:
+                  items = "\n".join(
+                      f'      <a href="{web_path(a)}"{" class=\"active\"" if cur == web_path(a) else ""}>{a.stem.replace("-", " ").title()}</a>'
+                      for a in article_files
+                  )
+                  is_art = any(cur == web_path(a) for a in article_files)
+                  nav.append(
+                      f'<div class="nav-dropdown">\n'
+                      f'  <button type="button" class="nav-drop-btn{" active" if is_art else ""}">Articles &#9662;</button>\n'
+                      f'  <div class="nav-menu">\n{items}\n  </div>\n'
+                      f'</div>'
+                  )
+
+              for href, label in [("/#tiers", "Plans"), ("/dashboard.html", "Manage Subscription")]:
+                  nav.append(f'<a href="{href}"{" class=\"active\"" if cur == href else ""}>{label}</a>')
+
+              return (
+                  '<header>\n'
+                  '  <div class="container header-inner">\n'
+                  '    <a href="/" class="brand"><span class="brand-dot"></span><span>Modified Dollar Cost Averaging</span></a>\n'
+                  '    <nav class="nav-links" aria-label="Primary">\n      '
+                  + "\n      ".join(nav)
+                  + '\n    </nav>\n'
+                  '  </div>\n'
+                  '</header>'
+              )
+
+          header_re = re.compile(r"<header\b[^>]*>.*?</header>", re.DOTALL | re.IGNORECASE)
+          dry_run = os.environ.get("DRY_RUN", "true").lower() == "true"
+
+          for p in html_files:
+              text = p.read_text(encoding="utf-8")
+              if not header_re.search(text):
+                  print(f"SKIP (no <header>): {p}")
+                  continue
+              new_text = header_re.sub(build_header(p), text, count=1)
+              changed = new_text != text
+              print(f"{'WOULD UPDATE' if dry_run else 'UPDATED'}: {p} (changed={changed})")
+              if not dry_run and changed:
+                  p.write_text(new_text, encoding="utf-8")
+          EOF
+
+      - name: Commit updated HTML files
+        if: ${{ inputs.dry_run == 'false' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --staged --quiet; then
+            git commit -m "Sync site headers and grouped articles menu"
+            git push
+          fi
