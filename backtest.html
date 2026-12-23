@@ -5,12 +5,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MDCA Backtest Tool — Compare DCA &amp; Modified DCA Strategies</title>
-  <meta name="description" content="Backtest Flat DCA, MDCA 200-SMA Filtered, Richardson &amp; Bagamery MDCA, Value Averaging, ATH Drawdown, Bidirectional Band, and custom strategies." />
+  <meta name="description" content="Backtest Flat DCA, MDCA 200-SMA Filtered, Richardson &amp; Bagamery MDCA, Value Averaging, ATH Drawdown, Bidirectional Band, and custom strategies with zoomable charts and cash-stress metrics." />
   <link rel="canonical" href="https://modifieddca.com/backtest.html" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
   <style>
     :root {
       --bg: #08080a;
@@ -49,7 +51,7 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    .container { width: 100%; max-width: 1140px; margin: 0 auto; padding: 0 28px; }
+    .container { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 28px; }
     header {
       position: sticky; top: 0; z-index: 40;
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
@@ -62,53 +64,73 @@
     .nav-links a { color: var(--ink-secondary); text-decoration: none; transition: color 0.15s; white-space: nowrap; }
     .nav-links a:hover, .nav-links a.active { color: var(--ink); }
 
-    main { padding: 44px 0 88px; }
+    main { padding: 40px 0 84px; }
     .kicker { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
-    h1 { font-size: 38px; line-height: 1.14; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 12px; }
-    .lead { font-size: 16px; color: var(--ink-secondary); max-width: 72ch; margin-bottom: 30px; }
+    h1 { font-size: 36px; line-height: 1.14; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 10px; }
+    .lead { font-size: 15.5px; color: var(--ink-secondary); max-width: 72ch; margin-bottom: 26px; }
 
     .layout-grid { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: 24px; align-items: start; }
     .layout-grid > * { min-width: 0; }
 
     .panel {
       background: linear-gradient(180deg, rgba(255, 255, 255, 0.022) 0%, transparent 28%), var(--surface);
-      border: 1px solid var(--border); border-radius: 12px; padding: 24px;
+      border: 1px solid var(--border); border-radius: 12px; padding: 22px;
       box-shadow: var(--shadow-card); width: 100%; max-width: 100%;
     }
-    .panel-title { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
-    .panel-sub { font-size: 12.5px; color: var(--ink-muted); margin-bottom: 18px; }
+    .panel-title { font-size: 16px; font-weight: 600; margin-bottom: 3px; }
+    .panel-sub { font-size: 12px; color: var(--ink-muted); margin-bottom: 16px; }
 
-    .field { margin-bottom: 15px; }
+    .field { margin-bottom: 14px; }
     label { display: block; font-size: 12.5px; font-weight: 500; color: var(--ink-secondary); margin-bottom: 6px; }
     .label-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
     .label-row label { margin-bottom: 0; }
     .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
     input[type="text"], input[type="number"], select {
-      width: 100%; height: 40px; padding: 0 12px; font-size: 14px; color: var(--ink);
+      width: 100%; height: 40px; padding: 0 12px; font-size: 13.5px; color: var(--ink);
       background: var(--bg); border: 1px solid var(--border); border-radius: 7px; outline: none;
       font-family: var(--font-mono);
     }
     input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14); }
     input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; background: var(--border-strong); border-radius: 999px; outline: none; cursor: pointer; }
-    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--pro-accent); border: 2px solid var(--bg); cursor: pointer; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 17px; height: 17px; border-radius: 50%; background: var(--pro-accent); border: 2px solid var(--bg); cursor: pointer; }
 
     .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-    .chip { font-family: var(--font-mono); font-size: 11px; padding: 5px 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 5px; color: var(--ink-secondary); cursor: pointer; }
+    .chip { font-family: var(--font-mono); font-size: 11px; padding: 4px 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 5px; color: var(--ink-secondary); cursor: pointer; transition: border-color 0.15s, color 0.15s; }
     .chip:hover { border-color: var(--accent-border); color: var(--ink); }
 
     .split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .custom-box { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+
+    .strategy-picker { display: flex; flex-direction: column; gap: 7px; margin-bottom: 14px; }
+    .strat-pill {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 10px; border-radius: 7px;
+      background: var(--bg); border: 1px solid var(--border);
+      cursor: pointer; transition: border-color 0.15s, background 0.15s;
+      user-select: none;
+    }
+    .strat-pill:hover { border-color: var(--border-strong); }
+    .strat-pill.active { background: var(--surface-elevated); border-color: var(--border-strong); }
+    .strat-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .strat-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .strat-name { font-size: 12.5px; color: var(--ink-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .strat-pill.active .strat-name { color: var(--ink); font-weight: 600; }
+    .strat-pill input { display: none; }
+    .strat-state { font-family: var(--font-mono); font-size: 10px; color: var(--ink-muted); flex-shrink: 0; }
+    .strat-pill.active .strat-state { color: var(--accent); }
+
+    .custom-box { margin-top: 12px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .custom-box.hidden { display: none; }
     .custom-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .custom-badge { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--pro-accent); background: var(--pro-dim); border: 1px solid var(--pro-border); border-radius: 4px; padding: 2px 7px; }
-    .toggle-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-secondary); margin-bottom: 14px; cursor: pointer; }
+    .toggle-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-secondary); margin-bottom: 12px; cursor: pointer; }
     .toggle-row input { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
 
     .info-wrap { position: relative; display: inline-flex; align-items: center; gap: 5px; }
     .info-btn {
       display: inline-flex; align-items: center; justify-content: center;
-      width: 16px; height: 16px; border-radius: 50%;
-      font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+      width: 15px; height: 15px; border-radius: 50%;
+      font-family: var(--font-mono); font-size: 9.5px; font-weight: 600;
       color: var(--ink-secondary); background: var(--surface-elevated);
       border: 1px solid var(--border-strong); cursor: help; flex-shrink: 0;
     }
@@ -126,22 +148,45 @@
     }
     .run-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    .status { display: none; margin-top: 14px; padding: 10px 12px; border-radius: 7px; font-size: 12.5px; overflow-wrap: anywhere; }
+    .status { display: none; margin-top: 12px; padding: 9px 12px; border-radius: 7px; font-size: 12px; overflow-wrap: anywhere; }
     .status.error { display: block; background: var(--error-bg); color: var(--error-ink); border: 1px solid var(--error-border); }
     .status.info { display: block; background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent-border); }
+    .status.warn { display: block; background: rgba(245, 158, 11, 0.09); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.3); }
 
-    .chart-wrap { position: relative; width: 100%; height: 340px; margin-top: 8px; }
-    .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+    .chart-toolbar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      margin-bottom: 6px;
+    }
+    .zoom-hint { font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); }
+    .ghost-btn {
+      font-family: var(--font-mono); font-size: 11px; padding: 5px 10px;
+      background: var(--bg); border: 1px solid var(--border-strong); color: var(--ink-secondary);
+      border-radius: 6px; cursor: pointer;
+    }
+    .ghost-btn:hover { border-color: var(--accent-border); color: var(--ink); }
+
+    .chart-wrap { position: relative; width: 100%; height: 390px; margin-top: 4px; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 18px; }
     .stat-card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; min-width: 0; }
     .stat-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; margin-bottom: 4px; }
     .stat-name { font-size: 11px; font-family: var(--font-mono); color: var(--ink-muted); line-height: 1.3; }
-    .stat-val { font-family: var(--font-mono); font-size: 15px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+    .stat-val { font-family: var(--font-mono); font-size: 16px; font-weight: 600; color: var(--ink); }
     .stat-diff { font-family: var(--font-mono); font-size: 11px; margin-top: 3px; }
+    .stat-meta { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-muted); margin-top: 5px; border-top: 1px solid var(--border); padding-top: 5px; }
     .pos { color: var(--accent); }
     .neg { color: #f87171; }
 
-    .table-wrap { width: 100%; overflow-x: auto; margin-top: 18px; border: 1px solid var(--border); border-radius: 8px; }
-    table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-family: var(--font-mono); min-width: 560px; }
+    .tab-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+    .tabs { display: inline-flex; background: var(--bg); border: 1px solid var(--border); border-radius: 7px; padding: 3px; gap: 2px; }
+    .tab-btn {
+      font-family: var(--font-mono); font-size: 11.5px; padding: 6px 12px; border-radius: 5px;
+      border: none; background: transparent; color: var(--ink-secondary); cursor: pointer;
+    }
+    .tab-btn.active { background: var(--surface-elevated); color: var(--ink); }
+
+    .table-wrap { width: 100%; overflow-x: auto; margin-top: 10px; border: 1px solid var(--border); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-family: var(--font-mono); min-width: 580px; }
     th, td { padding: 10px 12px; text-align: right; border-bottom: 1px solid var(--border); }
     th:first-child, td:first-child { text-align: left; font-family: var(--font-sans); font-weight: 600; }
     th { background: var(--bg); color: var(--ink-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
@@ -160,34 +205,33 @@
     .disclaimer { margin-top: 14px; font-size: 11.5px; color: var(--ink-muted); line-height: 1.5; }
 
     .default-section {
-      margin-top: 32px;
+      margin-top: 30px;
       background: linear-gradient(180deg, rgba(16, 185, 129, 0.06) 0%, transparent 100%), var(--surface);
       border: 1px solid var(--accent-border);
       border-radius: 12px;
-      padding: 26px 28px;
+      padding: 24px 26px;
     }
     .default-kicker {
       font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;
       letter-spacing: 0.08em; color: var(--accent); margin-bottom: 6px;
     }
-    .default-section h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 10px; }
-    .default-section p { font-size: 14.5px; color: var(--ink-secondary); max-width: 74ch; margin-bottom: 14px; }
-    .reason-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 8px; }
+    .default-section h2 { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 8px; }
+    .default-section p { font-size: 14px; color: var(--ink-secondary); max-width: 76ch; margin-bottom: 14px; }
+    .reason-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 8px; }
     .reason-card { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 14px 16px; }
     .reason-card strong { display: block; font-size: 13.5px; color: var(--ink); margin-bottom: 4px; }
     .reason-card span { font-size: 12.5px; color: var(--ink-secondary); line-height: 1.5; }
 
     @media (max-width: 980px) {
       .layout-grid { grid-template-columns: minmax(0, 1fr); }
-      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .reason-grid { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 600px) {
       .container { padding: 0 16px; }
-      main { padding: 26px 0 64px; }
+      main { padding: 24px 0 60px; }
       h1 { font-size: 27px; }
       .panel, .default-section { padding: 18px; }
-      .chart-wrap { height: 260px; }
+      .chart-wrap { height: 290px; }
       input[type="text"], input[type="number"], select { font-size: 16px; height: 44px; }
     }
   </style>
@@ -211,13 +255,13 @@
       <div class="kicker">Historical Simulation &bull; Equal Capital</div>
       <h1>MDCA Strategy Backtester</h1>
       <p class="lead">
-        Compare flat buying, academic modified DCA, value averaging, drawdown rules, and Dip &amp; Fill on equal capital. Hover any <strong>?</strong> icon for a plain-English explanation.
+        Pick only the strategies you want to compare against Flat DCA. Switch to the <strong>Risk &amp; Cash Stress</strong> tab to see drawdowns and peak 12-week cash burn — not just final dollar value.
       </p>
 
       <div class="layout-grid">
         <aside class="panel">
           <div class="panel-title">Backtest Settings</div>
-          <div class="panel-sub">Fetches via your Cloudflare Worker (with optional cached repo JSON check).</div>
+          <div class="panel-sub">Clamps automatically to the ETF's actual listing history.</div>
 
           <div class="field">
             <label for="bt-ticker">ETF / Stock Ticker</label>
@@ -241,6 +285,8 @@
                 <option value="2y">2 Years</option>
                 <option value="3y">3 Years</option>
                 <option value="5y" selected>5 Years</option>
+                <option value="10y">10 Years</option>
+                <option value="max">Max (Since Inception)</option>
               </select>
             </div>
             <div class="field">
@@ -249,9 +295,14 @@
             </div>
           </div>
 
-          <div class="custom-box">
+          <div class="field" style="margin-top:4px;">
+            <label>Strategies to Compare</label>
+            <div class="strategy-picker" id="strategy-picker"></div>
+          </div>
+
+          <div class="custom-box hidden" id="custom-box">
             <div class="custom-head">
-              <span class="custom-badge">Custom Strategy (Pro Alerts)</span>
+              <span class="custom-badge">Custom Strategy Parameters</span>
             </div>
 
             <label class="toggle-row">
@@ -301,9 +352,14 @@
           <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;">
             <div>
               <div class="panel-title" id="chart-title">Portfolio Value Comparison</div>
-              <div class="panel-sub" id="chart-sub" style="margin-bottom:4px;">Equal-capital normalized weekly buys</div>
+              <div class="panel-sub" id="chart-sub" style="margin-bottom:6px;">Equal-capital normalized weekly buys</div>
             </div>
             <span class="mono" style="font-size:11px;color:var(--ink-muted);" id="data-span"></span>
+          </div>
+
+          <div class="chart-toolbar">
+            <span class="zoom-hint">Scroll / pinch to zoom &bull; Drag horizontally to inspect a crash</span>
+            <button type="button" class="ghost-btn" id="reset-zoom-btn">Reset Zoom</button>
           </div>
 
           <div class="chart-wrap">
@@ -312,17 +368,17 @@
 
           <div class="stats-grid" id="stats-grid"></div>
 
+          <div class="tab-bar">
+            <div class="tabs" role="tablist">
+              <button type="button" class="tab-btn active" data-tab="overview">Overview</button>
+              <button type="button" class="tab-btn" data-tab="risk">Risk &amp; Cash Stress</button>
+            </div>
+            <span class="mono" style="font-size:11px;color:var(--ink-muted);" id="table-hint">Return &amp; average cost basis</span>
+          </div>
+
           <div class="table-wrap">
             <table>
-              <thead>
-                <tr>
-                  <th>Strategy</th>
-                  <th>Total Invested</th>
-                  <th>Final Value</th>
-                  <th>Avg Cost / Unit</th>
-                  <th>vs Flat DCA</th>
-                </tr>
-              </thead>
+              <thead id="results-thead"></thead>
               <tbody id="results-tbody"></tbody>
             </table>
           </div>
@@ -345,7 +401,7 @@
         <div class="default-kicker">Default Strategy Rationale</div>
         <h2 id="default-heading">Why we made 200-SMA Filtered MDCA the default</h2>
         <p>
-          No single modified-DCA rule wins in every market — Value Averaging can demand awkward cash swings, ATH Drawdown can over-allocate in slow recoveries, and Bidirectional Band adds trading complexity. We chose <strong>MDCA (200-SMA Filtered)</strong> as the default because it works best most of the time while staying realistic for a weekly investor to actually follow.
+          Final dollar return alone hides how painful a strategy is to actually stick with. Value Averaging can force huge cash calls right when markets feel worst, ATH Drawdown can burn reserves slowly across long recoveries, and Bidirectional Band introduces sell/CGT drag. We made <strong>MDCA (200-SMA Filtered)</strong> the default because it balances outperformance with survivable cash flow.
         </p>
         <div class="reason-grid">
           <div class="reason-card">
@@ -354,7 +410,7 @@
           </div>
           <div class="reason-card">
             <strong>Manageable cash burn</strong>
-            <span>Clamped multipliers and a buy-only floor keep weekly orders predictable instead of spiking into unmanageable lump sums.</span>
+            <span>Clamped multipliers keep peak 12-week cash burn predictable instead of spiking into unmanageable lump sums.</span>
           </div>
           <div class="reason-card">
             <strong>No forced selling</strong>
@@ -370,21 +426,97 @@
   <script>
     const HISTORY_WORKER_URL = "https://dca-history.financedipalerts.workers.dev";
 
-    const STRATEGY_TIPS = {
-      "Flat DCA": "Classic baseline: invests the exact same dollar amount every week regardless of price or trend.",
-      "MDCA (200-SMA Filtered)": "Default Dip & Fill: scales up on 21-day dips (A=40 above 200-SMA) and eases off (A=15 below). Buy-only.",
-      "Richardson & Bagamery (1 - r)": "Academic modified-DCA rule: scales each buy inversely by the prior return (1 - r), clamped to stay buy-only.",
-      "Value Averaging (Target Path)": "Adjusts weekly buys to steer portfolio value toward a steady compounding target path (buy-only approximation).",
-      "ATH Drawdown DCA": "Scales buys by how far price sits below its running all-time high rather than short-term 21-day returns.",
-      "Bidirectional Band": "Active band: buys more on dips (up to 4x) and trims down to 0.5x during rallies.",
-      "Custom Strategy": "Your live Pro-preview settings: test custom sensitivity, lookback window, cap, and optional 200-SMA filter."
-    };
+    const STRATEGY_DEFS = [
+      {
+        id: "flat",
+        name: "Flat DCA",
+        color: "#7c7c86",
+        defaultOn: true,
+        tip: "Classic baseline: invests the exact same dollar amount every week regardless of price or trend.",
+        mult: () => 1.0,
+      },
+      {
+        id: "mdca_sma200",
+        name: "MDCA (200-SMA Filtered)",
+        color: "#10b981",
+        defaultOn: true,
+        tip: "Default Dip & Fill: scales up on 21-day dips (A=40 above 200-SMA) and eases off (A=15 below). Buy-only.",
+        mult: (r, i, ctx) => {
+          const ret = (r[i].close / r[Math.max(0, i - 21)].close) - 1;
+          const sma = ctx.smaAt(r, i, 200);
+          const A = (sma !== null && r[i].close < sma) ? 15 : 40;
+          return Math.min(6.0, Math.max(1.0, 1.0 - A * ret));
+        },
+      },
+      {
+        id: "rb",
+        name: "Richardson & Bagamery (1 - r)",
+        color: "#22d3ee",
+        defaultOn: false,
+        tip: "Academic modified-DCA rule: scales each buy inversely by the prior return (1 - r), clamped buy-only. Gentle, often barely differs from Flat DCA.",
+        mult: (r, i) => {
+          const ret = (r[i].close / r[Math.max(0, i - 21)].close) - 1;
+          return Math.min(3.0, Math.max(1.0, 1.0 - ret));
+        },
+      },
+      {
+        id: "va",
+        name: "Value Averaging (Target Path)",
+        color: "#f59e0b",
+        defaultOn: false,
+        tip: "Chases a compounding target path. Can look strong in rebounds, but creates lumpy cash calls during drawdowns.",
+        isVA: true,
+      },
+      {
+        id: "ath",
+        name: "ATH Drawdown DCA",
+        color: "#a78bfa",
+        defaultOn: false,
+        tip: "Scales buys by distance below all-time high. Heavy cash burn if a market stays underwater for a long stretch.",
+        mult: (r, i, ctx) => {
+          const dd = Math.max(0, 1 - (r[i].close / ctx.ath[i]));
+          return Math.min(5.0, Math.max(1.0, 1.0 + dd * 16));
+        },
+      },
+      {
+        id: "bidir",
+        name: "Bidirectional Band",
+        color: "#f472b6",
+        defaultOn: false,
+        tip: "Buys more on dips (up to 4x) and trims down to 0.5x on rallies. Adds complexity and opportunity cost in strong bull runs.",
+        mult: (r, i) => {
+          const ret = (r[i].close / r[Math.max(0, i - 21)].close) - 1;
+          return Math.min(4.0, Math.max(0.5, 1.0 - 25 * ret));
+        },
+      },
+      {
+        id: "custom",
+        name: "Custom Strategy",
+        color: "#38bdf8",
+        defaultOn: false,
+        tip: "Your live Pro-preview settings: test custom sensitivity, lookback window, cap, and optional 200-SMA filter.",
+        mult: (r, i, ctx) => {
+          const ret = (r[i].close / r[Math.max(0, i - ctx.customLb)].close) - 1;
+          let A = ctx.customA;
+          if (ctx.useCustomSma) {
+            const sma = ctx.smaAt(r, i, 200);
+            if (sma !== null && r[i].close < sma) A = ctx.customA * 0.375;
+          }
+          return Math.min(ctx.customCap, Math.max(1.0, 1.0 - A * ret));
+        },
+      },
+    ];
+
+    const selectedIds = new Set(STRATEGY_DEFS.filter((s) => s.defaultOn).map((s) => s.id));
+    let activeTab = "overview";
 
     const pop = document.getElementById("info-pop");
     function hideTooltip() { pop.style.display = "none"; }
     function bindTooltips() {
       document.querySelectorAll(".info-btn").forEach((btn) => {
-        const tip = btn.dataset.tip || STRATEGY_TIPS[btn.dataset.strategy] || "";
+        if (btn.dataset.bound) return;
+        btn.dataset.bound = "1";
+        const tip = btn.dataset.tip || "";
         const show = () => {
           if (!tip) return;
           const r = btn.getBoundingClientRect();
@@ -401,9 +533,51 @@
         btn.addEventListener("blur", hideTooltip);
       });
     }
-    bindTooltips();
     window.addEventListener("scroll", hideTooltip, { passive: true });
     window.addEventListener("resize", hideTooltip, { passive: true });
+
+    const pickerEl = document.getElementById("strategy-picker");
+    const customBox = document.getElementById("custom-box");
+    function renderPicker() {
+      pickerEl.innerHTML = STRATEGY_DEFS.map((s) => {
+        const on = selectedIds.has(s.id);
+        return `
+          <label class="strat-pill ${on ? "active" : ""}" data-id="${s.id}">
+            <input type="checkbox" ${on ? "checked" : ""} />
+            <span class="strat-left">
+              <span class="strat-dot" style="background:${s.color};"></span>
+              <span class="strat-name">${s.name}</span>
+            </span>
+            <span class="strat-state">${s.id === "flat" ? "BASE" : (on ? "ON" : "+ ADD")}</span>
+          </label>
+        `;
+      }).join("");
+
+      pickerEl.querySelectorAll(".strat-pill").forEach((pill) => {
+        pill.addEventListener("click", (e) => {
+          e.preventDefault();
+          const id = pill.dataset.id;
+          if (id === "flat") return; // keep baseline anchored
+          if (selectedIds.has(id)) selectedIds.delete(id);
+          else selectedIds.add(id);
+          customBox.classList.toggle("hidden", !selectedIds.has("custom"));
+          renderPicker();
+          if (cachedRows) computeAndRender(cachedRows, tickerEl.value.trim().toUpperCase());
+        });
+      });
+    }
+    renderPicker();
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeTab = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        document.getElementById("table-hint").textContent = activeTab === "overview"
+          ? "Return & average cost basis"
+          : "Max drawdown, cash burn & buy spikes";
+        if (lastResults) renderTable(lastResults);
+      });
+    });
 
     const tickerEl = document.getElementById("bt-ticker");
     const rangeEl = document.getElementById("bt-range");
@@ -416,7 +590,12 @@
     const statusEl = document.getElementById("bt-status");
     let chartInstance = null;
     let cachedRows = null;
-    let cachedKey = "";
+    let cachedTicker = "";
+    let lastResults = null;
+
+    document.getElementById("reset-zoom-btn").addEventListener("click", () => {
+      if (chartInstance) chartInstance.resetZoom();
+    });
 
     document.querySelectorAll(".chip").forEach((c) => {
       c.addEventListener("click", () => {
@@ -466,26 +645,22 @@
           });
         }
       }
-      if (rows.length < 60) {
-        throw new Error(`Not enough trading history for ${ticker} yet.`);
+      if (rows.length < 30) {
+        throw new Error(`Not enough trading history for ${ticker} yet (need at least ~6 weeks).`);
       }
       return rows;
     }
 
-    async function fetchHistory(ticker, range) {
-      const fetchRange = range === "5y" ? "10y" : range === "3y" ? "5y" : "3y";
-
-      // 1. Optional pre-cached JSON if present in repo
+    async function fetchHistory(ticker) {
       try {
         const localRes = await fetch(`./data/history/${encodeURIComponent(ticker)}.json?t=${Date.now()}`);
         if (localRes.ok) {
           const rows = normalizeRows(await localRes.json());
-          if (rows.length >= 60) return { rows, source: "cached repo JSON" };
+          if (rows.length >= 30) return { rows, source: "cached repo JSON" };
         }
       } catch (_) {}
 
-      // 2. Primary: Cloudflare Worker proxy
-      const workerUrl = `${HISTORY_WORKER_URL}?ticker=${encodeURIComponent(ticker)}&range=${fetchRange}`;
+      const workerUrl = `${HISTORY_WORKER_URL}?ticker=${encodeURIComponent(ticker)}&range=max`;
       const res = await fetch(workerUrl);
       if (!res.ok) {
         throw new Error(`Could not load ${ticker} (HTTP ${res.status}). Check the ticker symbol or try again shortly.`);
@@ -502,22 +677,6 @@
       return sum / period;
     }
 
-    function buildSeries(rows, weeklyIndices, rawSpends, scaleFactor) {
-      let units = 0, spent = 0;
-      const labels = [], values = [];
-      weeklyIndices.forEach((idx, i) => {
-        const buy = rawSpends[i] * scaleFactor;
-        const price = rows[idx].close;
-        units += buy / price;
-        spent += buy;
-        labels.push(rows[idx].date);
-        values.push(Number((units * price).toFixed(2)));
-      });
-      const finalValue = values[values.length - 1] || 0;
-      const avgCost = units > 0 ? spent / units : 0;
-      return { labels, values, spent, finalValue, avgCost };
-    }
-
     function computeValueAveragingRaw(rows, weeklyIndices, base) {
       let units = 0, target = 0;
       return weeklyIndices.map((idx, step) => {
@@ -532,11 +691,134 @@
       });
     }
 
+    function buildSeries(rows, weeklyIndices, rawSpends, scaleFactor, base) {
+      let units = 0, spent = 0, peakVal = 0, maxDd = 0, maxBuy = 0;
+      const labels = [], values = [], scaledBuys = [];
+
+      weeklyIndices.forEach((idx, i) => {
+        const buy = rawSpends[i] * scaleFactor;
+        const price = rows[idx].close;
+        units += buy / price;
+        spent += buy;
+        if (buy > maxBuy) maxBuy = buy;
+        scaledBuys.push(buy);
+
+        const val = units * price;
+        if (val > peakVal) peakVal = val;
+        if (peakVal > 0) {
+          const dd = (peakVal - val) / peakVal;
+          if (dd > maxDd) maxDd = dd;
+        }
+        labels.push(rows[idx].date);
+        values.push(Number(val.toFixed(2)));
+      });
+
+      // Peak rolling 12-week cash burn
+      let peak12w = 0;
+      for (let i = 0; i < scaledBuys.length; i++) {
+        let sum = 0;
+        for (let j = Math.max(0, i - 11); j <= i; j++) sum += scaledBuys[j];
+        if (sum > peak12w) peak12w = sum;
+      }
+
+      const finalValue = values[values.length - 1] || 0;
+      const avgCost = units > 0 ? spent / units : 0;
+      const totalReturnPct = spent > 0 ? ((finalValue - spent) / spent) * 100 : 0;
+      const maxDdPct = maxDd * 100;
+      const maxMult = base > 0 ? maxBuy / base : 1;
+      const returnPerDd = maxDdPct > 0.1 ? (totalReturnPct / maxDdPct) : totalReturnPct;
+
+      return { labels, values, spent, finalValue, avgCost, totalReturnPct, maxDdPct, peak12w, maxMult, returnPerDd };
+    }
+
+    function renderTable(results) {
+      const flatFinal = results[0].finalValue;
+      const thead = document.getElementById("results-thead");
+      const tbody = document.getElementById("results-tbody");
+
+      if (activeTab === "overview") {
+        thead.innerHTML = `
+          <tr>
+            <th>Strategy</th>
+            <th>Total Invested</th>
+            <th>Final Value</th>
+            <th>Avg Cost</th>
+            <th>Total Return</th>
+            <th>vs Flat DCA</th>
+          </tr>
+        `;
+        tbody.innerHTML = results.map((r) => {
+          const diff = r.finalValue - flatFinal;
+          const diffPct = flatFinal > 0 ? (diff / flatFinal) * 100 : 0;
+          const cls = diff > 0.01 ? "pos" : diff < -0.01 ? "neg" : "";
+          return `
+            <tr>
+              <td style="color:${r.color};">
+                <span class="info-wrap">
+                  <span>${r.name}</span>
+                  <button type="button" class="info-btn" data-tip="${r.tip}">?</button>
+                </span>
+              </td>
+              <td>$${r.spent.toLocaleString(undefined, { maximumFractionDigits: 0 })}</td>
+              <td>$${r.finalValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+              <td>$${r.avgCost.toFixed(2)}</td>
+              <td class="${r.totalReturnPct >= 0 ? "pos" : "neg"}">${r.totalReturnPct >= 0 ? "+" : ""}${r.totalReturnPct.toFixed(2)}%</td>
+              <td class="${cls}">${r.id === "flat" ? "—" : `${diffPct >= 0 ? "+" : ""}${diffPct.toFixed(2)}%`}</td>
+            </tr>
+          `;
+        }).join("");
+      } else {
+        thead.innerHTML = `
+          <tr>
+            <th>Strategy</th>
+            <th>Max Drawdown</th>
+            <th>Peak 12w Cash Burn</th>
+            <th>Max Weekly Spike</th>
+            <th>Return / DD</th>
+          </tr>
+        `;
+        tbody.innerHTML = results.map((r) => `
+          <tr>
+            <td style="color:${r.color};">
+              <span class="info-wrap">
+                <span>${r.name}</span>
+                <button type="button" class="info-btn" data-tip="${r.tip}">?</button>
+              </span>
+            </td>
+            <td class="neg">-${r.maxDdPct.toFixed(1)}%</td>
+            <td>$${r.peak12w.toLocaleString(undefined, { maximumFractionDigits: 0 })}</td>
+            <td>${r.maxMult.toFixed(2)}x</td>
+            <td>${r.returnPerDd.toFixed(2)}x</td>
+          </tr>
+        `).join("");
+      }
+      bindTooltips();
+    }
+
     function computeAndRender(rows, ticker) {
       const range = rangeEl.value;
       const base = Math.max(10, parseFloat(baseEl.value) || 60);
-      const years = parseInt(range, 10) || 5;
-      const startIdx = Math.max(21, rows.length - years * 252);
+
+      let startIdx = Math.min(21, rows.length - 10);
+      let clampedNote = "";
+      if (range !== "max") {
+        const years = parseInt(range, 10) || 5;
+        const targetStart = rows.length - years * 252;
+        if (targetStart < 21) {
+          startIdx = Math.min(21, rows.length - 10);
+          clampedNote = `${ticker} only has ${(rows.length / 252).toFixed(1)} years of trading history — showing full available range.`;
+        } else {
+          startIdx = targetStart;
+        }
+      }
+
+      if (clampedNote) {
+        statusEl.className = "status warn";
+        statusEl.textContent = clampedNote;
+      } else {
+        statusEl.className = "status";
+        statusEl.textContent = "";
+      }
 
       const weeklyIndices = [];
       for (let i = startIdx; i < rows.length; i += 5) weeklyIndices.push(i);
@@ -551,121 +833,57 @@
         ath[i] = runningMax;
       }
 
-      const customA = parseFloat(customAEl.value);
-      const customLb = parseInt(customLbEl.value, 10);
-      const customCap = parseFloat(customCapEl.value);
-      const useCustomSma = customSmaEl.checked;
+      const ctx = {
+        smaAt,
+        ath,
+        customA: parseFloat(customAEl.value),
+        customLb: parseInt(customLbEl.value, 10),
+        customCap: parseFloat(customCapEl.value),
+        useCustomSma: customSmaEl.checked,
+      };
 
-      const strategies = [
-        { name: "Flat DCA", color: "#7c7c86", mult: () => 1.0 },
-        {
-          name: "MDCA (200-SMA Filtered)",
-          color: "#10b981",
-          mult: (r, i) => {
-            const ret = (r[i].close / r[Math.max(0, i - 21)].close) - 1;
-            const sma = smaAt(r, i, 200);
-            const A = (sma !== null && r[i].close < sma) ? 15 : 40;
-            return Math.min(6.0, Math.max(1.0, 1.0 - A * ret));
-          },
-        },
-        {
-          name: "Richardson & Bagamery (1 - r)",
-          color: "#22d3ee",
-          mult: (r, i) => {
-            const ret = (r[i].close / r[Math.max(0, i - 21)].close) - 1;
-            return Math.min(3.0, Math.max(1.0, 1.0 - ret));
-          },
-        },
-        {
-          name: "Value Averaging (Target Path)",
-          color: "#f59e0b",
-          customRaw: () => computeValueAveragingRaw(rows, weeklyIndices, base),
-        },
-        {
-          name: "ATH Drawdown DCA",
-          color: "#a78bfa",
-          mult: (r, i) => {
-            const dd = Math.max(0, 1 - (r[i].close / ath[i]));
-            return Math.min(5.0, Math.max(1.0, 1.0 + dd * 16));
-          },
-        },
-        {
-          name: "Bidirectional Band",
-          color: "#f472b6",
-          mult: (r, i) => {
-            const ret = (r[i].close / r[Math.max(0, i - 21)].close) - 1;
-            return Math.min(4.0, Math.max(0.5, 1.0 - 25 * ret));
-          },
-        },
-        {
-          name: "Custom Strategy",
-          color: "#38bdf8",
-          mult: (r, i) => {
-            const ret = (r[i].close / r[Math.max(0, i - customLb)].close) - 1;
-            let A = customA;
-            if (useCustomSma) {
-              const sma = smaAt(r, i, 200);
-              if (sma !== null && r[i].close < sma) A = customA * 0.375;
-            }
-            return Math.min(customCap, Math.max(1.0, 1.0 - A * ret));
-          },
-        },
-      ];
-
+      const activeDefs = STRATEGY_DEFS.filter((s) => selectedIds.has(s.id));
       const flatTotal = weeklyIndices.length * base;
-      const results = strategies.map((s) => {
-        const raw = s.customRaw ? s.customRaw() : weeklyIndices.map((idx) => base * s.mult(rows, idx));
+
+      const results = activeDefs.map((s) => {
+        const raw = s.isVA
+          ? computeValueAveragingRaw(rows, weeklyIndices, base)
+          : weeklyIndices.map((idx) => base * s.mult(rows, idx, ctx));
         const rawSum = raw.reduce((a, b) => a + b, 0);
         const scale = rawSum > 0 ? flatTotal / rawSum : 1;
-        return { ...s, ...buildSeries(rows, weeklyIndices, raw, scale) };
+        return { ...s, ...buildSeries(rows, weeklyIndices, raw, scale, base) };
       });
 
+      lastResults = results;
       const flatFinal = results[0].finalValue;
-      document.getElementById("chart-title").textContent = `${ticker} — ${range.toUpperCase()} Equal-Capital Backtest`;
+      const spanYears = ((rows.length - startIdx) / 252).toFixed(1);
+
+      document.getElementById("chart-title").textContent = `${ticker} — ${range === "max" ? `MAX (${spanYears}Y)` : range.toUpperCase()} Equal-Capital Backtest`;
       document.getElementById("data-span").textContent = `${rows[startIdx].date} → ${rows[rows.length - 1].date}`;
 
       document.getElementById("stats-grid").innerHTML = results.map((r) => {
         const diff = r.finalValue - flatFinal;
         const diffPct = flatFinal > 0 ? (diff / flatFinal) * 100 : 0;
         const cls = diff > 0.01 ? "pos" : diff < -0.01 ? "neg" : "";
-        const diffTxt = r.name === "Flat DCA" ? "Baseline" : `${diff >= 0 ? "+" : ""}$${diff.toFixed(0)} (${diffPct >= 0 ? "+" : ""}${diffPct.toFixed(2)}%)`;
+        const diffTxt = r.id === "flat" ? "Baseline" : `${diff >= 0 ? "+" : ""}$${diff.toFixed(0)} (${diffPct >= 0 ? "+" : ""}${diffPct.toFixed(2)}%)`;
         return `
           <div class="stat-card" style="border-top:2px solid ${r.color};">
             <div class="stat-head">
               <span class="stat-name">${r.name}</span>
-              <button type="button" class="info-btn" data-strategy="${r.name}">?</button>
+              <button type="button" class="info-btn" data-tip="${r.tip}">?</button>
             </div>
             <div class="stat-val">$${r.finalValue.toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
             <div class="stat-diff ${cls}">${diffTxt}</div>
+            <div class="stat-meta">DD: -${r.maxDdPct.toFixed(1)}% &bull; 12w peak: $${r.peak12w.toFixed(0)}</div>
           </div>
         `;
       }).join("");
 
-      document.getElementById("results-tbody").innerHTML = results.map((r) => {
-        const diff = r.finalValue - flatFinal;
-        const diffPct = flatFinal > 0 ? (diff / flatFinal) * 100 : 0;
-        const cls = diff > 0.01 ? "pos" : diff < -0.01 ? "neg" : "";
-        return `
-          <tr>
-            <td style="color:${r.color};">
-              <span class="info-wrap">
-                <span>${r.name}</span>
-                <button type="button" class="info-btn" data-strategy="${r.name}">?</button>
-              </span>
-            </td>
-            <td>$${r.spent.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</td>
-            <td>$${r.finalValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-            <td>$${r.avgCost.toFixed(2)}</td>
-            <td class="${cls}">${r.name === "Flat DCA" ? "—" : `${diffPct >= 0 ? "+" : ""}${diffPct.toFixed(2)}%`}</td>
-          </tr>
-        `;
-      }).join("");
+      renderTable(results);
 
-      bindTooltips();
-
-      const ctx = document.getElementById("bt-chart").getContext("2d");
+      const canvasCtx = document.getElementById("bt-chart").getContext("2d");
       if (chartInstance) chartInstance.destroy();
-      chartInstance = new Chart(ctx, {
+      chartInstance = new Chart(canvasCtx, {
         type: "line",
         data: {
           labels: results[0].labels,
@@ -673,11 +891,13 @@
             label: r.name,
             data: r.values,
             borderColor: r.color,
-            backgroundColor: "transparent",
-            borderWidth: r.name === "Flat DCA" ? 1.5 : 2.2,
-            borderDash: r.name === "Flat DCA" ? [5, 5] : [],
+            backgroundColor: r.id === "mdca_sma200" ? "rgba(16, 185, 129, 0.08)" : "transparent",
+            fill: r.id === "mdca_sma200",
+            borderWidth: r.id === "flat" ? 1.6 : 2.3,
+            borderDash: r.id === "flat" ? [5, 5] : [],
             pointRadius: 0,
-            tension: 0.15,
+            pointHoverRadius: 4,
+            tension: 0.14,
           })),
         },
         options: {
@@ -685,11 +905,30 @@
           maintainAspectRatio: false,
           interaction: { mode: "index", intersect: false },
           plugins: {
-            legend: { labels: { color: "#b4b4bc", font: { family: "IBM Plex Mono", size: 11 } } },
-            tooltip: { backgroundColor: "#121215", borderColor: "#36363e", borderWidth: 1, titleColor: "#f4f4f5", bodyColor: "#b4b4bc" },
+            legend: { labels: { color: "#b4b4bc", font: { family: "IBM Plex Mono", size: 11 }, boxWidth: 12 } },
+            tooltip: {
+              backgroundColor: "#121215",
+              borderColor: "#36363e",
+              borderWidth: 1,
+              titleColor: "#f4f4f5",
+              bodyColor: "#b4b4bc",
+              padding: 10,
+              callbacks: {
+                label: (item) => ` ${item.dataset.label}: $${Number(item.parsed.y).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+              },
+            },
+            zoom: {
+              pan: { enabled: true, mode: "x", modifierKey: "shift" },
+              zoom: {
+                wheel: { enabled: true },
+                pinch: { enabled: true },
+                drag: { enabled: true, backgroundColor: "rgba(56, 189, 248, 0.14)", borderColor: "rgba(56, 189, 248, 0.45)", borderWidth: 1 },
+                mode: "x",
+              },
+            },
           },
           scales: {
-            x: { ticks: { color: "#7c7c86", maxTicksLimit: 8 }, grid: { color: "rgba(255,255,255,0.04)" } },
+            x: { ticks: { color: "#7c7c86", maxTicksLimit: 9 }, grid: { color: "rgba(255,255,255,0.04)" } },
             y: { ticks: { color: "#7c7c86", callback: (v) => "$" + Number(v).toLocaleString() }, grid: { color: "rgba(255,255,255,0.05)" } },
           },
         },
@@ -698,22 +937,18 @@
 
     async function runBacktest() {
       const ticker = (tickerEl.value || "GHHF.AX").trim().toUpperCase();
-      const range = rangeEl.value;
-      const key = `${ticker}_${range}`;
       statusEl.className = "status info";
-      statusEl.textContent = `Loading historical data for ${ticker}...`;
+      statusEl.textContent = `Loading full history for ${ticker}...`;
       runBtn.disabled = true;
 
       try {
-        if (key !== cachedKey || !cachedRows) {
-          const loaded = await fetchHistory(ticker, range);
+        if (ticker !== cachedTicker || !cachedRows) {
+          const loaded = await fetchHistory(ticker);
           cachedRows = loaded.rows;
-          cachedKey = key;
+          cachedTicker = ticker;
           document.getElementById("chart-sub").textContent = `Equal-capital normalized weekly buys • Source: ${loaded.source}`;
         }
         computeAndRender(cachedRows, ticker);
-        statusEl.className = "status";
-        statusEl.textContent = "";
       } catch (err) {
         statusEl.className = "status error";
         statusEl.textContent = err.message;
@@ -723,7 +958,7 @@
     }
 
     runBtn.addEventListener("click", runBacktest);
-    rangeEl.addEventListener("change", runBacktest);
+    rangeEl.addEventListener("change", () => { if (cachedRows) computeAndRender(cachedRows, tickerEl.value.trim().toUpperCase()); else runBacktest(); });
     baseEl.addEventListener("change", () => { if (cachedRows) computeAndRender(cachedRows, tickerEl.value.trim().toUpperCase()); });
     tickerEl.addEventListener("keydown", (e) => { if (e.key === "Enter") runBacktest(); });
 
