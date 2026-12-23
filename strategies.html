@@ -4,7 +4,7 @@
   <link rel="icon" type="image/svg+xml" href="https://modifieddca.com/favicon.svg" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MDCA Strategy Guide — Mechanics, Pros &amp; Cons</title>
+  <title>MDCA Strategy Guide — How Each Rule Works</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -19,37 +19,109 @@
       --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); line-height: 1.55; }
-    .container { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
-    header { position: sticky; top: 0; border-bottom: 1px solid rgba(255,255,255,0.06); background: rgba(8,8,10,0.85); backdrop-filter: blur(14px); }
+    body {
+      background: var(--bg);
+      background-image: radial-gradient(ellipse 80% 420px at 50% -60px, rgba(16, 185, 129, 0.08), transparent 70%);
+      background-repeat: no-repeat;
+      color: var(--ink); font-family: var(--font-sans); line-height: 1.55;
+    }
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 28px; }
+    header { position: sticky; top: 0; z-index: 40; border-bottom: 1px solid rgba(255,255,255,0.06); background: rgba(8,8,10,0.85); backdrop-filter: blur(14px); }
     .header-inner { display: flex; align-items: center; justify-content: space-between; min-height: 62px; gap: 16px; flex-wrap: wrap; }
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 13.5px; color: var(--ink); text-decoration: none; }
-    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px rgba(16, 185, 129, 0.75); }
     .nav-links { display: flex; gap: 20px; font-size: 13px; flex-wrap: wrap; }
     .nav-links a { color: var(--ink-secondary); text-decoration: none; }
     .nav-links a.active, .nav-links a:hover { color: var(--ink); }
-    main { padding: 38px 0 80px; }
-    .kicker { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
-    h1 { font-size: 33px; letter-spacing: -0.025em; margin-bottom: 8px; }
-    .lead { color: var(--ink-secondary); max-width: 70ch; margin-bottom: 22px; }
-    .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+
+    main { padding: 38px 0 84px; }
+    .kicker { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--accent); margin-bottom: 7px; }
+    h1 { font-size: 34px; letter-spacing: -0.025em; margin-bottom: 8px; }
+    .lead { color: var(--ink-secondary); max-width: 72ch; margin-bottom: 24px; font-size: 15px; }
+
+    /* Interactive Stress Lab with step-by-step math */
+    .lab {
+      background: var(--surface); border: 1px solid var(--border-strong); border-radius: 12px;
+      padding: 20px 22px; margin-bottom: 22px;
+    }
+    .lab-top {
+      display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto; gap: 18px; align-items: center;
+    }
+    .lab-title { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+    .lab-sub { font-size: 12px; color: var(--ink-muted); }
+    .lab-controls { display: flex; flex-direction: column; gap: 6px; }
+    .lab-row { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 12px; }
+    input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 5px; background: var(--border-strong); border-radius: 999px; outline: none; cursor: pointer; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); cursor: pointer; }
+    .regime-toggle { display: inline-flex; background: var(--bg); border: 1px solid var(--border); border-radius: 7px; padding: 3px; gap: 2px; }
+    .reg-btn { font-family: var(--font-mono); font-size: 11px; padding: 6px 10px; border: none; border-radius: 5px; background: transparent; color: var(--ink-secondary); cursor: pointer; }
+    .reg-btn.active { background: var(--surface-elevated); color: var(--ink); }
+
+    .lab-explain {
+      margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      font-size: 12.5px; color: var(--ink-secondary);
+    }
+    .lab-explain code {
+      font-family: var(--font-mono); font-size: 12px; color: var(--accent);
+      background: var(--bg); border: 1px solid var(--border); padding: 4px 8px; border-radius: 6px;
+    }
+
+    .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+    .filter-row { display: flex; gap: 7px; flex-wrap: wrap; }
     .filter-btn { font-family: var(--font-mono); font-size: 11.5px; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--ink-secondary); cursor: pointer; }
     .filter-btn.active { border-color: var(--accent-border); background: var(--accent-dim); color: var(--ink); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
-    .card-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-    .card h2 { font-size: 16px; }
+    .ghost-btn { font-family: var(--font-mono); font-size: 11.5px; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--ink-secondary); cursor: pointer; }
+    .ghost-btn:hover { color: var(--ink); border-color: var(--accent-border); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 20px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .card h2 { font-size: 16.5px; line-height: 1.25; }
     .tag { font-family: var(--font-mono); font-size: 10.5px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border-strong); color: var(--ink-secondary); white-space: nowrap; }
-    .formula { font-family: var(--font-mono); font-size: 12px; color: var(--pro-accent); background: var(--bg); border: 1px solid var(--border); border-radius: 7px; padding: 8px 10px; }
-    .card p { font-size: 13.5px; color: var(--ink-secondary); }
+
+    .live-mult {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+    }
+    .live-head { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 11.5px; margin-bottom: 6px; }
+    .meter { height: 5px; background: var(--border); border-radius: 999px; overflow: hidden; margin-bottom: 6px; }
+    .meter-fill { height: 100%; border-radius: 999px; transition: width 0.15s ease; }
+    .live-why { font-size: 11.5px; color: var(--ink-muted); line-height: 1.4; }
+
+    .rule-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+    }
+    .rule-plain { font-size: 12.5px; color: var(--ink); font-weight: 500; }
+    .rule-formula { font-family: var(--font-mono); font-size: 11px; color: var(--pro-accent); margin-top: 4px; }
+
+    .card-summary { font-size: 13.5px; color: var(--ink-secondary); }
+
     .pc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .pc-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 12px; }
-    .pc-box strong { display: block; font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; margin-bottom: 4px; }
+    .pc-box strong { display: block; font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
     .pro-title { color: var(--accent); }
     .con-title { color: #fca5a5; }
     .pc-box ul { padding-left: 15px; color: var(--ink-secondary); }
-    .cta-link { margin-top: auto; font-family: var(--font-mono); font-size: 12px; color: var(--accent); text-decoration: none; }
+
+    .deep-panel {
+      display: none; background: var(--surface-elevated); border: 1px solid var(--border-strong);
+      border-radius: 9px; padding: 13px 14px; font-size: 12.5px; color: var(--ink-secondary);
+    }
+    .card.open .deep-panel { display: block; }
+    .deep-panel p + p { margin-top: 8px; }
+    .deep-label { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; color: var(--ink); letter-spacing: 0.05em; margin-right: 6px; }
+
+    .card-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: auto; padding-top: 4px; }
+    .deep-btn { background: none; border: none; font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-secondary); cursor: pointer; }
+    .deep-btn:hover { color: var(--ink); }
+    .cta-link { font-family: var(--font-mono); font-size: 12px; color: var(--accent); text-decoration: none; }
     .cta-link:hover { text-decoration: underline; }
+
+    @media (max-width: 860px) { .lab-top { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) { .container { padding: 0 16px; } h1 { font-size: 27px; } .pc-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -64,97 +136,253 @@
       </nav>
     </div>
   </header>
+
   <main>
     <div class="container">
-      <div class="kicker">Mechanics &amp; Trade-Offs</div>
+      <div class="kicker">Plain-English Mechanics &amp; Trade-Offs</div>
       <h1>Modified DCA Strategy Guide</h1>
-      <p class="lead">Filter by execution style to see where each rule earns its keep—and where it creates cash stress, tax drag, or opportunity cost.</p>
-      <div class="filter-row" id="filters">
-        <button type="button" class="filter-btn active" data-filter="all">All (7)</button>
-        <button type="button" class="filter-btn" data-filter="buy-only">Buy-Only</button>
-        <button type="button" class="filter-btn" data-filter="regime">Regime / Trend Aware</button>
-        <button type="button" class="filter-btn" data-filter="active">Active / Band</button>
+      <p class="lead">
+        Move the slider to simulate what happened to the ETF over the last <strong>21 trading days (~1 month)</strong>. Every card shows the plain-English math behind that week's buy order—assuming a <strong>$60 normal weekly budget</strong>.
+      </p>
+
+      <section class="lab" aria-label="Multiplier Stress Lab">
+        <div class="lab-top">
+          <div>
+            <div class="lab-title">What if the ETF moved over the last month?</div>
+            <div class="lab-sub">Drag to see how each rule sizes a single $60 weekly buy.</div>
+          </div>
+          <div class="lab-controls">
+            <div class="lab-row">
+              <span>21-day price change</span>
+              <span id="shock-readout" style="color:var(--accent);">-6.0%</span>
+            </div>
+            <input type="range" id="shock-slider" min="-15" max="15" step="0.5" value="-6" />
+          </div>
+          <div class="regime-toggle" role="group" aria-label="Trend regime">
+            <button type="button" class="reg-btn active" data-reg="above">Above 200-SMA</button>
+            <button type="button" class="reg-btn" data-reg="below">Below 200-SMA</button>
+          </div>
+        </div>
+        <div class="lab-explain" id="lab-explain"></div>
+      </section>
+
+      <div class="toolbar">
+        <div class="filter-row" id="filters">
+          <button type="button" class="filter-btn active" data-filter="all">All (7)</button>
+          <button type="button" class="filter-btn" data-filter="buy-only">Buy-Only</button>
+          <button type="button" class="filter-btn" data-filter="regime">Trend / Regime Aware</button>
+          <button type="button" class="filter-btn" data-filter="active">Two-Way / Target</button>
+        </div>
+        <button type="button" class="ghost-btn" id="toggle-all-btn">Expand All Deep Dives</button>
       </div>
+
       <div class="grid" id="cards"></div>
     </div>
   </main>
+
   <script>
-    const ITEMS = [
+    const BASE = 60;
+    const STRATEGIES = [
       {
-        name: "Flat DCA", cats: ["buy-only"], color: "#7c7c86", tag: "Baseline",
-        formula: "buy_t = base",
-        desc: "Constant weekly order regardless of price or trend. Acts as the equal-capital yardstick.",
-        pros: ["Zero rule risk", "Easiest cash budgeting"],
-        cons: ["Misses deep dip sizing", "Same cost basis in booms & busts"]
+        id: "flat", name: "Flat DCA", cats: ["buy-only"], color: "#7c7c86", tag: "Baseline",
+        plainRule: "Always buy the exact same $60 every week, no matter what the market did.",
+        formula: "buy = $60 × 1.00",
+        summary: "The control group. Every other strategy in the backtester is scaled to match Flat DCA's total spend so any edge comes from timing, not extra cash.",
+        pros: ["Zero rule or trend risk", "Completely predictable budget"],
+        cons: ["Never sizes up on dips", "Buys the same amount at peaks"],
+        failure: "On choppy ETFs, flat buys spend just as much during euphoric rallies as during short pullbacks.",
+        example: "Flat week → $60. -6% dip → $60. +6% rally → $60.",
+        mult: () => 1.0,
+        explain: () => "Always ignores the move and stays at 1.00× ($60)."
       },
       {
-        name: "MDCA (200-SMA Filtered)", cats: ["buy-only", "regime"], color: "#10b981", tag: "Default",
-        formula: "clamp(1 - A(trend) * r_21d, 1.0, 6.0)",
-        desc: "Default Dip & Fill: uses A=40 above the 200-SMA and steps down to A=15 in prolonged downtrends.",
-        pros: ["Protects cash in long bear runs", "No selling or CGT drag"],
-        cons: ["Extra parameters to trust", "Can lag sharp V-rebounds from lows"]
+        id: "mdca_sma200", name: "MDCA (200-SMA Filtered)", cats: ["buy-only", "regime"], color: "#10b981", tag: "Default",
+        plainRule: "Start at 1.0×. On a drop, add 40× the drop (or 15× if below the 200-day average). Never below 1× or above 6×.",
+        formula: "clamp(1 - A × r_21d, 1.0, 6.0)   [A = 40 above, 15 below]",
+        summary: "Our default rule. It leans hard into normal dips during uptrends, then eases off in prolonged downtrends so you don't empty your cash too early.",
+        pros: ["Controls 12-week cash burn", "Never sells (no CGT trigger)"],
+        cons: ["More parameters than Flat DCA", "Smaller buys at the very bottom"],
+        failure: "If a sharp crash breaks the 200-SMA and instantly rebounds in a V-shape, the lower 15× setting buys fewer bargain units than an unfiltered rule.",
+        example: "Above 200-SMA on a -6% dip: 1 + (40 × 0.06) = 3.40× ($204). Below 200-SMA: 1 + (15 × 0.06) = 1.90× ($114).",
+        mult: (r, above) => Math.min(6.0, Math.max(1.0, 1.0 - (above ? 40 : 15) * r)),
+        explain: (r, above) => {
+          const A = above ? 40 : 15;
+          if (r >= 0) return `Price rose or stayed flat → stays at the 1.00× floor ($${BASE}).`;
+          const raw = 1 - A * r;
+          const capped = Math.min(6.0, raw);
+          return `1 + (${A} × ${Math.abs(r * 100).toFixed(1)}%) = ${raw.toFixed(2)}×${raw > 6 ? " → capped at 6.00×" : ""}.`;
+        }
       },
       {
-        name: "Richardson & Bagamery (1 - r)", cats: ["buy-only"], color: "#22d3ee", tag: "Academic",
+        id: "rb", name: "Richardson & Bagamery (1 - r)", cats: ["buy-only"], color: "#22d3ee", tag: "Academic",
+        plainRule: "Start at 1.0× and add just 1× the drop (so a -6% drop adds 0.06×). Buy-only.",
         formula: "clamp(1 - r_21d, 1.0, 3.0)",
-        desc: "Classic inverse-return scaling rule. Gentle tilt that rarely diverges far from Flat DCA.",
-        pros: ["Grounded in literature", "Low cash-burn spikes"],
-        cons: ["Often too mild on leveraged ETFs", "Small edge over baseline"]
+        summary: "A classic textbook version of modified DCA. Clean mathematically, but usually too gentle to look noticeably different from Flat DCA on modern ETFs.",
+        pros: ["Grounded in DCA research", "Almost zero cash-spike stress"],
+        cons: ["Barely moves on normal dips", "Frequently hugs Flat DCA"],
+        failure: "A -6% month only lifts your $60 order to ~$64—small enough that brokerage fees or rounding can wipe out the edge.",
+        example: "Flat week → $60. -6% dip → $64 (1.06×). +6% rally → $60 (1.00×).",
+        mult: (r) => Math.min(3.0, Math.max(1.0, 1.0 - r)),
+        explain: (r) => r >= 0 ? "Price rose → stays at the 1.00× floor ($60)." : `1 + ${Math.abs(r * 100).toFixed(1)}% = ${(1 - r).toFixed(2)}× (very gentle tilt).`
       },
       {
-        name: "Value Averaging (Target Path)", cats: ["regime", "active"], color: "#f59e0b", tag: "Target Path",
-        formula: "buy_t ≈ max(0.25x, target_t - value_t)",
-        desc: "Steers portfolio value toward a compounding target curve rather than fixing weekly spend.",
-        pros: ["Aggressive accumulation on dips", "Disciplined rebalancing math"],
-        cons: ["Lumpy cash demands in crashes", "Awkward to pair with paycheque DCA"]
+        id: "va", name: "Value Averaging (Target Path)", cats: ["active", "regime"], color: "#f59e0b", tag: "Target Path",
+        plainRule: "Try to keep your portfolio growing along a target line: buy more when you fall behind it, and cut way back when ahead.",
+        formula: "buy ≈ target_value - current_value",
+        summary: "Instead of fixing what you spend, Value Averaging fixes what your account *should* be worth. Great on rebounds, brutal on cash flow during long crashes.",
+        pros: ["Aggressive rebound buying", "Built-in rebalancing discipline"],
+        cons: ["Huge cash calls during crashes", "Hard to match a regular paycheque"],
+        failure: "In a prolonged bear market, the gap below your target line widens every week—demanding your biggest cash injections when sentiment is worst.",
+        example: "Shortfall on a -6% dip pushes buys sharply higher; after a +6% rally, buys drop to a fraction of base.",
+        mult: (r) => r < 0 ? Math.min(5.0, Math.max(1.0, 1.0 - 28 * r)) : 0.5,
+        explain: (r) => r < 0 ? "Below target path → spikes buys up to catch up (capped at 5× here)." : "Ahead of target path → trims buy down toward 0.50× ($30)."
       },
       {
-        name: "ATH Drawdown DCA", cats: ["buy-only", "regime"], color: "#a78bfa", tag: "Peak-Relative",
-        formula: "clamp(1 + 16 * (1 - P_t / ATH_t), 1.0, 5.0)",
-        desc: "Sizes orders by distance below the running all-time high instead of short-term returns.",
-        pros: ["Clear crash-tier framing", "Easy to read on a chart"],
-        cons: ["Heavy cash burn in slow recoveries", "Ignores trend momentum"]
+        id: "ath", name: "ATH Drawdown DCA", cats: ["buy-only", "regime"], color: "#a78bfa", tag: "Peak-Relative",
+        plainRule: "Measure how far price is below its all-time high, and add 16× that drawdown (capped at 5×).",
+        formula: "clamp(1 + 16 × drawdown_from_ATH, 1.0, 5.0)",
+        summary: "Ignores the last 21 days and asks one question: how far are we below the peak? Simple crash-tier framing, but can burn cash across slow recoveries.",
+        pros: ["Clear crash-depth logic", "Ignores short noisy bounces"],
+        cons: ["Heavy cash burn if underwater long", "Blind to trend direction"],
+        failure: "If an ETF stays 15–20% below its old peak for years, ATH Drawdown keeps demanding elevated buys the entire time.",
+        example: "At all-time high → $60 (1.0×). 10% below peak → $156 (2.6×). 25%+ below peak → $300 (5.0× cap).",
+        mult: (r) => Math.min(5.0, Math.max(1.0, 1.0 + Math.max(0, -r) * 16)),
+        explain: (r) => r >= 0 ? "At/above recent high → stays at 1.00× ($60)." : `1 + (16 × ${Math.abs(r * 100).toFixed(1)}% DD) = ${Math.min(5, 1 + Math.abs(r) * 16).toFixed(2)}×.`
       },
       {
-        name: "Bidirectional Band", cats: ["active"], color: "#f472b6", tag: "Two-Way",
-        formula: "clamp(1 - 25 * r_21d, 0.5, 4.0)",
-        desc: "Scales up on pullbacks and trims down to 0.5x on rallies.",
-        pros: ["Caps exposure after hot runs", "Recycles volatility"],
-        cons: ["Potential CGT / tax friction", "Can under-own secular bull markets"]
+        id: "bidir", name: "Bidirectional Band", cats: ["active"], color: "#f472b6", tag: "Two-Way",
+        plainRule: "Buy more on dips (25× the drop, up to 4×), and dial buys *down* on rallies (as low as 0.5×).",
+        formula: "clamp(1 - 25 × r_21d, 0.5, 4.0)",
+        summary: "Turns weekly DCA into a two-way swing rule. You lean into red months and hold back cash on green months.",
+        pros: ["Recycles sharp volatility", "Less chasing after hot streaks"],
+        cons: ["Can lag strong bull markets", "More complexity & tax drag if selling"],
+        failure: "During steady multi-year rallies, repeatedly throttling down to 0.5× leaves you under-invested while prices climb.",
+        example: "-6% dip → 2.50× ($150). Flat → $60. +6% rally → 0.50× ($30).",
+        mult: (r) => Math.min(4.0, Math.max(0.5, 1.0 - 25 * r)),
+        explain: (r) => {
+          const raw = 1 - 25 * r;
+          const clamped = Math.min(4.0, Math.max(0.5, raw));
+          return `1 - (25 × ${(r * 100).toFixed(1)}%) = ${raw.toFixed(2)}× → clamped to ${clamped.toFixed(2)}×.`;
+        }
       },
       {
-        name: "Custom Dip & Fill", cats: ["buy-only", "regime"], color: "#38bdf8", tag: "Pro Preview",
-        formula: "clamp(1 - A_custom * r_L, 1.0, cap)",
-        desc: "Buy-only Dip & Fill sandbox for testing custom sensitivity, lookback window, cap, and 200-SMA filter.",
-        pros: ["Matches personal cash limits", "Direct rule-sensitivity testing"],
-        cons: ["Easy to overfit to one ETF", "Higher cap = sharper 12w burn"]
+        id: "custom", name: "Custom Dip & Fill", cats: ["buy-only", "regime"], color: "#38bdf8", tag: "Pro Preview",
+        plainRule: "Same buy-only math as default Dip & Fill, using your own sensitivity, lookback window, and cap.",
+        formula: "clamp(1 - A_custom × r_lookback, 1.0, cap)",
+        summary: "Lets you stress-test different combinations inside the backtester—just remember that tuning strictly to one past chart risks overfitting.",
+        pros: ["Fits your cash reserve limit", "Direct sensitivity testing"],
+        cons: ["Easy to overfit one ETF", "Higher cap = sharper cash burn"],
+        failure: "Picking the highest-returning sliders on one 5-year window often performs worse in the next market regime.",
+        example: "With A=30, cap=5× above 200-SMA: -6% dip → 1 + (30 × 0.06) = 2.80× ($168).",
+        mult: (r, above) => Math.min(5.0, Math.max(1.0, 1.0 - (above ? 30 : 11.25) * r)),
+        explain: (r, above) => {
+          const A = above ? 30 : 11.25;
+          return r >= 0 ? "Price rose → stays at 1.00× ($60)." : `Example (A=${A}, cap 5×): 1 + (${A} × ${Math.abs(r * 100).toFixed(1)}%) = ${Math.min(5, 1 - A * r).toFixed(2)}×.`;
+        }
       }
     ];
 
+    let currentFilter = "all";
+    let shockPct = -6;
+    let aboveSma = true;
+    const expandedIds = new Set();
+
     const cardsEl = document.getElementById("cards");
-    function render(filter) {
-      const list = filter === "all" ? ITEMS : ITEMS.filter((i) => i.cats.includes(filter));
-      cardsEl.innerHTML = list.map((i) => `
-        <article class="card" style="border-top:2px solid ${i.color};">
-          <div class="card-top"><h2>${i.name}</h2><span class="tag">${i.tag}</span></div>
-          <div class="formula">${i.formula}</div>
-          <p>${i.desc}</p>
-          <div class="pc-grid">
-            <div class="pc-box"><strong class="pro-title">Pros</strong><ul>${i.pros.map((p) => `<li>${p}</li>`).join("")}</ul></div>
-            <div class="pc-box"><strong class="con-title">Cons</strong><ul>${i.cons.map((c) => `<li>${c}</li>`).join("")}</ul></div>
-          </div>
-          <a class="cta-link" href="backtest.html">Test in backtester &rarr;</a>
-        </article>
-      `).join("");
+    const slider = document.getElementById("shock-slider");
+    const readout = document.getElementById("shock-readout");
+    const labExplain = document.getElementById("lab-explain");
+
+    function renderCards() {
+      const r = shockPct / 100;
+      const defaultA = aboveSma ? 40 : 15;
+      const defaultMult = Math.min(6, Math.max(1, 1 - defaultA * r));
+      labExplain.innerHTML = r >= 0
+        ? `<span><strong>Default MDCA example:</strong> Because the 21-day move is positive, buy-only rules ignore the rally and buy your normal <strong>$60</strong>.</span><code>1.00× = $60</code>`
+        : `<span><strong>Default MDCA example (${aboveSma ? "Above" : "Below"} 200-SMA, A=${defaultA}):</strong> start at 1.00, add ${defaultA} × ${Math.abs(shockPct).toFixed(1)}% = ${(defaultA * Math.abs(r)).toFixed(2)}.</span><code>${defaultMult.toFixed(2)}× = $${(BASE * defaultMult).toFixed(0)}</code>`;
+
+      const list = currentFilter === "all" ? STRATEGIES : STRATEGIES.filter((s) => s.cats.includes(currentFilter));
+      cardsEl.innerHTML = list.map((s) => {
+        const mult = s.mult(r, aboveSma);
+        const pctWidth = Math.min(100, Math.max(6, (mult / 6.0) * 100));
+        const isOpen = expandedIds.has(s.id);
+        return `
+          <article class="card ${isOpen ? "open" : ""}" style="border-top:2px solid ${s.color};" data-id="${s.id}">
+            <div class="card-top">
+              <h2>${s.name}</h2>
+              <span class="tag">${s.tag}</span>
+            </div>
+            <div class="live-mult">
+              <div class="live-head">
+                <span style="color:var(--ink-muted);">Weekly buy at ${shockPct >= 0 ? "+" : ""}${shockPct.toFixed(1)}%</span>
+                <span style="color:${s.color};font-weight:600;">${mult.toFixed(2)}× ($${(BASE * mult).toFixed(0)})</span>
+              </div>
+              <div class="meter"><div class="meter-fill" style="width:${pctWidth}%;background:${s.color};"></div></div>
+              <div class="live-why">${s.explain(r, aboveSma)}</div>
+            </div>
+            <div class="rule-box">
+              <div class="rule-plain">${s.plainRule}</div>
+              <div class="rule-formula">${s.formula}</div>
+            </div>
+            <p class="card-summary">${s.summary}</p>
+            <div class="pc-grid">
+              <div class="pc-box"><strong class="pro-title">Pros</strong><ul>${s.pros.map((p) => `<li>${p}</li>`).join("")}</ul></div>
+              <div class="pc-box"><strong class="con-title">Cons</strong><ul>${s.cons.map((c) => `<li>${c}</li>`).join("")}</ul></div>
+            </div>
+            <div class="deep-panel">
+              <p><span class="deep-label">Example ($60 base):</span>${s.example}</p>
+              <p><span class="deep-label">Where it breaks:</span>${s.failure}</p>
+            </div>
+            <div class="card-footer">
+              <button type="button" class="deep-btn" data-toggle="${s.id}">${isOpen ? "Hide Deep Dive" : "Deep Dive"}</button>
+              <a class="cta-link" href="backtest.html">Test in backtester &rarr;</a>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      cardsEl.querySelectorAll("[data-toggle]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.toggle;
+          if (expandedIds.has(id)) expandedIds.delete(id);
+          else expandedIds.add(id);
+          renderCards();
+        });
+      });
     }
-    render("all");
-    document.querySelectorAll(".filter-btn").forEach((b) => {
-      b.addEventListener("click", () => {
-        document.querySelectorAll(".filter-btn").forEach((x) => x.classList.remove("active"));
-        b.classList.add("active");
-        render(b.dataset.filter);
+
+    slider.addEventListener("input", () => {
+      shockPct = parseFloat(slider.value);
+      readout.textContent = `${shockPct >= 0 ? "+" : ""}${shockPct.toFixed(1)}%`;
+      readout.style.color = shockPct < 0 ? "var(--accent)" : "var(--ink-secondary)";
+      renderCards();
+    });
+
+    document.querySelectorAll(".reg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        aboveSma = btn.dataset.reg === "above";
+        document.querySelectorAll(".reg-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        renderCards();
       });
     });
+
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll(".filter-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        renderCards();
+      });
+    });
+
+    const toggleAllBtn = document.getElementById("toggle-all-btn");
+    toggleAllBtn.addEventListener("click", () => {
+      const allOpen = expandedIds.size === STRATEGIES.length;
+      expandedIds.clear();
+      if (!allOpen) STRATEGIES.forEach((s) => expandedIds.add(s.id));
+      toggleAllBtn.textContent = allOpen ? "Expand All Deep Dives" : "Collapse All Deep Dives";
+      renderCards();
+    });
+
+    renderCards();
   </script>
 </body>
 </html>
