@@ -21,7 +21,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Sync headers, dropdowns, theme, and mobile fixes
+      - name: Sync headers, dropdowns, theme, and mobile fixes (safe replace)
         env:
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
@@ -54,7 +54,7 @@ jobs:
               *GUIDE_HREFS,
           ]
 
-          THEME_CSS = """
+          THEME_CSS = """/* MDCA-NAV-START */
           /* MDCA Shared Backdrop & Header */
           body {
             background-color: var(--bg, #08080a);
@@ -104,70 +104,99 @@ jobs:
           /* MDCA Mobile Header Fixes */
           @media (max-width: 768px) {
             header {
-              max-height: 112px;
-              overflow-y: auto;
+              max-height: none;
+              overflow: visible;
             }
             .header-inner {
-              min-height: 54px;
+              flex-direction: column;
+              align-items: stretch;
+              gap: 8px;
+              min-height: 0;
               padding: 8px 0;
-              gap: 8px 12px;
             }
             .brand {
               font-size: 12.5px;
+              overflow: hidden;
+              text-overflow: ellipsis;
             }
             .nav-links {
-              gap: 6px 12px;
+              display: flex;
+              flex-wrap: nowrap;
+              overflow-x: auto;
+              -webkit-overflow-scrolling: touch;
+              scrollbar-width: none;
+              gap: 14px;
+              padding-bottom: 2px;
               font-size: 12px;
             }
+            .nav-links::-webkit-scrollbar {
+              display: none;
+            }
+            .nav-links a,
             .nav-drop-btn {
-              min-height: 36px;
-              padding: 4px 2px;
+              flex: 0 0 auto;
+              min-height: 34px;
               display: inline-flex;
               align-items: center;
+              white-space: nowrap;
             }
-            .nav-menu {
-              position: fixed;
-              top: 96px;
-              left: 12px;
-              right: 12px;
-              min-width: 0;
-              max-height: calc(100vh - 120px);
-            }
-            .nav-dropdown:hover .nav-menu {
+            .nav-dropdown:hover .nav-menu,
+            .nav-dropdown:focus-within .nav-menu {
               display: none;
             }
             .nav-dropdown.open .nav-menu {
               display: flex;
               flex-direction: column;
               gap: 2px;
+              position: fixed;
+              left: 12px;
+              right: 12px;
+              top: var(--mdca-header-bottom, 92px);
+              min-width: 0;
+              max-height: calc(100dvh - var(--mdca-header-bottom, 92px) - 16px);
+              overflow-y: auto;
             }
           }
-          """.strip()
+          /* MDCA-NAV-END */""".strip()
 
-          DROPDOWN_JS = """
-          <script data-mdca-nav>
+          DROPDOWN_JS = """<script data-mdca-nav>
           (() => {
             if (window.__mdcaNavBound) return;
             window.__mdcaNavBound = true;
+
             const closeAll = () =>
               document.querySelectorAll(".nav-dropdown.open").forEach((d) => d.classList.remove("open"));
+
+            const syncHeaderOffset = () => {
+              const hdr = document.querySelector("header");
+              if (!hdr) return;
+              const bottom = Math.round(hdr.getBoundingClientRect().bottom);
+              document.documentElement.style.setProperty("--mdca-header-bottom", `${bottom + 6}px`);
+            };
+
             document.addEventListener("click", (e) => {
               const btn = e.target.closest(".nav-drop-btn");
               if (btn) {
                 const drop = btn.closest(".nav-dropdown");
                 const willOpen = !drop.classList.contains("open");
                 closeAll();
-                if (willOpen) drop.classList.add("open");
+                if (willOpen) {
+                  syncHeaderOffset();
+                  drop.classList.add("open");
+                }
                 return;
               }
               if (!e.target.closest(".nav-dropdown")) closeAll();
             });
+
             document.addEventListener("keydown", (e) => {
               if (e.key === "Escape") closeAll();
             });
+
+            window.addEventListener("scroll", closeAll, { passive: true });
+            window.addEventListener("resize", syncHeaderOffset, { passive: true });
           })();
-          </script>
-          """.strip()
+          </script>""".strip()
 
           def a_tag(href: str, label: str, current: str, match_href: str | None = None) -> str:
               target = match_href if match_href is not None else href
@@ -205,6 +234,10 @@ jobs:
               )
 
           header_re = re.compile(r"<header\b[^>]*>.*?</header>", re.DOTALL | re.IGNORECASE)
+          nav_css_block_re = re.compile(r"/\*\s*MDCA-NAV-START\s*\*/.*?/\*\s*MDCA-NAV-END\s*\*/", re.DOTALL)
+          legacy_backdrop_re = re.compile(r"/\*\s*MDCA Shared Backdrop & Header\s*\*/.*?(?=\s*</style>)", re.DOTALL)
+          legacy_drop_re = re.compile(r"/\*\s*MDCA Shared Header Dropdown\s*\*/.*?(?=\s*(?:/\*\s*MDCA|</style>))", re.DOTALL)
+          nav_js_re = re.compile(r"<script\s+data-mdca-nav>.*?</script>", re.DOTALL | re.IGNORECASE)
           style_close_re = re.compile(r"</style>", re.IGNORECASE)
           body_close_re = re.compile(r"</body>", re.IGNORECASE)
           dry_run = os.environ.get("DRY_RUN", "true").lower() == "true"
@@ -221,10 +254,19 @@ jobs:
 
               updated = header_re.sub(build_header(fname), text, count=1)
 
-              if "/* MDCA Shared Backdrop & Header */" not in updated and style_close_re.search(updated):
-                  updated = style_close_re.sub(f"\n    {THEME_CSS}\n  </style>", updated, count=1)
+              # Cleanly replace prior synced CSS instead of duplicating it
+              if nav_css_block_re.search(updated):
+                  updated = nav_css_block_re.sub(THEME_CSS, updated, count=1)
+              else:
+                  updated = legacy_backdrop_re.sub("", updated)
+                  updated = legacy_drop_re.sub("", updated)
+                  if style_close_re.search(updated):
+                      updated = style_close_re.sub(f"\n    {THEME_CSS}\n  </style>", updated, count=1)
 
-              if 'data-mdca-nav' not in updated and body_close_re.search(updated):
+              # Cleanly replace prior synced JS instead of duplicating it
+              if nav_js_re.search(updated):
+                  updated = nav_js_re.sub(DROPDOWN_JS, updated, count=1)
+              elif body_close_re.search(updated):
                   updated = body_close_re.sub(f"\n  {DROPDOWN_JS}\n</body>", updated, count=1)
 
               changed = updated != text
@@ -240,6 +282,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if ! git diff --staged --quiet; then
-            git commit -m "Sync headers, Guides dropdown, index gradient, and mobile nav fixes"
+            git commit -m "Safe sync: headers, Guides dropdown, gradient, and mobile nav fixes"
             git push
           fi
