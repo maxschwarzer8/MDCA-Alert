@@ -21,7 +21,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Sync headers across HTML files
+      - name: Sync all HTML headers and dropdown styles
         env:
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
@@ -29,81 +29,166 @@ jobs:
           import os, pathlib, re
 
           root = pathlib.Path(".")
-          skip_dirs = {".git", ".github", "node_modules", ".venv", "venv"}
-          html_files = sorted(
-              p for p in root.rglob("*.html")
-              if not (set(p.parts) & skip_dirs)
-          )
 
-          article_files = [
-              p for p in html_files
-              if "article" in p.as_posix().lower() or "blog" in p.as_posix().lower()
+          GUIDES = [
+              ("what-is-modified-dca.html", "What Is Modified DCA?"),
+              ("ghhf-dca-strategy.html", "GHHF DCA Strategy"),
           ]
 
-          def web_path(p: pathlib.Path) -> str:
-              return "/" + p.as_posix().lstrip("./")
+          ETF_PAGES = [
+              ("a200-dca-calculator.html", "A200.AX"),
+              ("bgbl-dca-calculator.html", "BGBL.AX"),
+              ("dhhf-dca-calculator.html", "DHHF.AX"),
+              ("ivv-dca-calculator.html", "IVV.AX"),
+              ("ndq-dca-calculator.html", "NDQ.AX"),
+              ("qqq-dca-calculator.html", "QQQ"),
+              ("vas-dca-calculator.html", "VAS.AX"),
+              ("vgs-dca-calculator.html", "VGS.AX"),
+              ("voo-dca-calculator.html", "VOO"),
+          ]
 
-          def build_header(current: pathlib.Path) -> str:
-              cur = web_path(current)
-              top_links = [
-                  ("/", "Calculator"),
-                  ("/backtest.html", "Backtester"),
-                  ("/strategies.html", "Strategy Guide"),
-              ]
-              nav = [
-                  f'<a href="{href}"{" class=\"active\"" if cur == href else ""}>{label}</a>'
-                  for href, label in top_links
-              ]
+          ARTICLE_HREFS = {h for h, _ in GUIDES} | {h for h, _ in ETF_PAGES}
 
-              if article_files:
-                  items = "\n".join(
-                      f'      <a href="{web_path(a)}"{" class=\"active\"" if cur == web_path(a) else ""}>{a.stem.replace("-", " ").title()}</a>'
-                      for a in article_files
-                  )
-                  is_art = any(cur == web_path(a) for a in article_files)
-                  nav.append(
-                      f'<div class="nav-dropdown">\n'
-                      f'  <button type="button" class="nav-drop-btn{" active" if is_art else ""}">Articles &#9662;</button>\n'
-                      f'  <div class="nav-menu">\n{items}\n  </div>\n'
-                      f'</div>'
-                  )
+          ALL_PAGES = [
+              "index.html",
+              "backtest.html",
+              "strategies.html",
+              "dashboard.html",
+              *ARTICLE_HREFS,
+          ]
 
-              for href, label in [("/#tiers", "Plans"), ("/dashboard.html", "Manage Subscription")]:
-                  nav.append(f'<a href="{href}"{" class=\"active\"" if cur == href else ""}>{label}</a>')
+          DROPDOWN_CSS = """
+          /* MDCA Shared Header Dropdown */
+          .nav-dropdown { position: relative; display: inline-flex; align-items: center; }
+          .nav-drop-btn {
+            background: none; border: none; color: var(--ink-secondary, #a1a1aa);
+            font: inherit; cursor: pointer; padding: 0; white-space: nowrap;
+          }
+          .nav-drop-btn:hover, .nav-drop-btn.active { color: var(--ink, #f4f4f5); }
+          .nav-menu {
+            display: none; position: absolute; top: calc(100% + 8px); right: 0;
+            min-width: 210px; max-height: 75vh; overflow-y: auto;
+            background: var(--surface-elevated, #16161a);
+            border: 1px solid var(--border-strong, #323238);
+            border-radius: 8px; padding: 6px; z-index: 80;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+          }
+          .nav-dropdown.open .nav-menu,
+          .nav-dropdown:hover .nav-menu,
+          .nav-dropdown:focus-within .nav-menu { display: flex; flex-direction: column; gap: 2px; }
+          .nav-group-label {
+            font-family: var(--font-mono, monospace); font-size: 10px;
+            text-transform: uppercase; letter-spacing: 0.08em;
+            color: var(--ink-muted, #71717a); padding: 6px 10px 2px;
+          }
+          .nav-menu a { padding: 6px 10px; border-radius: 6px; font-size: 12.5px; }
+          .nav-menu a:hover, .nav-menu a.active {
+            background: rgba(255, 255, 255, 0.06); color: var(--ink, #f4f4f5);
+          }
+          .nav-divider { height: 1px; background: var(--border, #222226); margin: 5px 4px; }
+          """.strip()
+
+          DROPDOWN_JS = """
+          <script data-mdca-nav>
+          (() => {
+            if (window.__mdcaNavBound) return;
+            window.__mdcaNavBound = true;
+            document.addEventListener("click", (e) => {
+              const btn = e.target.closest(".nav-drop-btn");
+              const openDrops = document.querySelectorAll(".nav-dropdown.open");
+              if (btn) {
+                const drop = btn.closest(".nav-dropdown");
+                const willOpen = !drop.classList.contains("open");
+                openDrops.forEach((d) => d.classList.remove("open"));
+                if (willOpen) drop.classList.add("open");
+                return;
+              }
+              if (!e.target.closest(".nav-dropdown")) {
+                openDrops.forEach((d) => d.classList.remove("open"));
+              }
+            });
+          })();
+          </script>
+          """.strip()
+
+          def a_tag(href: str, label: str, current: str, match_href: str | None = None) -> str:
+              target = match_href if match_href is not None else href
+              cls = ' class="active"' if current == target else ""
+              return f'<a href="{href}"{cls}>{label}</a>'
+
+          def build_header(current: str) -> str:
+              in_articles = current in ARTICLE_HREFS
+              guides_html = "\n            ".join(a_tag(h, l, current) for h, l in GUIDES)
+              etf_html = "\n            ".join(a_tag(h, l, current) for h, l in ETF_PAGES)
+              calc_tag = a_tag("./", "Calculator", current, match_href="index.html")
+              bt_tag = a_tag("backtest.html", "Backtester", current)
+              strat_tag = a_tag("strategies.html", "Strategy Guide", current)
+              dash_tag = a_tag("dashboard.html", "Manage Subscription", current)
 
               return (
-                  '<header>\n'
+                  "<header>\n"
                   '  <div class="container header-inner">\n'
-                  '    <a href="/" class="brand"><span class="brand-dot"></span><span>Modified Dollar Cost Averaging</span></a>\n'
-                  '    <nav class="nav-links" aria-label="Primary">\n      '
-                  + "\n      ".join(nav)
-                  + '\n    </nav>\n'
+                  '    <a href="./" class="brand">\n'
+                  '      <span class="brand-dot"></span>\n'
+                  '      <span>Modified Dollar Cost Averaging</span>\n'
+                  '    </a>\n'
+                  '    <nav class="nav-links" aria-label="Primary">\n'
+                  f'      {calc_tag}\n'
+                  f'      {bt_tag}\n'
+                  f'      {strat_tag}\n'
+                  '      <div class="nav-dropdown">\n'
+                  f'        <button type="button" class="nav-drop-btn{" active" if in_articles else ""}">Articles &#9662;</button>\n'
+                  '        <div class="nav-menu">\n'
+                  '          <div class="nav-group-label">Guides</div>\n'
+                  f'            {guides_html}\n'
+                  '          <div class="nav-divider"></div>\n'
+                  '          <div class="nav-group-label">ETF Calculators</div>\n'
+                  f'            {etf_html}\n'
+                  '        </div>\n'
+                  '      </div>\n'
+                  '      <a href="./#tiers">Plans</a>\n'
+                  f'      {dash_tag}\n'
+                  '    </nav>\n'
                   '  </div>\n'
                   '</header>'
               )
 
           header_re = re.compile(r"<header\b[^>]*>.*?</header>", re.DOTALL | re.IGNORECASE)
+          style_close_re = re.compile(r"</style>", re.IGNORECASE)
+          body_close_re = re.compile(r"</body>", re.IGNORECASE)
           dry_run = os.environ.get("DRY_RUN", "true").lower() == "true"
 
-          for p in html_files:
-              text = p.read_text(encoding="utf-8")
-              if not header_re.search(text):
-                  print(f"SKIP (no <header>): {p}")
+          for fname in sorted(set(ALL_PAGES)):
+              path = root / fname
+              if not path.exists():
+                  print(f"MISSING: {fname}")
                   continue
-              new_text = header_re.sub(build_header(p), text, count=1)
-              changed = new_text != text
-              print(f"{'WOULD UPDATE' if dry_run else 'UPDATED'}: {p} (changed={changed})")
+              text = path.read_text(encoding="utf-8")
+              if not header_re.search(text):
+                  print(f"SKIP (no <header>): {fname}")
+                  continue
+
+              updated = header_re.sub(build_header(fname), text, count=1)
+
+              if "/* MDCA Shared Header Dropdown */" not in updated and style_close_re.search(updated):
+                  updated = style_close_re.sub(f"\n    {DROPDOWN_CSS}\n  </style>", updated, count=1)
+
+              if 'data-mdca-nav' not in updated and body_close_re.search(updated):
+                  updated = body_close_re.sub(f"\n  {DROPDOWN_JS}\n</body>", updated, count=1)
+
+              changed = updated != text
+              print(f"{'WOULD UPDATE' if dry_run else 'UPDATED'}: {fname} (changed={changed})")
               if not dry_run and changed:
-                  p.write_text(new_text, encoding="utf-8")
+                  path.write_text(updated, encoding="utf-8")
           EOF
 
-      - name: Commit updated HTML files
+      - name: Commit synced headers
         if: ${{ inputs.dry_run == 'false' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if ! git diff --staged --quiet; then
-            git commit -m "Sync site headers and grouped articles menu"
+            git commit -m "Sync all HTML headers with grouped Articles dropdown"
             git push
           fi
