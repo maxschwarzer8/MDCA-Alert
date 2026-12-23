@@ -35,12 +35,17 @@ jobs:
               ("a200-dca-calculator.html", "A200.AX Guide"),
               ("bgbl-dca-calculator.html", "BGBL.AX Guide"),
               ("dhhf-dca-calculator.html", "DHHF.AX Guide"),
+              ("fang-dca-calculator.html", "FANG.AX Guide"),
               ("ivv-dca-calculator.html", "IVV.AX Guide"),
               ("ndq-dca-calculator.html", "NDQ.AX Guide"),
               ("qqq-dca-calculator.html", "QQQ Guide"),
+              ("schd-dca-calculator.html", "SCHD Guide"),
               ("vas-dca-calculator.html", "VAS.AX Guide"),
+              ("vdhg-dca-calculator.html", "VDHG.AX Guide"),
               ("vgs-dca-calculator.html", "VGS.AX Guide"),
+              ("vhy-dca-calculator.html", "VHY.AX Guide"),
               ("voo-dca-calculator.html", "VOO Guide"),
+              ("vti-dca-calculator.html", "VTI Guide"),
           ]
 
           GUIDE_HREFS = {h for h, _ in GUIDES}
