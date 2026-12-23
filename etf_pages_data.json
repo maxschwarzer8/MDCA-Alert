@@ -480,5 +480,178 @@
         ]
       }
     ]
+  },
+  {
+    "slug": "vdhg-dca-calculator.html",
+    "ticker": "VDHG.AX",
+    "name": "Vanguard Diversified High Growth Index ETF",
+    "short_name": "Vanguard VDHG",
+    "exchange": "ASX",
+    "currency": "AUD",
+    "mer": "0.27%",
+    "headline": "VDHG.AX Modified DCA Guide — All-in-One 90/10 Dip Sizing",
+    "subtitle": "Automate Dip & Fill order sizing for VDHG.AX across domestic, global, and defensive assets without selling units.",
+    "why_mdca": "VDHG.AX is one of Australia's most popular all-in-one ETFs, targeting 90% growth and 10% income assets. Modified DCA keeps your regular contribution habit intact while tilting extra cash into 21-day pullbacks.",
+    "backtest": {
+      "window": "Pending backtest run",
+      "win_rate": "Pending",
+      "median_excess": "Pending",
+      "worst_window": "Pending",
+      "preset": "A = 40 (Above 200-SMA) / A = 15 (Below 200-SMA), 21d Lookback"
+    },
+    "sections": [
+      {
+        "heading": "1. All-in-One 90/10 Allocation Under Modified DCA",
+        "paragraphs": [
+          "Vanguard Diversified High Growth Index ETF (VDHG.AX) packages Australian shares, international shares (hedged and unhedged), emerging markets, small caps, and 10% fixed interest/cash into one ASX ticker at a 0.27% management fee.",
+          "Because the 10% bond/cash sleeve slightly dampens volatility compared with 100% equity funds, VDHG delivers steadier 21-day pullbacks that pair smoothly with rule-based dip sizing."
+        ]
+      },
+      {
+        "heading": "2. 200-SMA Regime Filtering & Buy-Only Tax Discipline",
+        "paragraphs": [
+          "Above the 200-day SMA, A = 40 scales up your buy parcel during routine pullbacks; below the 200-SMA, sensitivity steps down to A = 15 so dry powder stretches across prolonged downturns.",
+          "With a strict 1.0x floor, rallies revert to your baseline buy—never selling units or triggering unnecessary Capital Gains Tax events."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "vhy-dca-calculator.html",
+    "ticker": "VHY.AX",
+    "name": "Vanguard Australian Shares High Yield ETF",
+    "short_name": "Vanguard VHY",
+    "exchange": "ASX",
+    "currency": "AUD",
+    "mer": "0.25%",
+    "headline": "VHY.AX Modified DCA Guide — Australian High-Yield Dip Sizing",
+    "subtitle": "Scale 21-day pullback buys into VHY.AX while pacing cash deployment across ASX dividend-cycle drawdowns.",
+    "why_mdca": "VHY.AX tilts toward Australian dividend payers, where ex-dividend drops and cyclical sector rotations frequently create 21-day pullbacks. Modified DCA buys extra units on dips without selling shares or triggering CGT.",
+    "backtest": {
+      "window": "Pending backtest run",
+      "win_rate": "Pending",
+      "median_excess": "Pending",
+      "worst_window": "Pending",
+      "preset": "A = 40 (Above 200-SMA) / A = 15 (Below 200-SMA), 21d Lookback"
+    },
+    "sections": [
+      {
+        "heading": "1. Dividend-Focused ASX Exposure Under Modified DCA",
+        "paragraphs": [
+          "Vanguard Australian Shares High Yield ETF (VHY.AX) tracks the FTSE Australia High Dividend Yield Index at a 0.25% MER, concentrating on higher-yielding ASX companies with A-REITs excluded and caps of 40% per industry and 10% per stock.",
+          "Pairing a dividend-tilted ASX ETF with Modified DCA lets you keep your regular contribution schedule while directing larger parcels into short-term pullbacks."
+        ]
+      },
+      {
+        "heading": "2. 200-SMA Regime Filtering & Buy-Only Discipline",
+        "paragraphs": [
+          "Above the 200-day SMA, A = 40 scales up your VHY.AX order size during 21-day dips; below the 200-SMA, sensitivity steps down to A = 15 so cash reserves aren't exhausted early in a prolonged cyclical downturn.",
+          "Because the multiplier is clamped at a 1.0x floor on rallies, you never trigger avoidable sell orders or Capital Gains Tax events."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "fang-dca-calculator.html",
+    "ticker": "FANG.AX",
+    "name": "Global X FANG+ ETF",
+    "short_name": "Global X FANG+",
+    "exchange": "ASX",
+    "currency": "AUD",
+    "mer": "0.35%",
+    "headline": "FANG.AX Modified DCA Guide — Concentrated Tech Dip Sizing",
+    "subtitle": "Manage 21-day volatility in FANG.AX with capped Dip & Fill sizing and a 200-day SMA filter.",
+    "why_mdca": "FANG.AX concentrates in a tight basket of global mega-cap tech leaders, producing wide 21-day swings. A max parcel cap and 200-SMA regime filter help size pullbacks without over-committing in a single week.",
+    "backtest": {
+      "window": "Pending backtest run",
+      "win_rate": "Pending",
+      "median_excess": "Pending",
+      "worst_window": "Pending",
+      "preset": "A = 40 (Above 200-SMA) / A = 15 (Below 200-SMA), 21d Lookback"
+    },
+    "sections": [
+      {
+        "heading": "1. High-Conviction Tech Swings on the ASX",
+        "paragraphs": [
+          "Global X FANG+ ETF (FANG.AX) tracks the NYSE FANG+ Index at a 0.35% MER, giving AUD investors unhedged exposure to a concentrated basket of global technology and AI-linked leaders.",
+          "Modified DCA formalizes when to step up parcel sizes on 21-day pullbacks while your personal cap prevents a single week from dominating your cash budget."
+        ]
+      },
+      {
+        "heading": "2. Why Bear-Market Throttling Matters for Concentrated ETFs",
+        "paragraphs": [
+          "Concentrated growth baskets can experience extended valuation resets below their 200-day SMA. Dropping sensitivity from A = 40 to A = 15 in downtrend regimes paces deployment until momentum stabilizes."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "schd-dca-calculator.html",
+    "ticker": "SCHD",
+    "name": "Schwab U.S. Dividend Equity ETF",
+    "short_name": "Schwab SCHD",
+    "exchange": "NYSE Arca",
+    "currency": "USD",
+    "mer": "0.06%",
+    "headline": "SCHD Modified DCA Guide — U.S. Dividend-Growth Dip Sizing",
+    "subtitle": "Apply 21-day pullback sizing and a 200-day SMA regime filter to USD contributions in SCHD.",
+    "why_mdca": "SCHD screens US equities for dividend quality and cash-flow durability. Modified DCA keeps your baseline USD buys steady on rallies and scales up selectively during 21-day pullbacks.",
+    "backtest": {
+      "window": "Pending backtest run",
+      "win_rate": "Pending",
+      "median_excess": "Pending",
+      "worst_window": "Pending",
+      "preset": "A = 40 (Above 200-SMA) / A = 15 (Below 200-SMA), 21d Lookback"
+    },
+    "sections": [
+      {
+        "heading": "1. Quality Dividend Growth Under Return-Scaled DCA",
+        "paragraphs": [
+          "Schwab U.S. Dividend Equity ETF (SCHD) holds 100 high-yielding U.S. stocks with histories of increasing dividends at a 0.06% expense ratio.",
+          "Using Modified DCA on SCHD keeps your core USD accumulation rule-based—buying base parcels during flat or rising markets and scaling up during 21-day dips."
+        ]
+      },
+      {
+        "heading": "2. Regime Filter & FX Considerations",
+        "paragraphs": [
+          "The 200-SMA filter separates routine pullbacks (A = 40) from broader defensive drawdowns (A = 15) while maintaining a 1.0x buy-only floor. For Australian investors buying US-listed ETFs, remember to account for AUD/USD conversion costs and W-8BEN withholding rules."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "vti-dca-calculator.html",
+    "ticker": "VTI",
+    "name": "Vanguard Total Stock Market ETF",
+    "short_name": "Vanguard VTI",
+    "exchange": "NYSE Arca",
+    "currency": "USD",
+    "mer": "0.03%",
+    "headline": "VTI Modified DCA Guide — Total U.S. Market Dip Sizing",
+    "subtitle": "Scale USD contributions across 3,500+ U.S. stocks on 21-day pullbacks with a 200-day SMA regime filter.",
+    "why_mdca": "VTI gives investors total U.S. equity exposure across large, mid, and small caps at a 0.03% expense ratio. Modified DCA replaces discretionary dip-buying with a transparent 21-day formula.",
+    "backtest": {
+      "window": "Pending backtest run",
+      "win_rate": "Pending",
+      "median_excess": "Pending",
+      "worst_window": "Pending",
+      "preset": "A = 40 (Above 200-SMA) / A = 15 (Below 200-SMA), 21d Lookback"
+    },
+    "sections": [
+      {
+        "heading": "1. Total U.S. Market Coverage Under Modified DCA",
+        "paragraphs": [
+          "Vanguard Total Stock Market ETF (VTI) holds more than 3,500 U.S. stocks of all sizes at a 0.03% expense ratio, making it a staple alternative to S&P 500-only funds like VOO.",
+          "Modified DCA leaves your regular USD purchase schedule untouched during steady rallies while systematically increasing parcel size when 21-trading-day pullbacks appear."
+        ]
+      },
+      {
+        "heading": "2. 200-SMA Filtering & Buy-Only Accumulation",
+        "paragraphs": [
+          "Above the 200-day SMA, A = 40 leans into short V-shaped consolidations; below the 200-SMA, dropping to A = 15 conserves cash through wider macro drawdowns.",
+          "Because the multiplier never drops below 1.0x, you stay buy-only and avoid selling shares during rallies."
+        ]
+      }
+    ]
   }
 ]
