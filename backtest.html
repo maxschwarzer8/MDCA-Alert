@@ -4,8 +4,8 @@
   <link rel="icon" type="image/svg+xml" href="https://modifieddca.com/favicon.svg" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MDCA Backtest Tool — Compare Flat DCA vs Modified DCA</title>
-  <meta name="description" content="Backtest any ASX or US ETF with equal-capital Flat DCA vs Modified DCA (MDCA) Dip & Fill strategies using historical Yahoo Finance data." />
+  <title>MDCA Backtest Tool — Compare DCA &amp; Modified DCA Strategies</title>
+  <meta name="description" content="Backtest Flat DCA, MDCA 200-SMA Filtered, ATH Drawdown, Bidirectional Band, and custom strategies on equal capital." />
   <link rel="canonical" href="https://modifieddca.com/backtest.html" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -28,6 +28,7 @@
       --pro-dim: rgba(56, 189, 248, 0.09);
       --pro-border: rgba(56, 189, 248, 0.32);
       --warn: #f59e0b;
+      --pink: #f472b6;
       --purple: #a78bfa;
       --error-bg: rgba(239, 68, 68, 0.09);
       --error-ink: #fca5a5;
@@ -47,11 +48,11 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    .container { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+    .container { width: 100%; max-width: 1140px; margin: 0 auto; padding: 0 28px; }
     header {
       position: sticky; top: 0; z-index: 40;
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      background: rgba(8, 8, 10, 0.8); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      background: rgba(8, 8, 10, 0.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
     }
     .header-inner { display: flex; align-items: center; justify-content: space-between; min-height: 64px; padding: 10px 0; flex-wrap: wrap; gap: 10px 20px; }
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 13.5px; letter-spacing: 0.03em; color: var(--ink); text-decoration: none; }
@@ -63,9 +64,9 @@
     main { padding: 44px 0 88px; }
     .kicker { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
     h1 { font-size: 38px; line-height: 1.14; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 12px; }
-    .lead { font-size: 16px; color: var(--ink-secondary); max-width: 68ch; margin-bottom: 32px; }
+    .lead { font-size: 16px; color: var(--ink-secondary); max-width: 70ch; margin-bottom: 30px; }
 
-    .layout-grid { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 24px; align-items: start; }
+    .layout-grid { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: 24px; align-items: start; }
     .layout-grid > * { min-width: 0; }
 
     .panel {
@@ -76,9 +77,9 @@
     .panel-title { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
     .panel-sub { font-size: 12.5px; color: var(--ink-muted); margin-bottom: 18px; }
 
-    .field { margin-bottom: 16px; }
+    .field { margin-bottom: 15px; }
     label { display: block; font-size: 12.5px; font-weight: 500; color: var(--ink-secondary); margin-bottom: 6px; }
-    .label-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; gap: 8px; }
+    .label-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
     .label-row label { margin-bottom: 0; }
     .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
@@ -96,8 +97,30 @@
     .chip:hover { border-color: var(--accent-border); color: var(--ink); }
 
     .split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .custom-box { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
-    .custom-badge { display: inline-block; font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--pro-accent); background: var(--pro-dim); border: 1px solid var(--pro-border); border-radius: 4px; padding: 2px 7px; margin-bottom: 10px; }
+    .custom-box { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .custom-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .custom-badge { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--pro-accent); background: var(--pro-dim); border: 1px solid var(--pro-border); border-radius: 4px; padding: 2px 7px; }
+    .toggle-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-secondary); margin-bottom: 14px; cursor: pointer; }
+    .toggle-row input { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+
+    /* Hover info tooltip */
+    .info-wrap { position: relative; display: inline-flex; align-items: center; gap: 5px; }
+    .info-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 16px; height: 16px; border-radius: 50%;
+      font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+      color: var(--ink-secondary); background: var(--surface-elevated);
+      border: 1px solid var(--border-strong); cursor: help; flex-shrink: 0;
+    }
+    .info-pop {
+      display: none; position: fixed; z-index: 80;
+      width: 260px; padding: 10px 12px; border-radius: 8px;
+      background: #19191f; border: 1px solid var(--border-strong);
+      color: var(--ink-secondary); font-family: var(--font-sans); font-size: 12px; line-height: 1.45;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55); pointer-events: none;
+    }
+    .info-wrap:hover .info-pop,
+    .info-wrap:focus-within .info-pop { display: block; }
 
     .run-btn {
       width: 100%; height: 42px; margin-top: 6px; background: var(--ink); color: var(--bg);
@@ -105,41 +128,53 @@
     }
     .run-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    .status { display: none; margin-top: 14px; padding: 10px 12px; border-radius: 7px; font-size: 12.5px; }
+    .status { display: none; margin-top: 14px; padding: 10px 12px; border-radius: 7px; font-size: 12.5px; overflow-wrap: anywhere; }
     .status.error { display: block; background: var(--error-bg); color: var(--error-ink); border: 1px solid var(--error-border); }
     .status.info { display: block; background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent-border); }
 
     .chart-wrap { position: relative; width: 100%; height: 340px; margin-top: 8px; }
-    .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
     .stat-card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; min-width: 0; }
-    .stat-name { font-size: 11px; font-family: var(--font-mono); color: var(--ink-muted); margin-bottom: 4px; }
+    .stat-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
+    .stat-name { font-size: 11px; font-family: var(--font-mono); color: var(--ink-muted); }
     .stat-val { font-family: var(--font-mono); font-size: 16px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
     .stat-diff { font-family: var(--font-mono); font-size: 11px; margin-top: 3px; }
     .pos { color: var(--accent); }
     .neg { color: #f87171; }
 
     .table-wrap { width: 100%; overflow-x: auto; margin-top: 18px; border: 1px solid var(--border); border-radius: 8px; }
-    table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-family: var(--font-mono); min-width: 520px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-family: var(--font-mono); min-width: 540px; }
     th, td { padding: 10px 12px; text-align: right; border-bottom: 1px solid var(--border); }
     th:first-child, td:first-child { text-align: left; font-family: var(--font-sans); font-weight: 600; }
     th { background: var(--bg); color: var(--ink-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
     tr:last-child td { border-bottom: none; }
 
+    .note-row {
+      margin-top: 18px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px;
+    }
+    .why-box {
+      padding: 16px 18px; border-radius: 10px;
+      background: var(--accent-dim); border: 1px solid var(--accent-border);
+    }
+    .why-box-title { font-size: 13px; font-weight: 700; color: var(--accent); margin-bottom: 5px; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.05em; }
+    .why-box p { font-size: 13px; color: var(--ink-secondary); line-height: 1.55; }
+
     .pro-cta {
-      margin-top: 20px; padding: 16px 18px; border-radius: 10px;
+      padding: 16px 18px; border-radius: 10px;
       background: linear-gradient(135deg, rgba(56, 189, 248, 0.1) 0%, rgba(18, 18, 21, 0.9) 70%);
       border: 1px solid var(--pro-border);
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
     }
     .pro-cta a {
-      display: inline-block; padding: 9px 14px; border-radius: 6px;
-      background: var(--pro-accent); color: #04121a; font-weight: 700; font-size: 12.5px; text-decoration: none; white-space: nowrap;
+      display: inline-block; width: fit-content; padding: 9px 14px; border-radius: 6px;
+      background: var(--pro-accent); color: #04121a; font-weight: 700; font-size: 12.5px; text-decoration: none;
     }
-    .disclaimer { margin-top: 14px; font-size: 11.5px; color: var(--ink-muted); }
+    .disclaimer { margin-top: 14px; font-size: 11.5px; color: var(--ink-muted); line-height: 1.5; }
 
-    @media (max-width: 900px) {
+    @media (max-width: 960px) {
       .layout-grid { grid-template-columns: minmax(0, 1fr); }
       .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .note-row { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 600px) {
       .container { padding: 0 16px; }
@@ -170,24 +205,24 @@
       <div class="kicker">Historical Simulation &bull; Equal Capital</div>
       <h1>ETF DCA Strategy Backtester</h1>
       <p class="lead">
-        Compare what would have happened using <strong>Flat DCA</strong>, your default <strong>MDCA (200-SMA Filtered)</strong>, <strong>Aggressive MDCA</strong>, and a <strong>Custom Strategy</strong>—all scaled to deploy the exact same total capital.
+        Compare flat buying, dip scaling, drawdown rules, and a custom strategy on the same total capital. Hover any <strong>?</strong> badge to see what each rule actually does.
       </p>
 
       <div class="layout-grid">
-        <!-- Controls -->
         <aside class="panel">
           <div class="panel-title">Backtest Settings</div>
-          <div class="panel-sub">Fetches daily historical closes via Yahoo Finance.</div>
+          <div class="panel-sub">Uses cached repo JSON for core ETFs; falls back to proxies for custom tickers.</div>
 
           <div class="field">
             <label for="bt-ticker">ETF / Stock Ticker</label>
-            <input type="text" id="bt-ticker" value="IVV.AX" placeholder="e.g. DHHF.AX, IVV.AX, SPY" />
+            <input type="text" id="bt-ticker" value="GHHF.AX" placeholder="e.g. GHHF.AX, DHHF.AX, SPY" />
             <div class="chips">
               <button type="button" class="chip" data-sym="GHHF.AX">GHHF.AX</button>
               <button type="button" class="chip" data-sym="DHHF.AX">DHHF.AX</button>
               <button type="button" class="chip" data-sym="BGBL.AX">BGBL.AX</button>
               <button type="button" class="chip" data-sym="IVV.AX">IVV.AX</button>
               <button type="button" class="chip" data-sym="VAS.AX">VAS.AX</button>
+              <button type="button" class="chip" data-sym="SCHD">SCHD</button>
               <button type="button" class="chip" data-sym="SPY">SPY</button>
             </div>
           </div>
@@ -209,24 +244,43 @@
           </div>
 
           <div class="custom-box">
-            <span class="custom-badge">Custom Strategy (Pro Preview)</span>
+            <div class="custom-head">
+              <span class="custom-badge">Custom Strategy (Pro Alerts)</span>
+            </div>
+
+            <label class="toggle-row">
+              <input type="checkbox" id="custom-sma" checked />
+              <span>Use 200-SMA regime filter (cuts A in downtrends)</span>
+            </label>
+
             <div class="field">
               <div class="label-row">
-                <label for="custom-a">Sensitivity (A)</label>
+                <span class="info-wrap">
+                  <label for="custom-a">Sensitivity (A)</label>
+                  <button type="button" class="info-btn" data-tip="How aggressively your buy scales up on pullbacks. Higher A = bigger dip buys.">?</button>
+                </span>
                 <span class="mono" style="font-size:12px;color:var(--pro-accent);" id="custom-a-val">30</span>
               </div>
               <input type="range" id="custom-a" min="5" max="80" step="5" value="30" />
             </div>
+
             <div class="field">
               <div class="label-row">
-                <label for="custom-lb">Lookback Days</label>
-                <span class="mono" style="font-size:12px;color:var(--pro-accent);" id="custom-lb-val">14d</span>
+                <span class="info-wrap">
+                  <label for="custom-lb">Lookback Days</label>
+                  <button type="button" class="info-btn" data-tip="How many trading days back the formula measures returns (e.g. 21 days ≈ 1 trading month).">?</button>
+                </span>
+                <span class="mono" style="font-size:12px;color:var(--pro-accent);" id="custom-lb-val">21d</span>
               </div>
-              <input type="range" id="custom-lb" min="5" max="63" step="1" value="14" />
+              <input type="range" id="custom-lb" min="5" max="63" step="1" value="21" />
             </div>
+
             <div class="field">
               <div class="label-row">
-                <label for="custom-cap">Max Multiplier Cap</label>
+                <span class="info-wrap">
+                  <label for="custom-cap">Max Multiplier Cap</label>
+                  <button type="button" class="info-btn" data-tip="Hard ceiling on how big a single dip order can get relative to your base order.">?</button>
+                </span>
                 <span class="mono" style="font-size:12px;color:var(--pro-accent);" id="custom-cap-val">5.0x</span>
               </div>
               <input type="range" id="custom-cap" min="2" max="8" step="0.5" value="5" />
@@ -237,7 +291,6 @@
           <div id="bt-status" class="status"></div>
         </aside>
 
-        <!-- Results -->
         <section class="panel">
           <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;">
             <div>
@@ -268,33 +321,79 @@
             </table>
           </div>
 
-          <div class="pro-cta">
-            <div>
-              <div style="font-size:14px;font-weight:600;color:var(--ink);">Like your custom strategy?</div>
-              <div style="font-size:12.5px;color:var(--ink-secondary);">Get automated weekly email alerts using your exact sensitivity, lookback window &amp; cap in MDCA Pro.</div>
+          <div class="note-row">
+            <div class="why-box">
+              <div class="why-box-title">Why I Use MDCA (200-SMA Filtered)</div>
+              <p>
+                It’s my default because it works well most of the time without needing constant babysitting. Stepping down sensitivity below the 200-SMA paces cash during long bear markets, and the buy-only floor avoids selling units or triggering unnecessary CGT events.
+              </p>
             </div>
-            <a href="./#tiers">Unlock with Pro &rarr;</a>
+
+            <div class="pro-cta">
+              <div>
+                <div style="font-size:14px;font-weight:600;color:var(--ink);">Want weekly alerts for your custom rule?</div>
+                <div style="font-size:12.5px;color:var(--ink-secondary);margin-top:4px;">
+                  Free alerts cover the default formula; MDCA Pro automates custom A, lookback windows, and caps.
+                </div>
+              </div>
+              <a href="./#tiers">Join MDCA Pro Waitlist &rarr;</a>
+            </div>
           </div>
 
           <p class="disclaimer">
-            Past historical simulation results are for educational and mathematical comparison only and do not guarantee future performance. Excludes brokerage fees, dividends, and taxes.
+            Disclaimer: This tool is strictly math and historical data simulation—not financial advice. Past performance is not indicative of future results, and simulations exclude brokerage fees, dividends, and tax.
           </p>
         </section>
       </div>
     </div>
   </main>
 
+  <div class="info-pop" id="info-pop" role="tooltip"></div>
+
   <script>
+    const STRATEGY_TIPS = {
+      "Flat DCA": "Buys the exact same dollar amount every week regardless of price. Simple baseline with zero timing logic.",
+      "MDCA (200-SMA Filtered)": "Scales up on 21-day pullbacks (A=40 above 200-SMA) and eases off (A=15 below 200-SMA). Never sells.",
+      "MDCA Aggressive (A=40)": "Applies full A=40 dip scaling on every 21-day pullback even in downtrends. Higher upside in V-dips, heavier cash burn in bear markets.",
+      "ATH Drawdown DCA": "Scales buys based on how far the ETF is below its all-time high rather than short-term 21-day returns.",
+      "Bidirectional Band": "Buys more on dips (up to 4x) and trims down to 0.5x during rallies. More active than buy-only MDCA.",
+      "Custom Strategy": "Your live sliders—test your own sensitivity, lookback window, cap, and optional 200-SMA filter."
+    };
+
+    const pop = document.getElementById("info-pop");
+    function bindTooltips() {
+      document.querySelectorAll(".info-btn").forEach((btn) => {
+        const tip = btn.dataset.tip || STRATEGY_TIPS[btn.dataset.strategy] || "";
+        const show = () => {
+          if (!tip) return;
+          const r = btn.getBoundingClientRect();
+          pop.textContent = tip;
+          pop.style.display = "block";
+          const left = Math.min(window.innerWidth - 276, Math.max(12, r.left - 110));
+          const top = Math.min(window.innerHeight - 110, r.bottom + 8);
+          pop.style.left = `${left}px`;
+          pop.style.top = `${top}px`;
+        };
+        const hide = () => { pop.style.display = "none"; };
+        btn.addEventListener("mouseenter", show);
+        btn.addEventListener("focus", show);
+        btn.addEventListener("mouseleave", hide);
+        btn.addEventListener("blur", hide);
+      });
+    }
+    bindTooltips();
+
     const tickerEl = document.getElementById("bt-ticker");
     const rangeEl = document.getElementById("bt-range");
     const baseEl = document.getElementById("bt-base");
+    const customSmaEl = document.getElementById("custom-sma");
     const customAEl = document.getElementById("custom-a");
     const customLbEl = document.getElementById("custom-lb");
     const customCapEl = document.getElementById("custom-cap");
     const runBtn = document.getElementById("run-bt-btn");
     const statusEl = document.getElementById("bt-status");
     let chartInstance = null;
-    let cachedCloses = null;
+    let cachedRows = null;
     let cachedKey = "";
 
     document.querySelectorAll(".chip").forEach((c) => {
@@ -309,45 +408,76 @@
       document.getElementById("custom-lb-val").textContent = `${customLbEl.value}d`;
       document.getElementById("custom-cap-val").textContent = `${parseFloat(customCapEl.value).toFixed(1)}x`;
     };
-    [customAEl, customLbEl, customCapEl].forEach((el) => {
+    [customAEl, customLbEl, customCapEl, customSmaEl].forEach((el) => {
       el.addEventListener("input", () => {
         syncLabels();
-        if (cachedCloses) computeAndRender(cachedCloses, tickerEl.value.trim().toUpperCase());
+        if (cachedRows) computeAndRender(cachedRows, tickerEl.value.trim().toUpperCase());
+      });
+      el.addEventListener("change", () => {
+        syncLabels();
+        if (cachedRows) computeAndRender(cachedRows, tickerEl.value.trim().toUpperCase());
       });
     });
     syncLabels();
 
+    function normalizeRows(rawRows) {
+      if (!Array.isArray(rawRows)) return [];
+      return rawRows
+        .map((r) => ({
+          date: String(r.date || r[0] || "").slice(0, 10),
+          close: Number(r.close ?? r[1]),
+        }))
+        .filter((r) => r.date && !isNaN(r.close) && r.close > 0);
+    }
+
     async function fetchHistory(ticker, range) {
-      // Fetch extra ~1 year lookback so the 200-SMA is warm at start of window
+      try {
+        const localRes = await fetch(`./data/history/${encodeURIComponent(ticker)}.json?t=${Date.now()}`);
+        if (localRes.ok) {
+          const rows = normalizeRows(await localRes.json());
+          if (rows.length >= 60) return { rows, source: "cached repo JSON" };
+        }
+      } catch (_) {}
+
       const fetchRange = range === "5y" ? "10y" : range === "3y" ? "5y" : "3y";
-      const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}?range=${fetchRange}&interval=1d`;
-      const proxy = `https://corsproxy.io/?${encodeURIComponent(url)}`;
-      const res = await fetch(proxy);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = await res.json();
+      const yahooUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}?range=${fetchRange}&interval=1d`;
+      const proxies = [
+        (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+        (u) => `https://corsproxy.io/?url=${encodeURIComponent(u)}`,
+      ];
+
+      let json = null;
+      for (const makeProxy of proxies) {
+        try {
+          const res = await fetch(makeProxy(yahooUrl));
+          if (!res.ok) continue;
+          json = await res.json();
+          if (json?.chart?.result?.[0]?.timestamp) break;
+        } catch (_) {}
+      }
+
       const result = json?.chart?.result?.[0];
-      if (!result || !result.timestamp) throw new Error("No price data found for that ticker.");
+      if (!result || !result.timestamp) {
+        throw new Error(`No cached file at ./data/history/${ticker}.json and proxies blocked the request (403).`);
+      }
+
       const closes = result.indicators?.adjclose?.[0]?.adjclose || result.indicators?.quote?.[0]?.close || [];
       const rows = [];
       for (let i = 0; i < result.timestamp.length; i++) {
         const c = closes[i];
         if (c != null && !isNaN(c) && c > 0) {
-          const d = new Date(result.timestamp[i] * 1000).toISOString().slice(0, 10);
-          rows.push({ date: d, close: c });
+          rows.push({ date: new Date(result.timestamp[i] * 1000).toISOString().slice(0, 10), close: Number(c) });
         }
       }
       if (rows.length < 60) throw new Error("Not enough trading history to backtest this ticker.");
-      return rows;
+      return { rows, source: "proxy fallback" };
     }
 
-    function simulateStrategy(rows, startIdx, weeklyIndices, base, multFn) {
-      let units = 0, spent = 0;
-      const rawSpends = weeklyIndices.map((idx) => {
-        const mult = multFn(rows, idx);
-        return Math.min(base * 6, base * mult);
-      });
-      const totalRaw = rawSpends.reduce((a, b) => a + b, 0);
-      return { rawSpends, totalRaw };
+    function smaAt(rows, idx, period) {
+      if (idx < period - 1) return null;
+      let sum = 0;
+      for (let i = idx - period + 1; i <= idx; i++) sum += rows[i].close;
+      return sum / period;
     }
 
     function buildSeries(rows, weeklyIndices, rawSpends, scaleFactor) {
@@ -366,43 +496,38 @@
       return { labels, values, spent, finalValue, avgCost };
     }
 
-    function smaAt(rows, idx, period) {
-      if (idx < period - 1) return null;
-      let sum = 0;
-      for (let i = idx - period + 1; i <= idx; i++) sum += rows[i].close;
-      return sum / period;
-    }
-
     function computeAndRender(rows, ticker) {
       const range = rangeEl.value;
       const base = Math.max(10, parseFloat(baseEl.value) || 60);
       const years = parseInt(range, 10) || 5;
-      const targetDays = years * 252;
-      const startIdx = Math.max(21, rows.length - targetDays);
+      const startIdx = Math.max(21, rows.length - years * 252);
 
-      // Pick roughly weekly trading days (every 5 trading days)
       const weeklyIndices = [];
       for (let i = startIdx; i < rows.length; i += 5) weeklyIndices.push(i);
       if (weeklyIndices[weeklyIndices.length - 1] !== rows.length - 1) {
         weeklyIndices.push(rows.length - 1);
       }
 
+      // Precompute running ATH up to each index
+      const ath = new Array(rows.length);
+      let runningMax = 0;
+      for (let i = 0; i < rows.length; i++) {
+        if (rows[i].close > runningMax) runningMax = rows[i].close;
+        ath[i] = runningMax;
+      }
+
       const customA = parseFloat(customAEl.value);
       const customLb = parseInt(customLbEl.value, 10);
       const customCap = parseFloat(customCapEl.value);
+      const useCustomSma = customSmaEl.checked;
 
       const strategies = [
-        {
-          name: "Flat DCA",
-          color: "#7c7c86",
-          mult: () => 1.0,
-        },
+        { name: "Flat DCA", color: "#7c7c86", mult: () => 1.0 },
         {
           name: "MDCA (200-SMA Filtered)",
           color: "#10b981",
           mult: (r, i) => {
-            const p0 = r[Math.max(0, i - 21)].close;
-            const ret = (r[i].close / p0) - 1;
+            const ret = (r[i].close / r[Math.max(0, i - 21)].close) - 1;
             const sma = smaAt(r, i, 200);
             const A = (sma !== null && r[i].close < sma) ? 15 : 40;
             return Math.min(6.0, Math.max(1.0, 1.0 - A * ret));
@@ -412,23 +537,41 @@
           name: "MDCA Aggressive (A=40)",
           color: "#f59e0b",
           mult: (r, i) => {
-            const p0 = r[Math.max(0, i - 21)].close;
-            const ret = (r[i].close / p0) - 1;
+            const ret = (r[i].close / r[Math.max(0, i - 21)].close) - 1;
             return Math.min(6.0, Math.max(1.0, 1.0 - 40 * ret));
           },
         },
         {
-          name: `Custom (A=${customA}, ${customLb}d, ${customCap}x)`,
+          name: "ATH Drawdown DCA",
+          color: "#a78bfa",
+          mult: (r, i) => {
+            const dd = Math.max(0, 1 - (r[i].close / ath[i]));
+            return Math.min(5.0, Math.max(1.0, 1.0 + dd * 16));
+          },
+        },
+        {
+          name: "Bidirectional Band",
+          color: "#f472b6",
+          mult: (r, i) => {
+            const ret = (r[i].close / r[Math.max(0, i - 21)].close) - 1;
+            return Math.min(4.0, Math.max(0.5, 1.0 - 25 * ret));
+          },
+        },
+        {
+          name: "Custom Strategy",
           color: "#38bdf8",
           mult: (r, i) => {
-            const p0 = r[Math.max(0, i - customLb)].close;
-            const ret = (r[i].close / p0) - 1;
-            return Math.min(customCap, Math.max(1.0, 1.0 - customA * ret));
+            const ret = (r[i].close / r[Math.max(0, i - customLb)].close) - 1;
+            let A = customA;
+            if (useCustomSma) {
+              const sma = smaAt(r, i, 200);
+              if (sma !== null && r[i].close < sma) A = customA * 0.375;
+            }
+            return Math.min(customCap, Math.max(1.0, 1.0 - A * ret));
           },
         },
       ];
 
-      // Equal-capital normalization: match every strategy's total spent to Flat DCA
       const flatTotal = weeklyIndices.length * base;
       const results = strategies.map((s) => {
         const raw = weeklyIndices.map((idx) => base * s.mult(rows, idx));
@@ -441,7 +584,6 @@
       document.getElementById("chart-title").textContent = `${ticker} — ${range.toUpperCase()} Equal-Capital Backtest`;
       document.getElementById("data-span").textContent = `${rows[startIdx].date} → ${rows[rows.length - 1].date}`;
 
-      // Stats cards
       document.getElementById("stats-grid").innerHTML = results.map((r) => {
         const diff = r.finalValue - flatFinal;
         const diffPct = flatFinal > 0 ? (diff / flatFinal) * 100 : 0;
@@ -449,21 +591,28 @@
         const diffTxt = r.name === "Flat DCA" ? "Baseline" : `${diff >= 0 ? "+" : ""}$${diff.toFixed(0)} (${diffPct >= 0 ? "+" : ""}${diffPct.toFixed(2)}%)`;
         return `
           <div class="stat-card" style="border-top:2px solid ${r.color};">
-            <div class="stat-name">${r.name}</div>
+            <div class="stat-head">
+              <span class="stat-name">${r.name}</span>
+              <button type="button" class="info-btn" data-strategy="${r.name}">?</button>
+            </div>
             <div class="stat-val">$${r.finalValue.toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
             <div class="stat-diff ${cls}">${diffTxt}</div>
           </div>
         `;
       }).join("");
 
-      // Table
       document.getElementById("results-tbody").innerHTML = results.map((r) => {
         const diff = r.finalValue - flatFinal;
         const diffPct = flatFinal > 0 ? (diff / flatFinal) * 100 : 0;
         const cls = diff > 0.01 ? "pos" : diff < -0.01 ? "neg" : "";
         return `
           <tr>
-            <td style="color:${r.color};">${r.name}</td>
+            <td style="color:${r.color};">
+              <span class="info-wrap">
+                <span>${r.name}</span>
+                <button type="button" class="info-btn" data-strategy="${r.name}">?</button>
+              </span>
+            </td>
             <td>$${r.spent.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</td>
             <td>$${r.finalValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
             <td>$${r.avgCost.toFixed(2)}</td>
@@ -472,7 +621,8 @@
         `;
       }).join("");
 
-      // Chart
+      bindTooltips();
+
       const ctx = document.getElementById("bt-chart").getContext("2d");
       if (chartInstance) chartInstance.destroy();
       chartInstance = new Chart(ctx, {
@@ -496,30 +646,18 @@
           interaction: { mode: "index", intersect: false },
           plugins: {
             legend: { labels: { color: "#b4b4bc", font: { family: "IBM Plex Mono", size: 11 } } },
-            tooltip: {
-              backgroundColor: "#121215",
-              borderColor: "#36363e",
-              borderWidth: 1,
-              titleColor: "#f4f4f5",
-              bodyColor: "#b4b4bc",
-            },
+            tooltip: { backgroundColor: "#121215", borderColor: "#36363e", borderWidth: 1, titleColor: "#f4f4f5", bodyColor: "#b4b4bc" },
           },
           scales: {
             x: { ticks: { color: "#7c7c86", maxTicksLimit: 8 }, grid: { color: "rgba(255,255,255,0.04)" } },
-            y: {
-              ticks: {
-                color: "#7c7c86",
-                callback: (v) => "$" + Number(v).toLocaleString(),
-              },
-              grid: { color: "rgba(255,255,255,0.05)" },
-            },
+            y: { ticks: { color: "#7c7c86", callback: (v) => "$" + Number(v).toLocaleString() }, grid: { color: "rgba(255,255,255,0.05)" } },
           },
         },
       });
     }
 
     async function runBacktest() {
-      const ticker = (tickerEl.value || "IVV.AX").trim().toUpperCase();
+      const ticker = (tickerEl.value || "GHHF.AX").trim().toUpperCase();
       const range = rangeEl.value;
       const key = `${ticker}_${range}`;
       statusEl.className = "status info";
@@ -527,16 +665,18 @@
       runBtn.disabled = true;
 
       try {
-        if (key !== cachedKey || !cachedCloses) {
-          cachedCloses = await fetchHistory(ticker, range);
+        if (key !== cachedKey || !cachedRows) {
+          const loaded = await fetchHistory(ticker, range);
+          cachedRows = loaded.rows;
           cachedKey = key;
+          document.getElementById("chart-sub").textContent = `Equal-capital normalized weekly buys • Source: ${loaded.source}`;
         }
-        computeAndRender(cachedCloses, ticker);
+        computeAndRender(cachedRows, ticker);
         statusEl.className = "status";
         statusEl.textContent = "";
       } catch (err) {
         statusEl.className = "status error";
-        statusEl.textContent = `Could not load ${ticker}: ${err.message}. Try adding .AX for ASX ETFs (e.g. DHHF.AX).`;
+        statusEl.textContent = err.message;
       } finally {
         runBtn.disabled = false;
       }
@@ -544,7 +684,7 @@
 
     runBtn.addEventListener("click", runBacktest);
     rangeEl.addEventListener("change", runBacktest);
-    baseEl.addEventListener("change", () => { if (cachedCloses) computeAndRender(cachedCloses, tickerEl.value.trim().toUpperCase()); });
+    baseEl.addEventListener("change", () => { if (cachedRows) computeAndRender(cachedRows, tickerEl.value.trim().toUpperCase()); });
     tickerEl.addEventListener("keydown", (e) => { if (e.key === "Enter") runBacktest(); });
 
     runBacktest();
