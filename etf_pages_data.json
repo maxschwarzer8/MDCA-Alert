@@ -129,7 +129,7 @@
         ]
       },
       {
-        "heading": "3. Rolling Window Performance Since Inception",
+        "heading": "3. Rolling 2-Year Window Performance Since Inception",
         "paragraphs": [
           "Across 11 rolling 2-year windows against equal-capital flat DCA, 200-SMA Modified DCA on BGBL.AX posted a 90.9% win rate with a +0.50% median excess return and a negligible -0.05% worst-window spread.",
           "With A = 40 above BGBL's 200-SMA, routine 4%–7% global consolidations trigger 2.6x to 3.8x buy parcels, while switching to A = 15 below the 200-SMA preserves dry powder during multi-quarter global downturns."
@@ -177,9 +177,9 @@
         ]
       },
       {
-        "heading": "3. Deep 143-Window Empirical Track Record",
+        "heading": "3. Deep 144-Window Empirical Track Record",
         "paragraphs": [
-          "Tested across 143 rolling 5-year windows against equal-capital flat DCA, 200-SMA Modified DCA on VAS.AX outperformed flat DCA in 95.1% of windows, generating a +1.03% median cumulative excess return with a worst-window spread of just -0.39%.",
+          "Tested across 144 rolling 5-year windows against equal-capital flat DCA, 200-SMA Modified DCA on VAS.AX outperformed flat DCA in 95.1% of windows, generating a +1.01% median cumulative excess return with a worst-window spread of just -0.39%.",
           "That 95.1% consistency reflects how effectively scaling into routine ASX pullbacks lowers average unit cost basis over multi-year horizons."
         ]
       },
@@ -226,10 +226,10 @@
         ]
       },
       {
-        "heading": "3. Rolling 5-Year Backtest Insights Across 159 Windows",
+        "heading": "3. Rolling 5-Year Backtest Insights Across 160 Windows",
         "paragraphs": [
-          "Across 159 rolling 5-year windows against equal-capital flat DCA, 200-SMA Modified DCA on IVV.AX won in 74.2% of windows with a +0.69% median cumulative excess return and a -1.88% worst-window spread.",
-          "The slightly lower win rate compared with VAS.AX (74.2% vs. 95.1%) is a classic feature of strong secular uptrends: when an index rallies almost straight up for five years with minimal pullbacks, holding a small dip reserve lags slightly until the next correction arrives."
+          "Across 160 rolling 5-year windows against equal-capital flat DCA, 200-SMA Modified DCA on IVV.AX won in 74.4% of windows with a +0.67% median cumulative excess return and a -1.88% worst-window spread.",
+          "The slightly lower win rate compared with VAS.AX (74.4% vs. 95.1%) is a classic feature of strong secular uptrends: when an index rallies almost straight up for five years with minimal pullbacks, holding a small dip reserve lags slightly until the next correction arrives."
         ]
       },
       {
@@ -325,7 +325,7 @@
         "heading": "3. Rolling 5-Year Backtest Results (88.6% Win Rate)",
         "paragraphs": [
           "Across 35 rolling 5-year windows against equal-capital flat DCA, 200-SMA Modified DCA on A200.AX outperformed flat DCA in 88.6% of windows, generating a +0.83% median cumulative excess return and a narrow -0.33% worst-window spread.",
-          "These numbers closely mirror VAS.AX (+1.03% median excess, -0.39% worst window), confirming that return-scaled DCA works consistently across large-cap Australian indices."
+          "These numbers closely mirror VAS.AX (+1.01% median excess, -0.39% worst window), confirming that return-scaled DCA works consistently across large-cap Australian indices."
         ]
       },
       {
@@ -515,9 +515,9 @@
         ]
       },
       {
-        "heading": "3. Equal-Capital Rolling Backtest Mechanics & Tax Drag",
+        "heading": "3. Rolling 5-Year Backtest Results (97.6% Win Rate)",
         "paragraphs": [
-          "The summary card above evaluates 200-SMA Modified DCA against equal-capital flat DCA across rolling historical windows, ensuring both strategies deploy the exact same total dollar amount over each window rather than giving dip-buying an unfair cash advantage.",
+          "Across 41 rolling 5-year windows against equal-capital flat DCA, 200-SMA Modified DCA on VDHG.AX outperformed in 97.6% of windows, generating a +1.01% median cumulative excess return with a worst-window spread of just -0.02%.",
           "Crucially, because the multiplier is clamped at a 1.0x floor, rallies simply revert to your normal base buy. Unlike traditional Value Averaging strategies that force you to sell units during bull runs, Modified DCA avoids triggering unnecessary Australian Capital Gains Tax (CGT) events and preserves eligibility for the 50% 12-month CGT discount."
         ]
       },
@@ -564,9 +564,9 @@
         ]
       },
       {
-        "heading": "3. Equal-Capital Backtest Design & Ex-Dividend Effects",
+        "heading": "3. Rolling 5-Year Backtest Results Across 119 Windows",
         "paragraphs": [
-          "The rolling backtest metrics above compare 200-SMA Modified DCA against equal-capital flat DCA using total-return adjusted prices, measuring whether dynamic pullback sizing lowers average unit cost basis over multi-year holding periods.",
+          "Tested across 119 rolling 5-year windows against equal-capital flat DCA using total-return adjusted prices, 200-SMA Modified DCA on VHY.AX won in 95.8% of windows, delivering a +1.27% median cumulative excess return and a -0.65% worst-window spread.",
           "Because VHY distributes relatively high quarterly dividends, ex-dividend price adjustments occasionally nudge trailing 21-day returns negative. Under a 1.0x buy-only floor, you capture those dips without ever selling existing units or triggering avoidable CGT events."
         ]
       },
@@ -613,10 +613,10 @@
         ]
       },
       {
-        "heading": "3. Equal-Capital Rolling Backtests & Volatility Trade-Offs",
+        "heading": "3. Early Rolling 5-Year Results (+4.01% Median Excess)",
         "paragraphs": [
-          "The backtest card above tracks 200-SMA Modified DCA against equal-capital flat DCA across rolling windows so both strategies invest the exact same total capital. On high-beta tech ETFs, strong multi-year momentum runs can create windows where holding a dip reserve lags immediate lump-sum buying until the next meaningful correction arrives.",
-          "Keeping a strict 1.0x buy-only floor ensures you never sell units during explosive rallies, avoiding taxable swing-trading and keeping long-term compounding intact inside Australian taxable accounts."
+          "Across 13 rolling 5-year windows since inception (a shorter sample than broad-market funds like VTI or VAS.AX), 200-SMA Modified DCA on FANG.AX achieved a 100.0% win rate against equal-capital flat DCA, with a +4.01% median cumulative excess return and a +2.28% worst-window spread.",
+          "High-beta concentrated tech swings amplify both pullback multipliers and rebound payoffs—though longer future samples may include extended momentum runs where holding a dip reserve lags immediate lump-sum buying. Keeping a strict 1.0x buy-only floor ensures you never sell units during rallies, keeping long-term compounding intact inside Australian taxable accounts."
         ]
       },
       {
@@ -662,9 +662,9 @@
         ]
       },
       {
-        "heading": "3. Equal-Capital Rolling Backtests & Buy-Only Tax Efficiency",
+        "heading": "3. Rolling 5-Year Backtest Results Across 113 Windows",
         "paragraphs": [
-          "The summary metrics above benchmark 200-SMA Modified DCA against equal-capital flat DCA using total-return adjusted USD prices, ensuring dividends and reinvestment are treated consistently across every rolling window.",
+          "Evaluated across 113 rolling 5-year windows against equal-capital flat DCA using total-return adjusted USD prices, 200-SMA Modified DCA on SCHD outperformed in 80.5% of windows, producing a +0.99% median cumulative excess return with a -0.69% worst-window spread.",
           "Because the multiplier never drops below 1.0x, you stay strictly buy-only—avoiding forced selling during rallies and preventing unnecessary capital gains tax events in taxable brokerage accounts."
         ]
       },
@@ -711,9 +711,9 @@
         ]
       },
       {
-        "heading": "3. Equal-Capital Rolling Backtests & Lowering Cost Basis",
+        "heading": "3. Deep 237-Window Empirical Track Record (+2.12% Median Excess)",
         "paragraphs": [
-          "Evaluated on an equal-capital basis against flat DCA across rolling multi-year windows, 200-SMA Modified DCA tests whether scaling into negative 21-day returns improves final portfolio value and lowers average cost basis without adding extra total cash.",
+          "Tested across 237 rolling 5-year windows against equal-capital flat DCA, 200-SMA Modified DCA on VTI won in 94.9% of windows, delivering a +2.12% median cumulative excess return with a worst-window spread of -0.79%.",
           "Enforcing a strict 1.0x buy-only floor keeps 100% of accumulated shares compounding through bull markets, avoiding the tax drag and cash-sitting risk common to Value Averaging systems that trim positions on rallies."
         ]
       },
