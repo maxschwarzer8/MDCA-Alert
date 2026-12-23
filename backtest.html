@@ -64,24 +64,26 @@
     .nav-links a { color: var(--ink-secondary); text-decoration: none; transition: color 0.15s; white-space: nowrap; }
     .nav-links a:hover, .nav-links a.active { color: var(--ink); }
 
-    main { padding: 38px 0 84px; }
-    .kicker { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
-    h1 { font-size: 34px; line-height: 1.15; font-weight: 700; letter-spacing: -0.025em; margin-bottom: 8px; }
-    .lead { font-size: 15px; color: var(--ink-secondary); max-width: 72ch; margin-bottom: 26px; }
+    main { padding: 36px 0 80px; }
+    .kicker { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--accent); margin-bottom: 7px; }
+    h1 { font-size: 33px; line-height: 1.15; font-weight: 700; letter-spacing: -0.025em; margin-bottom: 8px; }
+    .lead { font-size: 14.5px; color: var(--ink-secondary); max-width: 72ch; margin-bottom: 24px; }
+    .lead a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .lead a:hover { color: var(--ink); }
 
-    .layout-grid { display: grid; grid-template-columns: minmax(0, 350px) minmax(0, 1fr); gap: 24px; align-items: start; }
+    .layout-grid { display: grid; grid-template-columns: minmax(0, 344px) minmax(0, 1fr); gap: 22px; align-items: start; }
     .layout-grid > * { min-width: 0; }
 
     .panel {
       background: linear-gradient(180deg, rgba(255, 255, 255, 0.02) 0%, transparent 24%), var(--surface);
-      border: 1px solid var(--border); border-radius: 12px; padding: 22px;
+      border: 1px solid var(--border); border-radius: 12px; padding: 20px 22px;
       box-shadow: var(--shadow-card); width: 100%; max-width: 100%;
     }
-    .panel-title { font-size: 15.5px; font-weight: 600; margin-bottom: 2px; }
-    .panel-sub { font-size: 12px; color: var(--ink-muted); margin-bottom: 16px; }
+    .panel-title { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+    .panel-sub { font-size: 12px; color: var(--ink-muted); margin-bottom: 14px; }
 
-    .field { margin-bottom: 14px; }
-    label.field-label { display: block; font-size: 12px; font-weight: 600; color: var(--ink-secondary); margin-bottom: 6px; letter-spacing: 0.01em; }
+    .field { margin-bottom: 13px; }
+    label.field-label { display: block; font-size: 12px; font-weight: 600; color: var(--ink-secondary); margin-bottom: 5px; }
     .label-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; gap: 8px; }
     .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
@@ -94,23 +96,22 @@
     input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 5px; background: var(--border-strong); border-radius: 999px; outline: none; cursor: pointer; }
     input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--pro-accent); border: 2px solid var(--bg); cursor: pointer; }
 
-    .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .chips { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 7px; }
     .chip { font-family: var(--font-mono); font-size: 11px; padding: 4px 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 5px; color: var(--ink-secondary); cursor: pointer; }
     .chip:hover { border-color: var(--accent-border); color: var(--ink); }
     .split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-    /* Strategy picker with inline ? tooltips */
     .strategy-picker { display: flex; flex-direction: column; gap: 6px; }
     .strat-row {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 9px 11px; border-radius: 8px;
+      padding: 8px 10px; border-radius: 8px;
       background: var(--bg); border: 1px solid var(--border);
       cursor: pointer; transition: border-color 0.15s, background 0.15s;
     }
     .strat-row:hover { border-color: var(--border-strong); }
     .strat-row.active { background: var(--surface-elevated); border-color: var(--border-strong); }
     .strat-main { display: flex; align-items: flex-start; gap: 9px; min-width: 0; flex: 1; }
-    .strat-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+    .strat-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 6px; }
     .strat-text { min-width: 0; }
     .strat-name { font-size: 12.5px; font-weight: 600; color: var(--ink-secondary); line-height: 1.25; }
     .strat-row.active .strat-name { color: var(--ink); }
@@ -136,58 +137,61 @@
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65); pointer-events: none;
     }
 
-    /* Custom Dip & Fill panel */
     .custom-box {
-      margin-top: 14px; padding: 14px; border-radius: 9px;
+      margin-top: 12px; padding: 13px; border-radius: 9px;
       background: rgba(56, 189, 248, 0.04); border: 1px solid var(--pro-border);
     }
     .custom-box.hidden { display: none; }
-    .custom-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+    .custom-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
     .custom-badge { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--pro-accent); background: var(--pro-dim); border: 1px solid var(--pro-border); border-radius: 4px; padding: 2px 7px; }
-    .custom-note { font-size: 11.5px; color: var(--ink-secondary); margin-bottom: 12px; line-height: 1.45; }
-    .toggle-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-secondary); margin-bottom: 12px; cursor: pointer; }
+    .custom-note { font-size: 11.5px; color: var(--ink-secondary); margin-bottom: 11px; line-height: 1.45; }
+    .toggle-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-secondary); margin-bottom: 11px; cursor: pointer; }
     .toggle-row input { accent-color: var(--accent); width: 14px; height: 14px; cursor: pointer; }
 
     .run-btn {
-      width: 100%; height: 42px; margin-top: 12px; background: var(--ink); color: var(--bg);
-      border: none; border-radius: 7px; font-family: var(--font-sans); font-size: 14px; font-weight: 600; cursor: pointer;
+      width: 100%; height: 41px; margin-top: 10px; background: var(--ink); color: var(--bg);
+      border: none; border-radius: 7px; font-family: var(--font-sans); font-size: 13.5px; font-weight: 600; cursor: pointer;
     }
     .run-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    .status { display: none; margin-top: 11px; padding: 9px 12px; border-radius: 7px; font-size: 12px; overflow-wrap: anywhere; }
+    .status { display: none; margin-top: 10px; padding: 9px 12px; border-radius: 7px; font-size: 12px; overflow-wrap: anywhere; }
     .status.error { display: block; background: var(--error-bg); color: var(--error-ink); border: 1px solid var(--error-border); }
     .status.info { display: block; background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent-border); }
     .status.warn { display: block; background: rgba(245, 158, 11, 0.09); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.3); }
 
-    /* Right panel */
-    .chart-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-    .chart-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
-    .zoom-hint { font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); }
+    /* Compact, sleek chart header */
+    .chart-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; padding-bottom: 10px;
+      border-bottom: 1px solid var(--border); margin-bottom: 12px;
+    }
+    .chart-title-group { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    .chart-title { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+    .chart-span { font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); }
+    .chart-actions { display: flex; align-items: center; gap: 8px; }
     .ghost-btn {
       font-family: var(--font-mono); font-size: 11px; padding: 5px 10px;
       background: var(--bg); border: 1px solid var(--border-strong); color: var(--ink-secondary);
-      border-radius: 6px; cursor: pointer;
+      border-radius: 6px; cursor: pointer; text-decoration: none;
     }
     .ghost-btn:hover { border-color: var(--accent-border); color: var(--ink); }
-    .chart-wrap { position: relative; width: 100%; height: 375px; }
 
-    .summary-strip {
-      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
-      margin-top: 16px;
-    }
-    .summary-card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
-    .summary-label { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted); }
-    .summary-val { font-family: var(--font-mono); font-size: 16px; font-weight: 600; color: var(--ink); margin-top: 3px; }
+    .chart-wrap { position: relative; width: 100%; height: 390px; }
+
+    .summary-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+    .summary-card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 11px 13px; }
+    .summary-label { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); }
+    .summary-val { font-family: var(--font-mono); font-size: 15.5px; font-weight: 600; color: var(--ink); margin-top: 3px; }
     .summary-sub { font-size: 11.5px; color: var(--ink-secondary); margin-top: 2px; }
 
-    .tab-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+    .tab-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
     .tabs { display: inline-flex; background: var(--bg); border: 1px solid var(--border); border-radius: 7px; padding: 3px; gap: 2px; }
     .tab-btn {
       font-family: var(--font-mono); font-size: 11.5px; padding: 6px 12px; border-radius: 5px;
       border: none; background: transparent; color: var(--ink-secondary); cursor: pointer;
     }
     .tab-btn.active { background: var(--surface-elevated); color: var(--ink); }
-    .verdict-line { font-size: 12.5px; color: var(--ink-secondary); margin-top: 10px; padding: 10px 13px; background: var(--bg); border-left: 2px solid var(--accent); border-radius: 0 7px 7px 0; }
+    .verdict-line { font-size: 12.5px; color: var(--ink-secondary); margin-top: 10px; padding: 9px 13px; background: var(--bg); border-left: 2px solid var(--accent); border-radius: 0 7px 7px 0; }
 
     .table-wrap { width: 100%; overflow-x: auto; margin-top: 10px; border: 1px solid var(--border); border-radius: 8px; }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-family: var(--font-mono); min-width: 580px; }
@@ -199,28 +203,28 @@
     .neg { color: #f87171; }
 
     .pro-cta {
-      margin-top: 18px; padding: 15px 18px; border-radius: 10px;
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.09) 0%, rgba(17, 17, 20, 0.92) 72%);
+      margin-top: 16px; padding: 14px 18px; border-radius: 10px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.08) 0%, rgba(17, 17, 20, 0.92) 72%);
       border: 1px solid var(--pro-border);
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
     }
     .pro-cta a {
-      display: inline-block; padding: 9px 14px; border-radius: 6px;
+      display: inline-block; padding: 8px 14px; border-radius: 6px;
       background: var(--pro-accent); color: #04121a; font-weight: 700; font-size: 12.5px; text-decoration: none; white-space: nowrap;
     }
     .disclaimer { margin-top: 12px; font-size: 11.5px; color: var(--ink-muted); line-height: 1.5; }
 
     .default-section {
-      margin-top: 28px;
-      background: linear-gradient(180deg, rgba(16, 185, 129, 0.05) 0%, transparent 100%), var(--surface);
-      border: 1px solid var(--accent-border); border-radius: 12px; padding: 24px 26px;
+      margin-top: 26px;
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.04) 0%, transparent 100%), var(--surface);
+      border: 1px solid var(--border-strong); border-radius: 12px; padding: 22px 24px;
     }
     .default-kicker { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 5px; }
-    .default-section h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 8px; }
-    .default-section p { font-size: 14px; color: var(--ink-secondary); max-width: 76ch; margin-bottom: 14px; }
+    .default-section h2 { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 7px; }
+    .default-section p { font-size: 13.5px; color: var(--ink-secondary); max-width: 76ch; margin-bottom: 13px; }
     .reason-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-    .reason-card { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 13px 15px; }
-    .reason-card strong { display: block; font-size: 13px; color: var(--ink); margin-bottom: 4px; }
+    .reason-card { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 12px 14px; }
+    .reason-card strong { display: block; font-size: 13px; color: var(--ink); margin-bottom: 3px; }
     .reason-card span { font-size: 12px; color: var(--ink-secondary); line-height: 1.5; }
 
     @media (max-width: 980px) {
@@ -232,7 +236,7 @@
       main { padding: 24px 0 60px; }
       h1 { font-size: 27px; }
       .panel, .default-section { padding: 18px; }
-      .chart-wrap { height: 285px; }
+      .chart-wrap { height: 295px; }
       input[type="text"], input[type="number"], select { font-size: 16px; height: 44px; }
     }
   </style>
@@ -244,7 +248,7 @@
       <nav class="nav-links" aria-label="Primary">
         <a href="./">Calculator</a>
         <a href="backtest.html" class="active">Backtester</a>
-        <a href="./#formula">How It Works</a>
+        <a href="strategies.html">Strategy Guide</a>
         <a href="./#tiers">Plans</a>
         <a href="dashboard.html">Manage Subscription</a>
       </nav>
@@ -256,13 +260,13 @@
       <div class="kicker">Historical Simulation &bull; Equal Capital</div>
       <h1>MDCA Strategy Backtester</h1>
       <p class="lead">
-        Start with Flat DCA vs. the default 200-SMA MDCA rule, then opt into extra strategies only when you want them. Check <strong>Risk &amp; Cash Stress</strong> to see drawdowns and 12-week cash burn alongside final value.
+        Compare opt-in modified-DCA rules against Flat DCA on equal capital. Want mechanics, regimes, and trade-offs? Open the <a href="strategies.html">interactive Strategy Guide</a>.
       </p>
 
       <div class="layout-grid">
         <aside class="panel">
-          <div class="panel-title">Backtest Settings</div>
-          <div class="panel-sub">Clamps automatically to the ETF's actual listing history.</div>
+          <div class="panel-title">Parameters</div>
+          <div class="panel-sub">Clamps automatically to listing history.</div>
 
           <div class="field">
             <label class="field-label" for="bt-ticker">ETF / Stock Ticker</label>
@@ -287,7 +291,7 @@
                 <option value="3y">3 Years</option>
                 <option value="5y" selected>5 Years</option>
                 <option value="10y">10 Years</option>
-                <option value="max">Max (Since Inception)</option>
+                <option value="max">Max</option>
               </select>
             </div>
             <div class="field">
@@ -297,7 +301,7 @@
           </div>
 
           <div class="field">
-            <label class="field-label">Strategies to Compare</label>
+            <label class="field-label">Strategies</label>
             <div class="strategy-picker" id="strategy-picker"></div>
           </div>
 
@@ -306,7 +310,7 @@
               <span class="custom-badge">Custom Dip &amp; Fill (Buy-Only)</span>
             </div>
             <p class="custom-note">
-              Customizes <strong>Dip &amp; Fill buy-scaling only</strong> (multiplier is clamped from 1.0x upward — no selling or rally trimming).
+              Customizes <strong>Dip &amp; Fill buy-scaling only</strong> (clamped from 1.0x upward — no selling or rally trimming).
             </p>
 
             <label class="toggle-row">
@@ -344,17 +348,14 @@
         </aside>
 
         <section class="panel">
-          <div class="chart-header">
-            <div>
-              <div class="panel-title" id="chart-title">Portfolio Value Comparison</div>
-              <div class="panel-sub" id="chart-sub" style="margin-bottom:0;">Equal-capital normalized weekly buys</div>
+          <div class="chart-bar">
+            <div class="chart-title-group">
+              <span class="chart-title" id="chart-title">GHHF.AX &middot; 5Y Backtest</span>
+              <span class="chart-span" id="data-span"></span>
             </div>
-            <span class="mono" style="font-size:11px;color:var(--ink-muted);" id="data-span"></span>
-          </div>
-
-          <div class="chart-toolbar">
-            <span class="zoom-hint">Scroll / pinch to zoom &bull; Drag horizontally to inspect a dip</span>
-            <button type="button" class="ghost-btn" id="reset-zoom-btn">Reset Zoom</button>
+            <div class="chart-actions">
+              <button type="button" class="ghost-btn" id="reset-zoom-btn">Reset Zoom</button>
+            </div>
           </div>
 
           <div class="chart-wrap">
@@ -398,20 +399,20 @@
         <div class="default-kicker">Default Strategy Rationale</div>
         <h2 id="default-heading">Why we made 200-SMA Filtered MDCA the default</h2>
         <p>
-          Final dollar return alone hides how painful a strategy is to actually stick with. Value Averaging can force huge cash calls right when markets feel worst, ATH Drawdown can burn reserves slowly across long recoveries, and Bidirectional Band introduces sell/CGT drag. We made <strong>MDCA (200-SMA Filtered)</strong> the default because it balances outperformance with survivable cash flow.
+          Final value alone hides how painful a rule is to fund in practice. We made <strong>MDCA (200-SMA Filtered)</strong> the default because it balances dip capture against 12-week cash burn and avoids forced selling.
         </p>
         <div class="reason-grid">
           <div class="reason-card">
             <strong>Works across most regimes</strong>
-            <span>Leans into normal pullbacks above the 200-SMA, then steps down sensitivity in prolonged downtrends so you don't empty cash early.</span>
+            <span>Leans into normal pullbacks above the 200-SMA, then steps down sensitivity in prolonged downtrends.</span>
           </div>
           <div class="reason-card">
             <strong>Manageable cash burn</strong>
-            <span>Clamped multipliers keep peak 12-week cash burn predictable instead of spiking into unmanageable lump sums.</span>
+            <span>Clamped multipliers keep 12-week cash reserves predictable instead of spiking into unmanageable lump sums.</span>
           </div>
           <div class="reason-card">
             <strong>No forced selling</strong>
-            <span>Avoids trimming units on green weeks, which keeps execution simple and reduces unnecessary tax friction.</span>
+            <span>Avoids trimming units on green weeks, keeping execution simple and reducing tax friction.</span>
           </div>
         </div>
       </section>
@@ -430,7 +431,7 @@
         sub: "Fixed weekly spend baseline",
         color: "#7c7c86",
         defaultOn: true,
-        tip: "Baseline: invests the exact same dollar amount every week regardless of price or trend. Every other strategy is normalized to match its total spend.",
+        tip: "Baseline: invests the exact same dollar amount every week. Other strategies are normalized to equal total spend.",
         mult: () => 1.0,
       },
       {
@@ -439,7 +440,7 @@
         sub: "Default buy-only Dip & Fill",
         color: "#10b981",
         defaultOn: true,
-        tip: "Default Dip & Fill: scales up on 21-day dips (A=40 above 200-SMA) and eases off (A=15 below). Buy-only — never sells.",
+        tip: "Default Dip & Fill: scales up on 21-day dips (A=40 above 200-SMA, A=15 below). Buy-only — never sells.",
         mult: (r, i, ctx) => {
           const ret = (r[i].close / r[Math.max(0, i - 21)].close) - 1;
           const sma = ctx.smaAt(r, i, 200);
@@ -453,7 +454,7 @@
         sub: "Academic return-scaled rule",
         color: "#22d3ee",
         defaultOn: false,
-        tip: "Academic MDCA: scales buys inversely with prior 21-day return (1 - r), clamped buy-only. Gentle, often barely separates from Flat DCA.",
+        tip: "Academic MDCA: scales buys inversely with prior 21-day return (1 - r), clamped buy-only. Gentle, often close to Flat DCA.",
         mult: (r, i) => {
           const ret = (r[i].close / r[Math.max(0, i - 21)].close) - 1;
           return Math.min(3.0, Math.max(1.0, 1.0 - ret));
@@ -465,7 +466,7 @@
         sub: "Chases a compounding value target",
         color: "#f59e0b",
         defaultOn: false,
-        tip: "Chases a compounding target path. Can look strong in V-shaped rebounds, but creates lumpy cash calls during drawdowns.",
+        tip: "Chases a compounding target path. Can shine in rebounds, but creates lumpy cash calls during drawdowns.",
         isVA: true,
       },
       {
@@ -474,7 +475,7 @@
         sub: "Scales by distance below peak",
         color: "#a78bfa",
         defaultOn: false,
-        tip: "Scales buys by distance below all-time high. Heavy cash burn if an ETF stays underwater across a multi-year recovery.",
+        tip: "Scales buys by distance below all-time high. Heavy cash burn if an ETF stays underwater across a slow recovery.",
         mult: (r, i, ctx) => {
           const dd = Math.max(0, 1 - (r[i].close / ctx.ath[i]));
           return Math.min(5.0, Math.max(1.0, 1.0 + dd * 16));
@@ -486,7 +487,7 @@
         sub: "Buys dips, trims rallies (0.5x–4x)",
         color: "#f472b6",
         defaultOn: false,
-        tip: "Active band: buys more on dips (up to 4x) and trims down to 0.5x on rallies. Adds complexity and potential CGT/opportunity drag in bull runs.",
+        tip: "Active band: buys more on dips (up to 4x) and trims down to 0.5x on rallies. Adds complexity and potential CGT/opportunity drag.",
         mult: (r, i) => {
           const ret = (r[i].close / r[Math.max(0, i - 21)].close) - 1;
           return Math.min(4.0, Math.max(0.5, 1.0 - 25 * ret));
@@ -498,7 +499,7 @@
         sub: "Buy-only custom A, lookback & cap",
         color: "#38bdf8",
         defaultOn: false,
-        tip: "Buy-only Dip & Fill customizer: adjust sensitivity (A), lookback window, max multiplier cap, and optional 200-SMA filter below.",
+        tip: "Buy-only Dip & Fill customizer: adjust sensitivity (A), lookback window, max multiplier cap, and optional 200-SMA filter.",
         mult: (r, i, ctx) => {
           const ret = (r[i].close / r[Math.max(0, i - ctx.customLb)].close) - 1;
           let A = ctx.customA;
@@ -575,7 +576,6 @@
           if (cachedRows) computeAndRender(cachedRows, tickerEl.value.trim().toUpperCase());
         });
       });
-
       bindTooltips();
     }
     renderPicker();
@@ -658,15 +658,14 @@
         const localRes = await fetch(`./data/history/${encodeURIComponent(ticker)}.json?t=${Date.now()}`);
         if (localRes.ok) {
           const rows = normalizeRows(await localRes.json());
-          if (rows.length >= 30) return { rows, source: "cached repo JSON" };
+          if (rows.length >= 30) return rows;
         }
       } catch (_) {}
 
       const workerUrl = `${HISTORY_WORKER_URL}?ticker=${encodeURIComponent(ticker)}&range=max`;
       const res = await fetch(workerUrl);
       if (!res.ok) throw new Error(`Could not load ${ticker} (HTTP ${res.status}).`);
-      const json = await res.json();
-      return { rows: parseYahooChart(json, ticker), source: "Cloudflare Worker" };
+      return parseYahooChart(await res.json(), ticker);
     }
 
     function smaAt(rows, idx, period) {
@@ -793,7 +792,7 @@
         const targetStart = rows.length - years * 252;
         if (targetStart < 21) {
           startIdx = Math.min(21, rows.length - 10);
-          clampedNote = `${ticker} only has ${(rows.length / 252).toFixed(1)} years of trading history — clamped to full available range.`;
+          clampedNote = `${ticker} has ${(rows.length / 252).toFixed(1)}y of history — clamped to full available range.`;
         } else {
           startIdx = targetStart;
         }
@@ -845,7 +844,7 @@
       const heaviestBurn = [...results].sort((a, b) => b.peak12w - a.peak12w)[0];
       const spanYears = ((rows.length - startIdx) / 252).toFixed(1);
 
-      document.getElementById("chart-title").textContent = `${ticker} — ${range === "max" ? `MAX (${spanYears}Y)` : range.toUpperCase()} Equal-Capital Backtest`;
+      document.getElementById("chart-title").textContent = `${ticker} · ${range === "max" ? `MAX (${spanYears}Y)` : range.toUpperCase()} Backtest`;
       document.getElementById("data-span").textContent = `${rows[startIdx].date} → ${rows[rows.length - 1].date}`;
 
       document.getElementById("summary-strip").innerHTML = `
@@ -868,7 +867,7 @@
 
       const deltaVsFlat = best.id === "flat"
         ? "No selected strategy beat Flat DCA over this window."
-        : `<strong>${best.name}</strong> finished ${(((best.finalValue - flat.finalValue) / flat.finalValue) * 100).toFixed(2)}% ahead of Flat DCA, while <strong>${heaviestBurn.name}</strong> demanded the highest 12-week cash reserve ($${heaviestBurn.peak12w.toLocaleString(undefined, { maximumFractionDigits: 0 })}).`;
+        : `<strong>${best.name}</strong> finished ${(((best.finalValue - flat.finalValue) / flat.finalValue) * 100).toFixed(2)}% ahead of Flat DCA; <strong>${heaviestBurn.name}</strong> had the highest 12-week cash burn ($${heaviestBurn.peak12w.toLocaleString(undefined, { maximumFractionDigits: 0 })}).`;
       document.getElementById("verdict-line").innerHTML = deltaVsFlat;
 
       renderTable(results);
@@ -926,15 +925,13 @@
     async function runBacktest() {
       const ticker = (tickerEl.value || "GHHF.AX").trim().toUpperCase();
       statusEl.className = "status info";
-      statusEl.textContent = `Loading full history for ${ticker}...`;
+      statusEl.textContent = `Loading history for ${ticker}...`;
       runBtn.disabled = true;
 
       try {
         if (ticker !== cachedTicker || !cachedRows) {
-          const loaded = await fetchHistory(ticker);
-          cachedRows = loaded.rows;
+          cachedRows = await fetchHistory(ticker);
           cachedTicker = ticker;
-          document.getElementById("chart-sub").textContent = `Equal-capital normalized weekly buys • Source: ${loaded.source}`;
         }
         computeAndRender(cachedRows, ticker);
       } catch (err) {
