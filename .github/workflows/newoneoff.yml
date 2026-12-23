@@ -1,0 +1,8 @@
+- name: Print new ETF backtest stats
+  run: |
+    python - <<'EOF'
+    import json
+    targets = {"VDHG.AX", "VHY.AX", "FANG.AX", "SCHD", "VTI"}
+    data = json.load(open("etf_pages_data.json", encoding="utf-8"))
+    print(json.dumps({e["ticker"]: e["backtest"] for e in data if e["ticker"] in targets}, indent=2))
+    EOF
