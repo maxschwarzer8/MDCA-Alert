@@ -212,36 +212,12 @@
     }
     .footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
   
-    /* MDCA Shared Header Dropdown */
-.nav-dropdown { position: relative; display: inline-flex; align-items: center; }
-.nav-drop-btn {
-  background: none; border: none; color: var(--ink-secondary, #a1a1aa);
-  font: inherit; cursor: pointer; padding: 0; white-space: nowrap;
-}
-.nav-drop-btn:hover, .nav-drop-btn.active { color: var(--ink, #f4f4f5); }
-.nav-menu {
-  display: none; position: absolute; top: calc(100% + 8px); right: 0;
-  min-width: 210px; max-height: 75vh; overflow-y: auto;
-  background: var(--surface-elevated, #16161a);
-  border: 1px solid var(--border-strong, #323238);
-  border-radius: 8px; padding: 6px; z-index: 80;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
-}
-.nav-dropdown.open .nav-menu,
-.nav-dropdown:hover .nav-menu,
-.nav-dropdown:focus-within .nav-menu { display: flex; flex-direction: column; gap: 2px; }
-.nav-group-label {
-  font-family: var(--font-mono, monospace); font-size: 10px;
-  text-transform: uppercase; letter-spacing: 0.08em;
-  color: var(--ink-muted, #71717a); padding: 6px 10px 2px;
-}
-.nav-menu a { padding: 6px 10px; border-radius: 6px; font-size: 12.5px; }
-.nav-menu a:hover, .nav-menu a.active {
-  background: rgba(255, 255, 255, 0.06); color: var(--ink, #f4f4f5);
-}
-.nav-divider { height: 1px; background: var(--border, #222226); margin: 5px 4px; }
+    
   
-    /* MDCA Shared Backdrop & Header */
+    
+  
+    /* MDCA-NAV-START */
+/* MDCA Shared Backdrop & Header */
 body {
   background-color: var(--bg, #08080a);
   background-image:
@@ -290,44 +266,60 @@ header {
 /* MDCA Mobile Header Fixes */
 @media (max-width: 768px) {
   header {
-    max-height: 112px;
-    overflow-y: auto;
+    max-height: none;
+    overflow: visible;
   }
   .header-inner {
-    min-height: 54px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    min-height: 0;
     padding: 8px 0;
-    gap: 8px 12px;
   }
   .brand {
     font-size: 12.5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .nav-links {
-    gap: 6px 12px;
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 14px;
+    padding-bottom: 2px;
     font-size: 12px;
   }
+  .nav-links::-webkit-scrollbar {
+    display: none;
+  }
+  .nav-links a,
   .nav-drop-btn {
-    min-height: 36px;
-    padding: 4px 2px;
+    flex: 0 0 auto;
+    min-height: 34px;
     display: inline-flex;
     align-items: center;
+    white-space: nowrap;
   }
-  .nav-menu {
-    position: fixed;
-    top: 96px;
-    left: 12px;
-    right: 12px;
-    min-width: 0;
-    max-height: calc(100vh - 120px);
-  }
-  .nav-dropdown:hover .nav-menu {
+  .nav-dropdown:hover .nav-menu,
+  .nav-dropdown:focus-within .nav-menu {
     display: none;
   }
   .nav-dropdown.open .nav-menu {
     display: flex;
     flex-direction: column;
     gap: 2px;
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    top: var(--mdca-header-bottom, 92px);
+    min-width: 0;
+    max-height: calc(100dvh - var(--mdca-header-bottom, 92px) - 16px);
+    overflow-y: auto;
   }
 }
+/* MDCA-NAV-END */
   </style>
 </head>
 <body>
@@ -491,20 +483,38 @@ header {
 (() => {
   if (window.__mdcaNavBound) return;
   window.__mdcaNavBound = true;
+
+  const closeAll = () =>
+    document.querySelectorAll(".nav-dropdown.open").forEach((d) => d.classList.remove("open"));
+
+  const syncHeaderOffset = () => {
+    const hdr = document.querySelector("header");
+    if (!hdr) return;
+    const bottom = Math.round(hdr.getBoundingClientRect().bottom);
+    document.documentElement.style.setProperty("--mdca-header-bottom", `${bottom + 6}px`);
+  };
+
   document.addEventListener("click", (e) => {
     const btn = e.target.closest(".nav-drop-btn");
-    const openDrops = document.querySelectorAll(".nav-dropdown.open");
     if (btn) {
       const drop = btn.closest(".nav-dropdown");
       const willOpen = !drop.classList.contains("open");
-      openDrops.forEach((d) => d.classList.remove("open"));
-      if (willOpen) drop.classList.add("open");
+      closeAll();
+      if (willOpen) {
+        syncHeaderOffset();
+        drop.classList.add("open");
+      }
       return;
     }
-    if (!e.target.closest(".nav-dropdown")) {
-      openDrops.forEach((d) => d.classList.remove("open"));
-    }
+    if (!e.target.closest(".nav-dropdown")) closeAll();
   });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeAll();
+  });
+
+  window.addEventListener("scroll", closeAll, { passive: true });
+  window.addEventListener("resize", syncHeaderOffset, { passive: true });
 })();
 </script>
 </body>
