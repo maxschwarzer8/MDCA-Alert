@@ -75,7 +75,7 @@
     /* Prevent grid & flex children from forcing horizontal overflow on phones */
     #main-view > *,
     .grid > *,
-    .formula-grid > *,
+    .formula-steps > *,
     .tier-grid > *,
     .faq-grid > *,
     .split-fields > *,
@@ -179,16 +179,16 @@
       padding: 48px 0 96px;
     }
 
-    /* Live ETF Strip */
+    /* Live ETF Strip — slim single-row ticker bar */
     .live-strip {
       width: 100%;
       max-width: 100%;
       overflow: hidden;
-      background: rgba(18, 18, 21, 0.85);
+      background: rgba(18, 18, 21, 0.72);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px 22px;
-      margin-bottom: 44px;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 28px;
       box-shadow: var(--shadow-card);
     }
 
@@ -197,39 +197,48 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 6px 12px;
-      margin-bottom: 14px;
+      gap: 4px 12px;
+      margin-bottom: 8px;
     }
 
     .live-pills {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
       width: 100%;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-strong) transparent;
     }
 
-    @media (max-width: 820px) {
-      .live-pills {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
+    .live-pills::-webkit-scrollbar {
+      height: 5px;
+    }
+
+    .live-pills::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 999px;
     }
 
     .live-pill {
-      width: 100%;
-      min-width: 0;
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px 14px;
+      border-radius: 999px;
+      padding: 6px 12px;
       cursor: pointer;
-      text-align: left;
-      transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+      white-space: nowrap;
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
 
     .live-pill:hover {
       border-color: var(--accent-border);
       background: var(--surface-elevated);
-      transform: translateY(-1px);
     }
 
     .live-pill.active {
@@ -239,28 +248,25 @@
     }
 
     .live-pill-head {
-      display: flex;
-      justify-content: space-between;
+      display: inline-flex;
       align-items: center;
+      gap: 6px;
       font-family: var(--font-mono);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       color: var(--ink);
-      gap: 6px;
     }
 
     .live-pill-mult {
       color: var(--accent);
-      flex-shrink: 0;
     }
 
     .live-pill-sub {
       font-family: var(--font-mono);
       font-size: 11px;
       color: var(--ink-muted);
-      margin-top: 4px;
-      line-height: 1.35;
-      overflow-wrap: anywhere;
+      border-left: 1px solid var(--border);
+      padding-left: 8px;
     }
 
     /* Main Hero & Two-Column Grid */
@@ -775,68 +781,123 @@
       border-top: 1px solid var(--border);
     }
 
-    .formula-grid {
+    /* Redesigned Formula Section */
+    .formula-steps {
       display: grid;
-      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-      gap: 24px;
-      align-items: stretch;
-      width: 100%;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
     }
 
     @media (max-width: 780px) {
-      .formula-grid {
+      .formula-steps {
         grid-template-columns: minmax(0, 1fr);
       }
     }
 
-    .formula-code {
-      display: block;
-      width: 100%;
-      max-width: 100%;
-      font-family: var(--font-mono);
-      font-size: 13.5px;
-      line-height: 1.85;
+    .formula-step {
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 20px 22px;
-      color: var(--ink);
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      white-space: nowrap;
+      border-radius: 9px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
 
-    .formula-code .op {
+    .formula-step-num {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .formula-step-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .formula-step-desc {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+    }
+
+    .formula-equation-bar {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px 24px;
+    }
+
+    .formula-eq-line {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--ink);
+      line-height: 1.75;
+    }
+
+    .formula-eq-line .op {
       color: var(--ink-muted);
     }
 
-    .regime-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      min-width: 0;
-    }
-
-    .regime-cell {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 16px 18px;
-      flex: 1;
-      overflow-wrap: break-word;
-    }
-
-    .regime-cell-title {
-      font-size: 12.5px;
-      color: var(--ink-secondary);
-      margin-bottom: 4px;
-    }
-
-    .regime-cell-val {
-      font-family: var(--font-mono);
-      font-size: 14px;
+    .formula-eq-line .hi {
+      color: var(--accent);
       font-weight: 600;
-      color: var(--ink);
+    }
+
+    .formula-table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--bg);
+    }
+
+    .formula-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      min-width: 480px;
+    }
+
+    .formula-table th,
+    .formula-table td {
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .formula-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .formula-table th {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      font-weight: 500;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .formula-table td.mult-up {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .formula-table td.mult-dn {
+      color: var(--pro-accent);
+      font-weight: 600;
     }
 
     .tier-grid {
@@ -1072,39 +1133,6 @@
         padding: 18px;
       }
 
-      /* Compact horizontal scroll strip contained inside card */
-      .live-strip {
-        padding: 14px;
-      }
-
-      .live-pills {
-        display: flex;
-        width: 100%;
-        max-width: 100%;
-        overflow-x: auto;
-        gap: 8px;
-        padding-bottom: 4px;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
-      }
-
-      .live-pills::-webkit-scrollbar {
-        display: none;
-      }
-
-      .live-pill {
-        flex: 0 0 154px;
-        padding: 10px 12px;
-      }
-
-      .live-pill-head {
-        font-size: 12px;
-      }
-
-      .live-pill-sub {
-        font-size: 10.5px;
-      }
-
       /* Prevent iOS Safari auto-zoom on inputs < 16px */
       input[type="email"],
       input[type="text"],
@@ -1157,16 +1185,11 @@
         gap: 4px;
       }
 
-      .formula-code {
-        font-size: 12px;
-        padding: 14px 16px;
+      .formula-eq-line {
+        font-size: 11.5px;
       }
     }
-  
-    
-  
-    
-  
+
     /* MDCA-NAV-START */
 /* MDCA Shared Backdrop & Header */
 body {
@@ -1329,7 +1352,7 @@ header {
 
       <!-- Main Layout -->
       <div id="main-view">
-        <!-- Live Multi-ETF Strip -->
+        <!-- Slim Single-Row Live ETF Strip -->
         <div class="live-strip" id="live-market-strip">
           <div class="live-strip-top">
             <span class="panel-label">Live ETF Pullback Readings (Tap any ETF to load)</span>
@@ -1353,7 +1376,7 @@ header {
           <section class="panel">
             <span class="step-badge">Step 1 &bull; Interactive Simulator</span>
             <h2 class="card-heading">Test Your Order Sizing</h2>
-            <p class="card-sub">Adjust the 21-day pullback or tap a live ETF card above to preview your calculated parcel.</p>
+            <p class="card-sub">Adjust the 21-day pullback or tap a live ETF pill above to preview your calculated parcel.</p>
 
             <div class="sim-group">
               <div>
@@ -1396,7 +1419,7 @@ header {
             </div>
 
             <div style="margin-top: 14px; padding: 10px 12px; background: var(--pro-dim); border: 1px solid var(--pro-border); border-radius: 7px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12px;">
-              <span style="color: var(--ink-secondary);">Want custom volatility, lookback days, or 5-ETF splits?</span>
+              <span style="color: var(--ink-secondary);">Want custom MDCA presets, backtest stats, or 5-ETF splits?</span>
               <a href="#tiers" style="font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; color: var(--pro-accent); text-decoration: none; white-space: nowrap;">Join MDCA Pro waitlist &rarr;</a>
             </div>
           </section>
@@ -1474,49 +1497,111 @@ header {
           </aside>
         </div>
 
-        <!-- How the Math Works Section -->
+        <!-- How the Math Works Section (Redesigned 3-Step Visual Flow + Examples Table) -->
         <section class="lower-section" id="formula">
           <div class="kicker">How The Formula Works</div>
-          <h2 class="section-heading">Simple rules: buy-only floor, 21-day pullback multiplier, 200-SMA filter</h2>
+          <h2 class="section-heading">Three rules: measure the dip, check the trend, scale the buy</h2>
           <p class="section-sub">
-            Instead of guessing when a dip is big enough, the calculator applies the same transparent equation to your base order and maximum cap every cycle.
+            You never sell units. On rallies you buy your normal base amount; on 21-day pullbacks the formula scales your order up to your personal cap.
           </p>
 
           <div class="panel">
-            <div class="formula-grid">
-              <div>
-                <div class="panel-label" style="margin-bottom: 10px;">Sizing Equation (1.0x &ndash; 6.0x Clamp)</div>
-                <div class="formula-code">
-                  multiplier <span class="op">=</span> clamp(1.0 <span class="op">-</span> A <span class="op">*</span> r_21d, 1.0, 6.0)<br />
-                  order_aud &nbsp;<span class="op">=</span> min(cap_aud, round(base_aud <span class="op">*</span> multiplier, 2))
+            <!-- 3-Step Visual Flow -->
+            <div class="formula-steps">
+              <div class="formula-step">
+                <span class="formula-step-num">01 &bull; Pullback Signal</span>
+                <div class="formula-step-title">Check 21-day return (<span class="mono">r_21d</span>)</div>
+                <div class="formula-step-desc">
+                  Positive or flat? Multiplier stays at <span class="mono">1.0x</span> (normal buy). Negative? The dip triggers a larger buy.
                 </div>
-                <p style="font-size: 13px; color: var(--ink-muted); margin-top: 12px;">
-                  When <span class="mono">r_21d</span> is positive (a rally), the multiplier stays at <span class="mono">1.0x</span> so you never sell units or overpay. When <span class="mono">r_21d</span> is negative (a pullback), the order scales up until it reaches your personal <span class="mono">cap_aud</span>.
-                </p>
               </div>
 
-              <div class="regime-stack">
-                <div class="regime-cell">
-                  <div class="regime-cell-title">Uptrend Regime (Close &ge; 200-Day SMA)</div>
-                  <div class="regime-cell-val">A = 40.0 &mdash; Full Dip Sensitivity</div>
-                  <div style="font-size: 12px; color: var(--ink-muted); margin-top: 4px;">A -2.5% pullback doubles your base order (2.00x).</div>
-                </div>
-                <div class="regime-cell">
-                  <div class="regime-cell-title">Downtrend Regime (Close &lt; 200-Day SMA)</div>
-                  <div class="regime-cell-val">A = 15.0 &mdash; Paced Cash Deployment</div>
-                  <div style="font-size: 12px; color: var(--ink-muted); margin-top: 4px;">Moderates sizing so you don&rsquo;t exhaust cash early in prolonged bear markets.</div>
+              <div class="formula-step">
+                <span class="formula-step-num">02 &bull; Trend Filter</span>
+                <div class="formula-step-title">Set sensitivity (<span class="mono">A</span>) via 200-SMA</div>
+                <div class="formula-step-desc">
+                  <strong>Above 200-SMA:</strong> <span class="mono" style="color: var(--accent);">A = 40</span> (full dip buying).<br />
+                  <strong>Below 200-SMA:</strong> <span class="mono" style="color: var(--pro-accent);">A = 15</span> (slower, protects cash).
                 </div>
               </div>
+
+              <div class="formula-step">
+                <span class="formula-step-num">03 &bull; Buy-Only Order</span>
+                <div class="formula-step-title">Clamp &amp; cap your parcel</div>
+                <div class="formula-step-desc">
+                  Multiplier is locked between <span class="mono">1.0x</span> and <span class="mono">6.0x</span>, then capped at your <span class="mono">cap_aud</span> so one week never blows your budget.
+                </div>
+              </div>
+            </div>
+
+            <!-- Compact Equation Bar -->
+            <div class="formula-equation-bar">
+              <div>
+                <div class="panel-label" style="margin-bottom: 4px;">Exact Formula</div>
+                <div class="formula-eq-line">
+                  multiplier <span class="op">=</span> clamp(<span class="hi">1.0 &minus; A &times; r_21d</span>, 1.0, 6.0)<br />
+                  order_aud &nbsp;<span class="op">=</span> min(cap_aud, round(base_aud <span class="op">&times;</span> multiplier, 2))
+                </div>
+              </div>
+              <div style="font-size: 12px; color: var(--ink-muted); max-width: 280px; line-height: 1.5;">
+                Because <span class="mono">r_21d</span> is negative during a dip, subtracting <span class="mono">A &times; r_21d</span> increases the multiplier automatically.
+              </div>
+            </div>
+
+            <!-- Worked Examples Table -->
+            <div class="panel-label" style="margin-bottom: 8px;">Worked Examples ($60 Base &bull; $300 Cap)</div>
+            <div class="formula-table-wrap">
+              <table class="formula-table">
+                <thead>
+                  <tr>
+                    <th>21-Day Return</th>
+                    <th>Above 200-SMA (A = 40)</th>
+                    <th>Order Size</th>
+                    <th>Below 200-SMA (A = 15)</th>
+                    <th>Order Size</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>+3.0% (Rally)</td>
+                    <td>1.00x (floor)</td>
+                    <td>$60.00</td>
+                    <td>1.00x (floor)</td>
+                    <td>$60.00</td>
+                  </tr>
+                  <tr>
+                    <td>&minus;2.5% (Small dip)</td>
+                    <td class="mult-up">2.00x</td>
+                    <td>$120.00</td>
+                    <td class="mult-dn">1.38x</td>
+                    <td>$82.50</td>
+                  </tr>
+                  <tr>
+                    <td>&minus;5.0% (Pullback)</td>
+                    <td class="mult-up">3.00x</td>
+                    <td>$180.00</td>
+                    <td class="mult-dn">1.75x</td>
+                    <td>$105.00</td>
+                  </tr>
+                  <tr>
+                    <td>&minus;10.0% (Deep dip)</td>
+                    <td class="mult-up">5.00x (capped)</td>
+                    <td>$300.00</td>
+                    <td class="mult-dn">2.50x</td>
+                    <td>$150.00</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </div>
         </section>
 
-        <!-- Free vs Pro Section -->
+        <!-- Free vs Pro Section (Upgraded with Custom MDCA & Backtest Presets) -->
         <section class="lower-section" id="tiers">
           <div class="kicker">Plans &amp; Roadmap</div>
-          <h2 class="section-heading">Free scheduled alerts now. Pro tools coming soon.</h2>
+          <h2 class="section-heading">Free scheduled alerts now. Custom MDCA Pro tools coming soon.</h2>
           <p class="section-sub">
-            Start with rule-based single-ETF calculations for free, or join the Pro waitlist for multi-ETF tracking and custom formula controls.
+            Start with rule-based single-ETF calculations for free, or join the Pro waitlist for backtest-backed MDCA presets, rolling analytics, and multi-ETF tracking.
           </p>
 
           <div class="tier-grid">
@@ -1543,10 +1628,10 @@ header {
                 <div class="card-heading">MDCA Pro</div>
                 <div class="tier-price">$6 AUD <span>/ month (planned)</span></div>
                 <ul class="tier-list">
+                  <li><strong>Custom MDCA &amp; backtest presets</strong> (tune <em>A</em>, lookback days &amp; SMA; swap between 200-SMA Filtered, DF_A25 &amp; Bidirectional bands)</li>
+                  <li><strong>Rolling 5-year stats &amp; cash-burn runway</strong> (win rate vs. flat DCA, median excess &amp; peak dip-reserve estimate)</li>
                   <li><strong>Multi-ETF calculation split</strong> (track up to 5 ETFs with custom target weights)</li>
                   <li><strong>Intra-week dip notifications</strong> (weekday alert when your formula crosses 2.5&times;)</li>
-                  <li><strong>Cash reserve tracker</strong> (tracks remaining dip budget &amp; runway)</li>
-                  <li><strong>Custom parameter controls</strong> (adjust sensitivity <em>A</em>, lookback days &amp; SMA)</li>
                   <li><strong>Monthly summary + CSV export</strong> (formatted for Sharesight tracking)</li>
                 </ul>
               </div>
@@ -1856,7 +1941,7 @@ header {
           `Check your <strong>Spam</strong> or <strong>Junk</strong> folder if your welcome email doesn't appear within a minute&mdash;and mark it as <strong>Not spam</strong> so future alerts land in your inbox.` +
           `</div>` +
           `<div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--accent-border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">` +
-          `<span style="font-size: 12px; color: var(--ink);">Want multi-ETF splits &amp; custom volatility?</span>` +
+          `<span style="font-size: 12px; color: var(--ink);">Want custom MDCA presets &amp; multi-ETF splits?</span>` +
           `<button type="button" id="inline-pro-join" style="font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; padding: 5px 10px; border-radius: 4px; background: var(--pro-dim); color: var(--pro-accent); border: 1px solid var(--pro-border); cursor: pointer;">+ Join Pro Waitlist</button>` +
           `</div>`;
 
@@ -1973,14 +2058,14 @@ header {
         const tickersList = data.tickers || [];
         grid.innerHTML = tickersList.map((item) => {
           const sign = item.return_21d_pct > 0 ? "+" : "";
-          const smaLabel = item.above_sma ? "Above 200-SMA" : "Below 200-SMA";
+          const smaTitle = item.above_sma ? "Above 200-SMA" : "Below 200-SMA";
           return `
-            <button type="button" class="live-pill" data-ticker="${item.ticker}" data-ret="${item.return_21d_pct}" data-above="${item.above_sma}">
-              <div class="live-pill-head">
+            <button type="button" class="live-pill" title="${item.ticker}: ${smaTitle}" data-ticker="${item.ticker}" data-ret="${item.return_21d_pct}" data-above="${item.above_sma}">
+              <span class="live-pill-head">
                 <span>${item.ticker}</span>
                 <span class="live-pill-mult">${item.multiplier.toFixed(2)}x</span>
-              </div>
-              <div class="live-pill-sub">${sign}${item.return_21d_pct.toFixed(2)}% (21d) &bull; ${smaLabel}</div>
+              </span>
+              <span class="live-pill-sub">${sign}${item.return_21d_pct.toFixed(2)}%</span>
             </button>
           `;
         }).join("");
