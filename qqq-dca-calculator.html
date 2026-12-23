@@ -211,22 +211,72 @@
       font-size: 12px; color: var(--ink-muted);
     }
     .footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  
+    /* MDCA Shared Header Dropdown */
+.nav-dropdown { position: relative; display: inline-flex; align-items: center; }
+.nav-drop-btn {
+  background: none; border: none; color: var(--ink-secondary, #a1a1aa);
+  font: inherit; cursor: pointer; padding: 0; white-space: nowrap;
+}
+.nav-drop-btn:hover, .nav-drop-btn.active { color: var(--ink, #f4f4f5); }
+.nav-menu {
+  display: none; position: absolute; top: calc(100% + 8px); right: 0;
+  min-width: 210px; max-height: 75vh; overflow-y: auto;
+  background: var(--surface-elevated, #16161a);
+  border: 1px solid var(--border-strong, #323238);
+  border-radius: 8px; padding: 6px; z-index: 80;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+}
+.nav-dropdown.open .nav-menu,
+.nav-dropdown:hover .nav-menu,
+.nav-dropdown:focus-within .nav-menu { display: flex; flex-direction: column; gap: 2px; }
+.nav-group-label {
+  font-family: var(--font-mono, monospace); font-size: 10px;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--ink-muted, #71717a); padding: 6px 10px 2px;
+}
+.nav-menu a { padding: 6px 10px; border-radius: 6px; font-size: 12.5px; }
+.nav-menu a:hover, .nav-menu a.active {
+  background: rgba(255, 255, 255, 0.06); color: var(--ink, #f4f4f5);
+}
+.nav-divider { height: 1px; background: var(--border, #222226); margin: 5px 4px; }
   </style>
 </head>
 <body>
   <header>
-    <div class="container header-inner">
-      <a href="./" class="brand">
-        <span class="brand-dot"></span>
-        <span>MDCA // DIP &amp; FILL</span>
-      </a>
-      <nav class="nav-links" aria-label="Primary">
-        <a href="./">Calculator</a>
-        <a href="what-is-modified-dca.html">What is MDCA?</a>
-        <a href="dashboard.html">Manage Subscription</a>
-      </nav>
-    </div>
-  </header>
+  <div class="container header-inner">
+    <a href="./" class="brand">
+      <span class="brand-dot"></span>
+      <span>Modified Dollar Cost Averaging</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="./">Calculator</a>
+      <a href="backtest.html">Backtester</a>
+      <a href="strategies.html">Strategy Guide</a>
+      <div class="nav-dropdown">
+        <button type="button" class="nav-drop-btn active">Articles &#9662;</button>
+        <div class="nav-menu">
+          <div class="nav-group-label">Guides</div>
+            <a href="what-is-modified-dca.html">What Is Modified DCA?</a>
+            <a href="ghhf-dca-strategy.html">GHHF DCA Strategy</a>
+          <div class="nav-divider"></div>
+          <div class="nav-group-label">ETF Calculators</div>
+            <a href="a200-dca-calculator.html">A200.AX</a>
+            <a href="bgbl-dca-calculator.html">BGBL.AX</a>
+            <a href="dhhf-dca-calculator.html">DHHF.AX</a>
+            <a href="ivv-dca-calculator.html">IVV.AX</a>
+            <a href="ndq-dca-calculator.html">NDQ.AX</a>
+            <a href="qqq-dca-calculator.html" class="active">QQQ</a>
+            <a href="vas-dca-calculator.html">VAS.AX</a>
+            <a href="vgs-dca-calculator.html">VGS.AX</a>
+            <a href="voo-dca-calculator.html">VOO</a>
+        </div>
+      </div>
+      <a href="./#tiers">Plans</a>
+      <a href="dashboard.html">Manage Subscription</a>
+    </nav>
+  </div>
+</header>
 
   <main>
     <article class="article-wrap">
@@ -349,5 +399,26 @@
       })
       .catch(() => {});
   </script>
+
+  <script data-mdca-nav>
+(() => {
+  if (window.__mdcaNavBound) return;
+  window.__mdcaNavBound = true;
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest(".nav-drop-btn");
+    const openDrops = document.querySelectorAll(".nav-dropdown.open");
+    if (btn) {
+      const drop = btn.closest(".nav-dropdown");
+      const willOpen = !drop.classList.contains("open");
+      openDrops.forEach((d) => d.classList.remove("open"));
+      if (willOpen) drop.classList.add("open");
+      return;
+    }
+    if (!e.target.closest(".nav-dropdown")) {
+      openDrops.forEach((d) => d.classList.remove("open"));
+    }
+  });
+})();
+</script>
 </body>
 </html>
