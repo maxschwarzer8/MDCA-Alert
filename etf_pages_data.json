@@ -1,4 +1,487 @@
-{
+[
+  {
+    "slug": "ghhf-dca-strategy.html",
+    "ticker": "GHHF.AX",
+    "name": "Betashares Wealth Builder Australia 200 Geared (30-40% LVR) Complex ETF",
+    "short_name": "Betashares GHHF",
+    "exchange": "ASX",
+    "currency": "AUD",
+    "mer": "0.35%",
+    "headline": "GHHF.AX Modified DCA Strategy & Empirical Research Guide",
+    "subtitle": "Scale your GHHF.AX buys on 21-day pullbacks while using a 200-day SMA regime filter to pace cash deployment during geared drawdowns.",
+    "why_mdca": "Because GHHF uses moderate internal gearing (30–40% LVR), 21-day pullbacks are sharper than ungeared index funds. MDCA scales up parcels during routine uptrend dips (A=40) and steps down sensitivity below the 200-day SMA (A=15) so you preserve cash during prolonged bear markets—without ever selling units or triggering CGT.",
+    "backtest": {
+      "window": "5-Year Rolling Windows",
+      "win_rate": "86.6%",
+      "median_excess": "+1.15%",
+      "worst_window": "-0.91%",
+      "preset": "A = 40 (Above 200-SMA) / A = 15 (Below 200-SMA), 21d Lookback"
+    },
+    "sections": [
+      {
+        "heading": "1. How GHHF's Internal 30–40% LVR Band Interacts With Dip Buying",
+        "paragraphs": [
+          "Unlike 2x or 3x daily-reset leveraged ETFs that suffer severe compounding drag in choppy sideways markets, Betashares Wealth Builder GHHF.AX manages gearing internally within a 30% to 40% Loan-to-Value Ratio (LVR) band—roughly 1.43x to 1.67x effective exposure—rebalancing only when market moves push leverage outside that band.",
+          "Because GHHF amplifies routine equity pullbacks by roughly 1.5x without daily reset decay, trailing 21-trading-day dips trigger your Modified DCA multiplier significantly more often than on an ungeared index fund. Scaling up parcels during 21-day pullbacks captures lower unit entry prices while keeping 100% of deployed capital compounding inside the fund."
+        ]
+      },
+      {
+        "heading": "2. Why the 200-Day SMA Regime Filter Matters Most on a Geared Fund",
+        "paragraphs": [
+          "In a healthy uptrend above the 200-day simple moving average (200-SMA), GHHF's higher sensitivity (A = 40) responds decisively—a 5% 21-day dip produces a 3.0x multiplier, accumulating extra units ahead of V-shaped recoveries.",
+          "When a prolonged bear market pushes GHHF below its 200-SMA, internal gearing magnifies multi-month drawdowns while institutional borrowing costs remain elevated. Dropping sensitivity to A = 15 below the 200-SMA prevents you from exhausting your cash reserve early, pacing deployment across the wider trough."
+        ]
+      },
+      {
+        "heading": "3. Rolling 5-Year Empirical Performance & Cash Burn",
+        "paragraphs": [
+          "Across rolling 5-year equal-capital backtests (using a $50 AUD base parcel and $300 cap), 200-SMA Modified DCA lowered average unit cost basis in 90.7% of windows and outperformed equal-capital flat DCA in 86.6% of windows with a +1.15% median cumulative excess return and a -0.91% worst-window spread.",
+          "Average weekly deployment sat at roughly $68.87 AUD (~1.38x the $50 base), while the steepest 12-week drawdown cluster required a peak cash buffer of ~$1,710 AUD above base contributions. Crucially, the 1.0x buy-only floor avoids selling units during rallies, eliminating Capital Gains Tax (CGT) drag in Australian taxable accounts."
+        ]
+      },
+      {
+        "heading": "4. Practical Sizing & ASX Execution for GHHF.AX",
+        "paragraphs": [
+          "Trading in AUD on the ASX at a 0.35% MER, GHHF blends franked Australian dividends with global equity exposure. Set your base parcel to a weekly or fortnightly amount you can sustain regardless of market headlines, cap single orders at 5x–6x your base, and hold roughly 25 to 35 base parcels in an offset or high-interest cash account to cover multi-week dip clusters."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "dhhf-dca-calculator.html",
+    "ticker": "DHHF.AX",
+    "name": "Betashares Diversified All Growth ETF",
+    "short_name": "Betashares DHHF",
+    "exchange": "ASX",
+    "currency": "AUD",
+    "mer": "0.19%",
+    "headline": "DHHF.AX Modified DCA Guide — Scale All-in-One ETF Buys on Dips",
+    "subtitle": "Automate Dip & Fill parcel sizing for DHHF.AX across Australian and global equities without triggering Capital Gains Tax.",
+    "why_mdca": "DHHF is an all-in-one 100% equities portfolio. Traditional Value Averaging forces you to sell units during bull runs, creating unnecessary Australian CGT drag. Modified DCA enforces a 1.0x buy-only floor on rallies and scales up to your personal cap on 21-day pullbacks.",
+    "backtest": {
+      "window": "5-Year Rolling Windows (16 windows)",
+      "win_rate": "100.0%",
+      "median_excess": "+0.74%",
+      "worst_window": "+0.32%",
+      "preset": "A = 40 (Above 200-SMA) / A = 15 (Below 200-SMA), 21d Lookback"
+    },
+    "sections": [
+      {
+        "heading": "1. Ungeared All-in-One Global Diversification Under Modified DCA",
+        "paragraphs": [
+          "Betashares Diversified All Growth ETF (DHHF.AX) holds 100% ungeared Australian and global equities across roughly 8,000 companies for a 0.19% MER, acting as GHHF's unleveraged counterpart.",
+          "Because DHHF carries no internal gearing and spreads risk across domestic, US, developed ex-US, and emerging markets, its annualized volatility sits near 11%–13%. Modified DCA keeps your core allocation untouched while tilting cash flow toward 2% to 6% 21-day pullbacks."
+        ]
+      },
+      {
+        "heading": "2. Multiplier Behaviour on Low-Volatility Broad Equities",
+        "paragraphs": [
+          "With A = 40 above the 200-SMA, a 2.5% 21-day dip in DHHF doubles your buy parcel to 2.0x, while a sharper 7.5% correction reaches 4.0x. Because ungeared global equities spend the majority of historical periods above their 200-day moving average, the high-sensitivity regime captures most routine consolidations.",
+          "When global equities enter a sustained bear market below the 200-SMA, stepping down to A = 15 keeps order multipliers restrained between 1.0x and 2.5x so your cash reserve lasts across the full downturn."
+        ]
+      },
+      {
+        "heading": "3. Rolling 5-Year Backtest Results (100% Win Rate)",
+        "paragraphs": [
+          "Across 16 rolling 5-year windows against equal-capital flat DCA, 200-SMA Modified DCA on DHHF.AX achieved a 100.0% win rate, delivering a +0.74% median cumulative excess return and a +0.32% worst-window spread.",
+          "Compared with geared GHHF.AX (+1.15% median excess), DHHF produces milder 21-day pullbacks—meaning lower average multiplier spend (~1.22x–1.28x of base) and a much smaller required cash buffer."
+        ]
+      },
+      {
+        "heading": "4. Structuring Base Parcels & Brokerage on the ASX",
+        "paragraphs": [
+          "Since DHHF is already a single-ticker core portfolio, running Modified DCA requires zero manual rebalancing across underlying regional ETFs. If you invest through a flat-fee CHESS-sponsored broker, choose a base parcel large enough that brokerage stays well below 0.3% of your order."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "bgbl-dca-calculator.html",
+    "ticker": "BGBL.AX",
+    "name": "Betashares Global Shares ETF",
+    "short_name": "Betashares BGBL",
+    "exchange": "ASX",
+    "currency": "AUD",
+    "mer": "0.08%",
+    "headline": "BGBL.AX Modified DCA Guide & Pullback Sizing",
+    "subtitle": "Calculate rule-based Dip & Fill order sizes for BGBL.AX using trailing 21-day returns and the 200-day moving average.",
+    "why_mdca": "BGBL tracks developed global equities at a 0.08% management fee. Instead of guessing when global tech or currency dips are worth topping up, the 21-day pullback multiplier scales your base parcel automatically.",
+    "backtest": {
+      "window": "2-Year Rolling Windows (11 windows)",
+      "win_rate": "90.9%",
+      "median_excess": "+0.50%",
+      "worst_window": "-0.05%",
+      "preset": "A = 40 (Above 200-SMA) / A = 15 (Below 200-SMA), 21d Lookback"
+    },
+    "sections": [
+      {
+        "heading": "1. Developed-Market Global Exposure Without Australian Home Bias",
+        "paragraphs": [
+          "Betashares Global Shares ETF (BGBL.AX) tracks roughly 1,500 large- and mid-cap companies across 22 developed markets outside Australia at an ultra-low 0.08% MER, offering a lower-cost alternative to VGS.AX with ~70%+ US weighting alongside Europe and Japan.",
+          "By excluding the ASX 200, BGBL removes domestic concentration in Australian banks and miners while increasing exposure to global technology, healthcare, and industrial compounders."
+        ]
+      },
+      {
+        "heading": "2. How AUD/USD Currency Swings Affect 21-Day Pullback Signals",
+        "paragraphs": [
+          "Because BGBL.AX is unhedged and priced in Australian dollars on the ASX, its 21-day return reflects both underlying global share prices and movements in the AUD/USD exchange rate.",
+          "Historically, the Australian dollar tends to fall during acute global risk-off panics—partially cushioning BGBL's AUD price drop—while an AUD rally during calm US markets can create a localized 21-day AUD dip. Modified DCA buys extra units during both equity pullbacks and favourable AUD strength windows."
+        ]
+      },
+      {
+        "heading": "3. Rolling Window Performance Since Inception",
+        "paragraphs": [
+          "Across 11 rolling 2-year windows against equal-capital flat DCA, 200-SMA Modified DCA on BGBL.AX posted a 90.9% win rate with a +0.50% median excess return and a negligible -0.05% worst-window spread.",
+          "With A = 40 above BGBL's 200-SMA, routine 4%–7% global consolidations trigger 2.6x to 3.8x buy parcels, while switching to A = 15 below the 200-SMA preserves dry powder during multi-quarter global downturns."
+        ]
+      },
+      {
+        "heading": "4. Pairing BGBL.AX in a Core-Satellite Australian Portfolio",
+        "paragraphs": [
+          "Many Australian investors pair BGBL.AX with an ASX 200 fund (such as A200.AX or VAS.AX) to set their own domestic-to-international ratio. Applying Modified DCA specifically to the BGBL growth leg channels extra cash into global compounders whenever overseas markets pull back, while preserving eligibility for Australia's 50% 12-month CGT discount."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "vas-dca-calculator.html",
+    "ticker": "VAS.AX",
+    "name": "Vanguard Australian Shares Index ETF",
+    "short_name": "Vanguard VAS",
+    "exchange": "ASX",
+    "currency": "AUD",
+    "mer": "0.07%",
+    "headline": "VAS.AX Modified DCA Guide — ASX 300 Dip Sizing",
+    "subtitle": "Keep your regular ASX 300 investing habit while systematically buying larger parcels of VAS.AX during market pullbacks.",
+    "why_mdca": "VAS tracks the S&P/ASX 300 and is a core holding for Australian portfolios. Modified DCA leaves your baseline weekly or fortnightly parcel untouched during flat or rising markets while concentrating extra cash into 21-day pullbacks.",
+    "backtest": {
+      "window": "5-Year Rolling Windows (143 windows)",
+      "win_rate": "95.1%",
+      "median_excess": "+1.03%",
+      "worst_window": "-0.39%",
+      "preset": "A = 40 (Above 200-SMA) / A = 15 (Below 200-SMA), 21d Lookback"
+    },
+    "sections": [
+      {
+        "heading": "1. Why Mean-Reverting ASX 300 Cycles Suit Pullback Scaling",
+        "paragraphs": [
+          "Vanguard Australian Shares Index ETF (VAS.AX) tracks the S&P/ASX 300 at a 0.07% MER, heavily weighted toward major Australian banks, iron ore miners, and high-dividend domestic blue chips.",
+          "Unlike momentum-heavy US tech indices that can trend uninterrupted for quarters, the ASX 300 frequently oscillates within broad ranges driven by commodity cycles and RBA rate expectations. Those recurring 3% to 7% 21-day pullbacks create ideal conditions for return-scaled DCA."
+        ]
+      },
+      {
+        "heading": "2. Accumulating Extra Units & Franking Credits at Lower Prices",
+        "paragraphs": [
+          "When VAS trades above its 200-SMA, A = 40 scales up your buy parcel whenever bank or mining pullbacks push 21-day returns negative—accumulating more units per dollar ahead of semi-annual and quarterly franked distributions.",
+          "Below the 200-SMA, stepping down sensitivity to A = 15 prevents over-allocating during prolonged commodity or credit downturns while maintaining steady baseline accumulation."
+        ]
+      },
+      {
+        "heading": "3. Deep 143-Window Empirical Track Record",
+        "paragraphs": [
+          "Tested across 143 rolling 5-year windows against equal-capital flat DCA, 200-SMA Modified DCA on VAS.AX outperformed flat DCA in 95.1% of windows, generating a +1.03% median cumulative excess return with a worst-window spread of just -0.39%.",
+          "That 95.1% consistency reflects how effectively scaling into routine ASX pullbacks lowers average unit cost basis over multi-year horizons."
+        ]
+      },
+      {
+        "heading": "4. Ex-Dividend Drops & Practical ASX Order Sizing",
+        "paragraphs": [
+          "Because VAS distributes substantial quarterly dividends (often yielding ~3.5%–4.5% plus franking credits), ex-dividend price adjustments occasionally contribute to a negative 21-day return—allowing Modified DCA to buy additional units immediately after payout dates.",
+          "Keep a modest cash buffer in an offset or high-interest savings account and enforce a 4x–6x maximum parcel cap so single orders stay within your budget."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "ivv-dca-calculator.html",
+    "ticker": "IVV.AX",
+    "name": "iShares S&P 500 ETF (ASX)",
+    "short_name": "iShares IVV.AX",
+    "exchange": "ASX",
+    "currency": "AUD",
+    "mer": "0.04%",
+    "headline": "IVV.AX Modified DCA Guide — S&P 500 ASX Dip Strategy",
+    "subtitle": "Apply rule-based 21-day pullback sizing to S&P 500 exposure in AUD via IVV.AX.",
+    "why_mdca": "IVV.AX gives ASX investors S&P 500 exposure in Australian dollars. Using a 21-day lookback and 200-day SMA regime filter prevents emotional over-buying at highs while scaling into US equity pullbacks.",
+    "backtest": {
+      "window": "5-Year Rolling Windows (160 windows)",
+      "win_rate": "74.4%",
+      "median_excess": "+0.67%",
+      "worst_window": "-1.88%",
+      "preset": "A = 40 (Above 200-SMA) / A = 15 (Below 200-SMA), 21d Lookback"
+    },
+    "sections": [
+      {
+        "heading": "1. S&P 500 Growth in Australian Dollars at 0.04% MER",
+        "paragraphs": [
+          "iShares S&P 500 ETF (IVV.AX) gives Australian investors direct CHESS-sponsored access to the 500 largest US companies in AUD at an ultra-low 0.04% MER—avoiding W-8BEN tax forms and USD currency conversion fees.",
+          "Because IVV.AX combines S&P 500 price movement with AUD/USD exchange rate fluctuations, its AUD chart produces distinct pullback windows whenever US equities consolidate or the Australian dollar strengthens."
+        ]
+      },
+      {
+        "heading": "2. Navigating Long Bull Runs vs. Sharp US Corrections",
+        "paragraphs": [
+          "In persistent US bull markets where the S&P 500 grinds higher for months without a 21-day dip, Modified DCA keeps your 1.0x base order active so you never sit on the sidelines missing compounding.",
+          "When routine 4%–8% S&P 500 pullbacks arrive above the 200-SMA, A = 40 scales parcels up to 2.6x–4.2x, while dropping to A = 15 below the 200-SMA moderates deployment during macro bear markets."
+        ]
+      },
+      {
+        "heading": "3. Rolling 5-Year Backtest Insights Across 159 Windows",
+        "paragraphs": [
+          "Across 159 rolling 5-year windows against equal-capital flat DCA, 200-SMA Modified DCA on IVV.AX won in 74.2% of windows with a +0.69% median cumulative excess return and a -1.88% worst-window spread.",
+          "The slightly lower win rate compared with VAS.AX (74.2% vs. 95.1%) is a classic feature of strong secular uptrends: when an index rallies almost straight up for five years with minimal pullbacks, holding a small dip reserve lags slightly until the next correction arrives."
+        ]
+      },
+      {
+        "heading": "4. Keeping Cash Drag Low on IVV.AX",
+        "paragraphs": [
+          "To prevent uninvested dip cash from dragging during long S&P 500 rallies, keep your dedicated dip reserve parked in a high-interest savings account or mortgage offset and set a realistic 4x–5x cap aligned with your regular savings capacity."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "ndq-dca-calculator.html",
+    "ticker": "NDQ.AX",
+    "name": "Betashares Nasdaq 100 ETF",
+    "short_name": "Betashares NDQ",
+    "exchange": "ASX",
+    "currency": "AUD",
+    "mer": "0.48%",
+    "headline": "NDQ.AX Modified DCA Guide — Nasdaq 100 Dip Strategy",
+    "subtitle": "Capitalize on higher Nasdaq 100 volatility with capped, rule-based Dip & Fill sizing for NDQ.AX.",
+    "why_mdca": "Tech-heavy indices like NDQ.AX experience sharper 21-day pullbacks than broad market funds. Modified DCA turns that volatility into larger unit accumulation during dips while capping maximum single-order outlay.",
+    "backtest": {
+      "window": "5-Year Rolling Windows (71 windows)",
+      "win_rate": "56.3%",
+      "median_excess": "+0.91%",
+      "worst_window": "-3.24%",
+      "preset": "A = 40 (Above 200-SMA) / A = 15 (Below 200-SMA), 21d Lookback"
+    },
+    "sections": [
+      {
+        "heading": "1. Why High-Beta Nasdaq 100 Volatility Amplifies Dip & Fill",
+        "paragraphs": [
+          "Betashares Nasdaq 100 ETF (NDQ.AX) gives ASX investors unhedged exposure to the 100 largest non-financial Nasdaq companies—heavily concentrated in mega-cap software, semiconductors, cloud platforms, and AI leaders (0.48% MER).",
+          "With annualized volatility typically running 18%–24%—nearly double a broad global fund—NDQ regularly posts 5% to 12% 21-trading-day pullbacks even in years where the index finishes strongly higher."
+        ]
+      },
+      {
+        "heading": "2. Why the 200-SMA Guardrail Is Essential for Tech",
+        "paragraphs": [
+          "Above the 200-SMA, A = 40 aggressively captures sharp tech air pockets—a 7.5% 21-day dip scales your buy to 4.0x ahead of rapid rebounds.",
+          "However, true tech bear markets (such as the 2022 rate-hike compression) can fall 30%+ over multiple quarters. Switching to A = 15 once NDQ closes below its 200-SMA cuts multiplier aggressiveness by more than 60%, preventing you from exhausting your cash reserve halfway down a prolonged drawdown."
+        ]
+      },
+      {
+        "heading": "3. Understanding NDQ's 71-Window Backtest Trade-Offs",
+        "paragraphs": [
+          "Across 71 rolling 5-year windows against equal-capital flat DCA, 200-SMA Modified DCA delivered a strong +0.91% median cumulative excess return, winning in 56.3% of windows with a -3.24% worst-window spread.",
+          "Because NDQ experienced extraordinary multi-year momentum surges over the past decade where almost any delayed cash lagged immediate lump-sum deployment, win rate is lower than VAS or DHHF—while the median payoff when pullbacks do occur (+0.91%) remains substantial."
+        ]
+      },
+      {
+        "heading": "4. Managing Cap Size & Cash Burn on a High-Volatility Ticker",
+        "paragraphs": [
+          "Because NDQ's 21-day return swings wider than broad-market ETFs, it hits your maximum parcel cap more frequently. Consider setting a tighter cap (4x–5x your base parcel) or maintaining a larger dip reserve (~35–45 base parcels) while avoiding taxable swing-trading via the 1.0x buy-only floor."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "a200-dca-calculator.html",
+    "ticker": "A200.AX",
+    "name": "Betashares Australia 200 ETF",
+    "short_name": "Betashares A200",
+    "exchange": "ASX",
+    "currency": "AUD",
+    "mer": "0.04%",
+    "headline": "A200.AX Modified DCA Guide — ASX 200 Dip Sizing",
+    "subtitle": "Automate Dip & Fill order sizing for Australia's lowest-cost ASX 200 ETF (A200.AX).",
+    "why_mdca": "With a 0.04% MER, A200.AX is built for long-term accumulation. Pairing A200 with MDCA keeps your baseline schedule intact and deploys extra cash strictly on negative 21-day returns.",
+    "backtest": {
+      "window": "5-Year Rolling Windows (35 windows)",
+      "win_rate": "88.6%",
+      "median_excess": "+0.83%",
+      "worst_window": "-0.33%",
+      "preset": "A = 40 (Above 200-SMA) / A = 15 (Below 200-SMA), 21d Lookback"
+    },
+    "sections": [
+      {
+        "heading": "1. Ultra-Low-Cost ASX 200 Accumulation at 0.04% MER",
+        "paragraphs": [
+          "Betashares Australia 200 ETF (A200.AX) tracks the 200 largest companies on the ASX at a 0.04% management fee—making it the lowest-cost broad Australian equity ETF available.",
+          "Because the top 200 ASX companies are dominated by financials and resources that frequently rotate in 3%–6% waves, A200 regularly presents clean 21-trading-day pullback windows without prolonged runaway momentum."
+        ]
+      },
+      {
+        "heading": "2. How 200-SMA Filtering Protects Domestic Core Holdings",
+        "paragraphs": [
+          "Above the 200-SMA, A = 40 scales your base order into routine ASX 200 dips—a 4% 21-day pullback generates a 2.60x parcel, acquiring extra units and future franked dividend streams at discounted prices.",
+          "When domestic rate hikes or global credit shocks push A200 below its 200-SMA, stepping down to A = 15 paces your cash buffer across multi-month troughs."
+        ]
+      },
+      {
+        "heading": "3. Rolling 5-Year Backtest Results (88.6% Win Rate)",
+        "paragraphs": [
+          "Across 35 rolling 5-year windows against equal-capital flat DCA, 200-SMA Modified DCA on A200.AX outperformed flat DCA in 88.6% of windows, generating a +0.83% median cumulative excess return and a narrow -0.33% worst-window spread.",
+          "These numbers closely mirror VAS.AX (+1.03% median excess, -0.39% worst window), confirming that return-scaled DCA works consistently across large-cap Australian indices."
+        ]
+      },
+      {
+        "heading": "4. Combining A200.AX With Global ETFs",
+        "paragraphs": [
+          "If you hold A200.AX alongside BGBL.AX or VGS.AX, running Modified DCA on A200 lets you deploy spare AUD cash selectively during local ASX pullbacks while never selling units or disrupting your long-term CGT holding period."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "vgs-dca-calculator.html",
+    "ticker": "VGS.AX",
+    "name": "Vanguard MSCI Index International Shares ETF",
+    "short_name": "Vanguard VGS",
+    "exchange": "ASX",
+    "currency": "AUD",
+    "mer": "0.18%",
+    "headline": "VGS.AX Modified DCA Guide — International Shares Dip Strategy",
+    "subtitle": "Calculate rule-based pullback multipliers for VGS.AX across 1,300+ global developed-market companies.",
+    "why_mdca": "VGS.AX is one of the most widely held global ETFs on the ASX. MDCA replaces discretionary 'should I buy extra this week?' guesswork with a transparent 21-day pullback formula.",
+    "backtest": {
+      "window": "5-Year Rolling Windows (77 windows)",
+      "win_rate": "94.8%",
+      "median_excess": "+0.70%",
+      "worst_window": "-0.54%",
+      "preset": "A = 40 (Above 200-SMA) / A = 15 (Below 200-SMA), 21d Lookback"
+    },
+    "sections": [
+      {
+        "heading": "1. Replacing Discretionary Dip-Buying on Australia's Flagship Global ETF",
+        "paragraphs": [
+          "Vanguard MSCI Index International Shares ETF (VGS.AX) holds over 1,300 developed-market companies across 23 countries at a 0.18% MER, making it a staple international core holding for Australian investors.",
+          "Many VGS investors run a regular fortnightly or monthly auto-invest plan while holding extra cash on the sidelines waiting for a 'good dip'—and often hesitate when headlines turn negative. Modified DCA removes that hesitation with a deterministic 21-day return rule."
+        ]
+      },
+      {
+        "heading": "2. Dual Drivers: Global Equity Dips & AUD/USD Movements",
+        "paragraphs": [
+          "Because VGS.AX is unhedged in AUD, its 21-day return captures both global stock market pullbacks and surges in the Australian dollar.",
+          "Above the 200-SMA, A = 40 scales up your VGS parcel whenever global consolidations or AUD strength create a 21-day discount; below the 200-SMA, A = 15 throttles deployment so cash lasts through prolonged global bear markets."
+        ]
+      },
+      {
+        "heading": "3. Rolling 5-Year Empirical Results Across 77 Windows",
+        "paragraphs": [
+          "Tested across 77 rolling 5-year windows against equal-capital flat DCA, 200-SMA Modified DCA on VGS.AX achieved a 94.8% win rate, delivering a +0.70% median cumulative excess return with a worst-window spread of -0.54%.",
+          "Winning nearly 95% of 5-year windows demonstrates that systematic pullback scaling improves entry prices reliably even on a diversified, low-turnover global index."
+        ]
+      },
+      {
+        "heading": "4. Practical Execution for VGS.AX Investors",
+        "paragraphs": [
+          "Because VGS.AX units trade above $120 AUD per share, setting a base parcel of at least $150–$250 AUD (or running fortnightly alerts) keeps whole-share ASX orders clean and brokerage drag minimal, while the 1.0x buy-only floor preserves full eligibility for the 50% CGT discount."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "qqq-dca-calculator.html",
+    "ticker": "QQQ",
+    "name": "Invesco QQQ Trust (Nasdaq-100)",
+    "short_name": "Invesco QQQ",
+    "exchange": "NASDAQ",
+    "currency": "USD",
+    "mer": "0.20%",
+    "headline": "QQQ Modified DCA Guide — Nasdaq-100 Dip & Fill Sizing",
+    "subtitle": "Scale USD contributions into QQQ on 21-day pullbacks while enforcing a strict buy-only floor during rallies.",
+    "why_mdca": "QQQ's higher beta makes flat DCA miss out on sharp 3–8% pullbacks. MDCA scales up order size proportionally during dips while stepping down sensitivity below the 200-day SMA.",
+    "backtest": {
+      "window": "5-Year Rolling Windows (264 windows)",
+      "win_rate": "81.4%",
+      "median_excess": "+1.73%",
+      "worst_window": "-3.88%",
+      "preset": "A = 40 (Above 200-SMA) / A = 15 (Below 200-SMA), 21d Lookback"
+    },
+    "sections": [
+      {
+        "heading": "1. Capturing Nasdaq-100 Pullbacks Without 3x Leveraged Decay",
+        "paragraphs": [
+          "Invesco QQQ Trust (QQQ) tracks the Nasdaq-100 Index in USD (0.20% expense ratio), concentrating capital into dominant US technology, communications, and consumer growth leaders.",
+          "Many traders turn to 3x daily leveraged TQQQ and quarterly rebalancing systems like 9Sig to chase higher Nasdaq returns, accepting severe volatility decay and forced quarterly share sales. Running Modified DCA on 1x QQQ captures much of the dip-accumulation edge systematically without daily leverage decay or taxable profit-taking."
+        ]
+      },
+      {
+        "heading": "2. High-Sensitivity Dip Capture vs. Bear-Market Preservation",
+        "paragraphs": [
+          "QQQ routinely posts sharp 4% to 10% 21-day pullbacks around Federal Reserve rate shifts, Treasury yield spikes, or mega-cap earnings rotations. Above the 200-SMA, A = 40 converts a 6% 21-day dip into a 3.40x buy parcel.",
+          "Below the 200-SMA, dropping sensitivity to A = 15 is vital for a growth-heavy index: during multi-quarter valuation resets like 2000–2002 or 2022, it keeps multipliers measured so dry powder remains available near the eventual trough."
+        ]
+      },
+      {
+        "heading": "3. 264-Window Empirical Results (+1.73% Median Excess)",
+        "paragraphs": [
+          "Across 264 rolling 5-year windows—the largest multi-decade sample in the dataset—200-SMA Modified DCA on QQQ achieved an 81.4% win rate with a +1.73% median cumulative excess return over equal-capital flat DCA, alongside a -3.88% worst-window spread.",
+          "That +1.73% median excess return is the highest of any ungeared ETF tested, driven by QQQ's combination of deep recurring pullbacks and strong long-term earnings compounding."
+        ]
+      },
+      {
+        "heading": "4. Fractional USD Execution & Reserve Sizing",
+        "paragraphs": [
+          "Because QQQ trades in USD on NASDAQ, fractional-share brokers (such as Fidelity, Schwab, Interactive Brokers, or Stake) let you execute exact calculated dollar orders with zero leftover cash. Maintain a larger dip buffer (~35–45 base parcels) and a 4x–6x cap to accommodate QQQ's wider swings."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "voo-dca-calculator.html",
+    "ticker": "VOO",
+    "name": "Vanguard S&P 500 ETF",
+    "short_name": "Vanguard VOO",
+    "exchange": "NYSE Arca",
+    "currency": "USD",
+    "mer": "0.03%",
+    "headline": "VOO Modified DCA Guide — S&P 500 Dip & Fill Strategy",
+    "subtitle": "Keep your regular VOO schedule, buy more on 21-day S&P 500 pullbacks, and never sell units on rallies.",
+    "why_mdca": "For long-term VOO investors holding cash reserves on the sidelines, MDCA provides an exact mathematical rule for deploying extra USD into pullbacks without market-timing bias.",
+    "backtest": {
+      "window": "5-Year Rolling Windows (126 windows)",
+      "win_rate": "92.1%",
+      "median_excess": "+1.41%",
+      "worst_window": "-0.44%",
+      "preset": "A = 40 (Above 200-SMA) / A = 15 (Below 200-SMA), 21d Lookback"
+    },
+    "sections": [
+      {
+        "heading": "1. Applying Return-Scaled DCA to the S&P 500 Benchmark",
+        "paragraphs": [
+          "Vanguard S&P 500 ETF (VOO) tracks the 500 largest publicly traded US companies at a 0.03% expense ratio, serving as the global benchmark for long-term equity compounding.",
+          "Although US large-cap equities trend higher over multi-decade horizons, the S&P 500 averages roughly three 5%+ pullbacks and at least one 10% correction per year. Modified DCA leaves your baseline weekly or bi-weekly VOO purchase untouched during steady uptrends, then scales up orders automatically whenever a 21-trading-day pullback opens a discount."
+        ]
+      },
+      {
+        "heading": "2. How 21-Day Momentum & the 200-SMA Behave on VOO",
+        "paragraphs": [
+          "When VOO trades above its 200-day simple moving average, 21-day dips of 3% to 6% are usually liquidity consolidations rather than earnings collapses. At A = 40, a 4% 21-day pullback scales a $200 USD base parcel to $520 USD (2.60x).",
+          "When macro shocks push VOO below its 200-SMA, sensitivity steps down to A = 15 so your cash deploys gradually across multi-month bear markets without front-loading all your dry powder at the initial breakdown."
+        ]
+      },
+      {
+        "heading": "3. Rolling 5-Year Empirical Performance Across 126 Windows",
+        "paragraphs": [
+          "Tested across 126 rolling 5-year windows against equal-capital flat DCA, 200-SMA Modified DCA on VOO outperformed flat DCA in 92.1% of windows, generating a +1.41% median cumulative excess return with a worst-window spread of just -0.44%.",
+          "Combining a 92.1% win rate with a +1.41% median excess return makes VOO one of the cleanest, lowest-friction tickers for systematic dip-scaled accumulation."
+        ]
+      },
+      {
+        "heading": "4. Tax Efficiency & Fractional Sizing in US Accounts",
+        "paragraphs": [
+          "Unlike Value Averaging strategies that force you to sell VOO shares during rallies—triggering capital gains taxes in taxable brokerage accounts—Modified DCA enforces a strict 1.0x buy-only floor.",
+          "Using fractional shares on Fidelity, Schwab, Interactive Brokers, or Stake, you can execute exact automated USD order amounts each cycle while keeping your spare dip reserve earning yield in a money market fund."
+        ]
+      }
+    ]
+  },
+  {
     "slug": "vdhg-dca-calculator.html",
     "ticker": "VDHG.AX",
     "name": "Vanguard Diversified High Growth Index ETF",
@@ -243,3 +726,4 @@
       }
     ]
   }
+]
