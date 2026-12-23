@@ -224,128 +224,100 @@
     .footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
 
     /* MDCA-NAV-START */
-/* MDCA Shared Backdrop & Header */
-body {
-  background-color: var(--bg, #08080a);
-  background-image:
-    radial-gradient(ellipse 80% 420px at 50% -60px, rgba(16, 185, 129, 0.11), transparent 70%),
-    radial-gradient(ellipse 50% 300px at 85% 180px, rgba(56, 189, 248, 0.05), transparent 70%);
-  background-repeat: no-repeat;
-}
-header {
-  position: sticky !important;
-  top: 0 !important;
-  z-index: 40;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  background: rgba(8, 8, 10, 0.78) !important;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-}
+    /* MDCA Shared Backdrop & Header */
+    body {
+      background-color: var(--bg, #08080a);
+      background-image:
+        radial-gradient(ellipse 80% 420px at 50% -60px, rgba(16, 185, 129, 0.11), transparent 70%),
+        radial-gradient(ellipse 50% 300px at 85% 180px, rgba(56, 189, 248, 0.05), transparent 70%);
+      background-repeat: no-repeat;
+    }
+    header {
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 40;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(8, 8, 10, 0.78) !important;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
 
-/* MDCA Shared Header Dropdown */
-.nav-dropdown { position: relative; display: inline-flex; align-items: center; }
-.nav-drop-btn {
-  background: none; border: none; color: var(--ink-secondary, #b4b4bc);
-  font: inherit; cursor: pointer; padding: 0; white-space: nowrap;
-}
-.nav-drop-btn:hover, .nav-drop-btn.active { color: var(--ink, #f4f4f5); }
-.nav-menu {
-  display: none; position: absolute; top: calc(100% + 8px); right: 0;
-  min-width: 215px; max-height: 75vh; overflow-y: auto;
-  background: var(--surface-elevated, #18181c);
-  border: 1px solid var(--border-strong, #36363e);
-  border-radius: 8px; padding: 6px; z-index: 80;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
-}
-.nav-dropdown.open .nav-menu,
-.nav-dropdown:hover .nav-menu,
-.nav-dropdown:focus-within .nav-menu { display: flex; flex-direction: column; gap: 2px; }
-.nav-group-label {
-  font-family: var(--font-mono, monospace); font-size: 10px;
-  text-transform: uppercase; letter-spacing: 0.08em;
-  color: var(--ink-muted, #7c7c86); padding: 6px 10px 2px;
-}
-.nav-menu a { padding: 6px 10px; border-radius: 6px; font-size: 12.5px; }
-.nav-menu a:hover, .nav-menu a.active {
-  background: rgba(255, 255, 255, 0.06); color: var(--ink, #f4f4f5);
-}
+    /* MDCA Shared Header Dropdown */
+    .nav-dropdown { position: relative; display: inline-flex; align-items: center; }
+    .nav-drop-btn {
+      background: none; border: none; color: var(--ink-secondary, #b4b4bc);
+      font: inherit; cursor: pointer; padding: 0; white-space: nowrap;
+    }
+    .nav-drop-btn:hover, .nav-drop-btn.active { color: var(--ink, #f4f4f5); }
+    .nav-menu {
+      display: none; position: absolute; top: calc(100% + 8px); right: 0;
+      min-width: 215px; max-height: 75vh; overflow-y: auto;
+      background: var(--surface-elevated, #18181c);
+      border: 1px solid var(--border-strong, #36363e);
+      border-radius: 8px; padding: 6px; z-index: 80;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    }
+    .nav-dropdown.open .nav-menu,
+    .nav-dropdown:hover .nav-menu,
+    .nav-dropdown:focus-within .nav-menu { display: flex; flex-direction: column; gap: 2px; }
+    .nav-group-label {
+      font-family: var(--font-mono, monospace); font-size: 10px;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--ink-muted, #7c7c86); padding: 6px 10px 2px;
+    }
+    .nav-menu a { padding: 6px 10px; border-radius: 6px; font-size: 12.5px; }
+    .nav-menu a:hover, .nav-menu a.active {
+      background: rgba(255, 255, 255, 0.06); color: var(--ink, #f4f4f5);
+    }
 
-/* MDCA Mobile Header Fixes */
-@media (max-width: 768px) {
-  header {
-    max-height: none;
-    overflow: visible;
-  }
-  .header-inner {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
-    min-height: 0;
-    padding: 8px 0;
-  }
-  .brand {
-    font-size: 12.5px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .nav-links {
-    display: flex;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    gap: 14px;
-    padding-bottom: 2px;
-    font-size: 12px;
-  }
-  .nav-links::-webkit-scrollbar {
-    display: none;
-  }
-  .nav-links a,
-  .nav-drop-btn {
-    flex: 0 0 auto;
-    min-height: 34px;
-    display: inline-flex;
-    align-items: center;
-    white-space: nowrap;
-  }
-  .nav-dropdown:hover .nav-menu,
-  .nav-dropdown:focus-within .nav-menu {
-    display: none;
-  }
-  .nav-dropdown.open .nav-menu {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    position: fixed;
-    left: 12px;
-    right: 12px;
-    top: var(--mdca-header-bottom, 92px);
-    min-width: 0;
-    max-height: calc(100dvh - var(--mdca-header-bottom, 92px) - 16px);
-    overflow-y: auto;
-  }
-}
-/* MDCA-NAV-END */
+    /* MDCA Mobile Header Fixes */
+    @media (max-width: 768px) {
+      header { max-height: none; overflow: visible; }
+      .header-inner {
+        flex-direction: column; align-items: stretch;
+        gap: 8px; min-height: 0; padding: 8px 0;
+      }
+      .brand { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; }
+      .nav-links {
+        display: flex; flex-wrap: nowrap; overflow-x: auto;
+        -webkit-overflow-scrolling: touch; scrollbar-width: none;
+        gap: 14px; padding-bottom: 2px; font-size: 12px;
+      }
+      .nav-links::-webkit-scrollbar { display: none; }
+      .nav-links a, .nav-drop-btn {
+        flex: 0 0 auto; min-height: 34px;
+        display: inline-flex; align-items: center; white-space: nowrap;
+      }
+      .nav-dropdown:hover .nav-menu,
+      .nav-dropdown:focus-within .nav-menu { display: none; }
+      .nav-dropdown.open .nav-menu {
+        display: flex; flex-direction: column; gap: 2px;
+        position: fixed; left: 12px; right: 12px;
+        top: var(--mdca-header-bottom, 92px); min-width: 0;
+        max-height: calc(100dvh - var(--mdca-header-bottom, 92px) - 16px);
+        overflow-y: auto;
+      }
+    }
+    /* MDCA-NAV-END */
   </style>
 </head>
 <body>
   <header>
-  <div class="container header-inner">
-    <a href="./" class="brand">
-      <span class="brand-dot"></span>
-      <span>Modified Dollar Cost Averaging</span>
-    </a>
-    <nav class="nav-links" aria-label="Primary">
-      <a href="./">Calculator</a>
-      <a href="backtest.html">Backtester</a>
-      <a href="strategies.html">Strategy Guide</a>
-      <a href="what-is-modified-dca.html">What Is Modified DCA?</a>
-      <div class="nav-dropdown">
-        <button type="button" class="nav-drop-btn active">Guides &#9662;</button>
-        <div class="nav-menu">
-          <div class="nav-group-label">Guides</div>
-            <a href="ghhf-dca-strategy.html">GHHF.AX Guide</a>
+    <div class="container header-inner">
+      <a href="./" class="brand">
+        <span class="brand-dot"></span>
+        <span>Modified Dollar Cost Averaging</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="./">Calculator</a>
+        <a href="backtest.html">Backtester</a>
+        <a href="strategies.html">Strategy Guide</a>
+        <a href="what-is-modified-dca.html">What Is Modified DCA?</a>
+        <div class="nav-dropdown">
+          <button type="button" class="nav-drop-btn active">Guides &#9662;</button>
+          <div class="nav-menu">
+            <div class="nav-group-label">Guides</div>
+            <a href="ghhf-dca-strategy.html">GHHF.AX Strategy</a>
             <a href="a200-dca-calculator.html">A200.AX Guide</a>
             <a href="bgbl-dca-calculator.html">BGBL.AX Guide</a>
             <a href="dhhf-dca-calculator.html">DHHF.AX Guide</a>
@@ -360,13 +332,13 @@ header {
             <a href="vhy-dca-calculator.html">VHY.AX Guide</a>
             <a href="voo-dca-calculator.html">VOO Guide</a>
             <a href="vti-dca-calculator.html">VTI Guide</a>
+          </div>
         </div>
-      </div>
-      <a href="./#tiers">Plans</a>
-      <a href="dashboard.html">Manage Subscription</a>
-    </nav>
-  </div>
-</header>
+        <a href="./#tiers">Plans</a>
+        <a href="dashboard.html">Manage Subscription</a>
+      </nav>
+    </div>
+  </header>
 
   <main>
     <article class="article-wrap">
@@ -497,42 +469,42 @@ header {
   </script>
 
   <script data-mdca-nav>
-(() => {
-  if (window.__mdcaNavBound) return;
-  window.__mdcaNavBound = true;
+    (() => {
+      if (window.__mdcaNavBound) return;
+      window.__mdcaNavBound = true;
 
-  const closeAll = () =>
-    document.querySelectorAll(".nav-dropdown.open").forEach((d) => d.classList.remove("open"));
+      const closeAll = () =>
+        document.querySelectorAll(".nav-dropdown.open").forEach((d) => d.classList.remove("open"));
 
-  const syncHeaderOffset = () => {
-    const hdr = document.querySelector("header");
-    if (!hdr) return;
-    const bottom = Math.round(hdr.getBoundingClientRect().bottom);
-    document.documentElement.style.setProperty("--mdca-header-bottom", `${bottom + 6}px`);
-  };
+      const syncHeaderOffset = () => {
+        const hdr = document.querySelector("header");
+        if (!hdr) return;
+        const bottom = Math.round(hdr.getBoundingClientRect().bottom);
+        document.documentElement.style.setProperty("--mdca-header-bottom", `${bottom + 6}px`);
+      };
 
-  document.addEventListener("click", (e) => {
-    const btn = e.target.closest(".nav-drop-btn");
-    if (btn) {
-      const drop = btn.closest(".nav-dropdown");
-      const willOpen = !drop.classList.contains("open");
-      closeAll();
-      if (willOpen) {
-        syncHeaderOffset();
-        drop.classList.add("open");
-      }
-      return;
-    }
-    if (!e.target.closest(".nav-dropdown")) closeAll();
-  });
+      document.addEventListener("click", (e) => {
+        const btn = e.target.closest(".nav-drop-btn");
+        if (btn) {
+          const drop = btn.closest(".nav-dropdown");
+          const willOpen = !drop.classList.contains("open");
+          closeAll();
+          if (willOpen) {
+            syncHeaderOffset();
+            drop.classList.add("open");
+          }
+          return;
+        }
+        if (!e.target.closest(".nav-dropdown")) closeAll();
+      });
 
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeAll();
-  });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeAll();
+      });
 
-  window.addEventListener("scroll", closeAll, { passive: true });
-  window.addEventListener("resize", syncHeaderOffset, { passive: true });
-})();
-</script>
+      window.addEventListener("scroll", closeAll, { passive: true });
+      window.addEventListener("resize", syncHeaderOffset, { passive: true });
+    })();
+  </script>
 </body>
 </html>
