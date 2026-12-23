@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/svg+xml" href="https://modifieddca.com/favicon.svg" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MDCA Strategy Guide — Mechanics, Pros &amp; Cons</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #08080a; --surface: #111114; --surface-elevated: #17171c;
+      --border: #232329; --border-strong: #35353f; --ink: #f4f4f6;
+      --ink-secondary: #b5b5c0; --ink-muted: #7b7b87; --accent: #10b981;
+      --accent-dim: rgba(16, 185, 129, 0.11); --accent-border: rgba(16, 185, 129, 0.34);
+      --pro-accent: #38bdf8; --warn: #f59e0b; --pink: #f472b6; --purple: #a78bfa; --cyan: #22d3ee;
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); line-height: 1.55; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+    header { position: sticky; top: 0; border-bottom: 1px solid rgba(255,255,255,0.06); background: rgba(8,8,10,0.85); backdrop-filter: blur(14px); }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; min-height: 62px; gap: 16px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 13.5px; color: var(--ink); text-decoration: none; }
+    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+    .nav-links { display: flex; gap: 20px; font-size: 13px; flex-wrap: wrap; }
+    .nav-links a { color: var(--ink-secondary); text-decoration: none; }
+    .nav-links a.active, .nav-links a:hover { color: var(--ink); }
+    main { padding: 38px 0 80px; }
+    .kicker { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+    h1 { font-size: 33px; letter-spacing: -0.025em; margin-bottom: 8px; }
+    .lead { color: var(--ink-secondary); max-width: 70ch; margin-bottom: 22px; }
+    .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+    .filter-btn { font-family: var(--font-mono); font-size: 11.5px; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--ink-secondary); cursor: pointer; }
+    .filter-btn.active { border-color: var(--accent-border); background: var(--accent-dim); color: var(--ink); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+    .card-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .card h2 { font-size: 16px; }
+    .tag { font-family: var(--font-mono); font-size: 10.5px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border-strong); color: var(--ink-secondary); white-space: nowrap; }
+    .formula { font-family: var(--font-mono); font-size: 12px; color: var(--pro-accent); background: var(--bg); border: 1px solid var(--border); border-radius: 7px; padding: 8px 10px; }
+    .card p { font-size: 13.5px; color: var(--ink-secondary); }
+    .pc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .pc-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 12px; }
+    .pc-box strong { display: block; font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; margin-bottom: 4px; }
+    .pro-title { color: var(--accent); }
+    .con-title { color: #fca5a5; }
+    .pc-box ul { padding-left: 15px; color: var(--ink-secondary); }
+    .cta-link { margin-top: auto; font-family: var(--font-mono); font-size: 12px; color: var(--accent); text-decoration: none; }
+    .cta-link:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container header-inner">
+      <a href="./" class="brand"><span class="brand-dot"></span><span>MDCA // DIP &amp; FILL</span></a>
+      <nav class="nav-links">
+        <a href="./">Calculator</a>
+        <a href="backtest.html">Backtester</a>
+        <a href="strategies.html" class="active">Strategy Guide</a>
+        <a href="./#tiers">Plans</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <div class="container">
+      <div class="kicker">Mechanics &amp; Trade-Offs</div>
+      <h1>Modified DCA Strategy Guide</h1>
+      <p class="lead">Filter by execution style to see where each rule earns its keep—and where it creates cash stress, tax drag, or opportunity cost.</p>
+      <div class="filter-row" id="filters">
+        <button type="button" class="filter-btn active" data-filter="all">All (7)</button>
+        <button type="button" class="filter-btn" data-filter="buy-only">Buy-Only</button>
+        <button type="button" class="filter-btn" data-filter="regime">Regime / Trend Aware</button>
+        <button type="button" class="filter-btn" data-filter="active">Active / Band</button>
+      </div>
+      <div class="grid" id="cards"></div>
+    </div>
+  </main>
+  <script>
+    const ITEMS = [
+      {
+        name: "Flat DCA", cats: ["buy-only"], color: "#7c7c86", tag: "Baseline",
+        formula: "buy_t = base",
+        desc: "Constant weekly order regardless of price or trend. Acts as the equal-capital yardstick.",
+        pros: ["Zero rule risk", "Easiest cash budgeting"],
+        cons: ["Misses deep dip sizing", "Same cost basis in booms & busts"]
+      },
+      {
+        name: "MDCA (200-SMA Filtered)", cats: ["buy-only", "regime"], color: "#10b981", tag: "Default",
+        formula: "clamp(1 - A(trend) * r_21d, 1.0, 6.0)",
+        desc: "Default Dip & Fill: uses A=40 above the 200-SMA and steps down to A=15 in prolonged downtrends.",
+        pros: ["Protects cash in long bear runs", "No selling or CGT drag"],
+        cons: ["Extra parameters to trust", "Can lag sharp V-rebounds from lows"]
+      },
+      {
+        name: "Richardson & Bagamery (1 - r)", cats: ["buy-only"], color: "#22d3ee", tag: "Academic",
+        formula: "clamp(1 - r_21d, 1.0, 3.0)",
+        desc: "Classic inverse-return scaling rule. Gentle tilt that rarely diverges far from Flat DCA.",
+        pros: ["Grounded in literature", "Low cash-burn spikes"],
+        cons: ["Often too mild on leveraged ETFs", "Small edge over baseline"]
+      },
+      {
+        name: "Value Averaging (Target Path)", cats: ["regime", "active"], color: "#f59e0b", tag: "Target Path",
+        formula: "buy_t ≈ max(0.25x, target_t - value_t)",
+        desc: "Steers portfolio value toward a compounding target curve rather than fixing weekly spend.",
+        pros: ["Aggressive accumulation on dips", "Disciplined rebalancing math"],
+        cons: ["Lumpy cash demands in crashes", "Awkward to pair with paycheque DCA"]
+      },
+      {
+        name: "ATH Drawdown DCA", cats: ["buy-only", "regime"], color: "#a78bfa", tag: "Peak-Relative",
+        formula: "clamp(1 + 16 * (1 - P_t / ATH_t), 1.0, 5.0)",
+        desc: "Sizes orders by distance below the running all-time high instead of short-term returns.",
+        pros: ["Clear crash-tier framing", "Easy to read on a chart"],
+        cons: ["Heavy cash burn in slow recoveries", "Ignores trend momentum"]
+      },
+      {
+        name: "Bidirectional Band", cats: ["active"], color: "#f472b6", tag: "Two-Way",
+        formula: "clamp(1 - 25 * r_21d, 0.5, 4.0)",
+        desc: "Scales up on pullbacks and trims down to 0.5x on rallies.",
+        pros: ["Caps exposure after hot runs", "Recycles volatility"],
+        cons: ["Potential CGT / tax friction", "Can under-own secular bull markets"]
+      },
+      {
+        name: "Custom Dip & Fill", cats: ["buy-only", "regime"], color: "#38bdf8", tag: "Pro Preview",
+        formula: "clamp(1 - A_custom * r_L, 1.0, cap)",
+        desc: "Buy-only Dip & Fill sandbox for testing custom sensitivity, lookback window, cap, and 200-SMA filter.",
+        pros: ["Matches personal cash limits", "Direct rule-sensitivity testing"],
+        cons: ["Easy to overfit to one ETF", "Higher cap = sharper 12w burn"]
+      }
+    ];
+
+    const cardsEl = document.getElementById("cards");
+    function render(filter) {
+      const list = filter === "all" ? ITEMS : ITEMS.filter((i) => i.cats.includes(filter));
+      cardsEl.innerHTML = list.map((i) => `
+        <article class="card" style="border-top:2px solid ${i.color};">
+          <div class="card-top"><h2>${i.name}</h2><span class="tag">${i.tag}</span></div>
+          <div class="formula">${i.formula}</div>
+          <p>${i.desc}</p>
+          <div class="pc-grid">
+            <div class="pc-box"><strong class="pro-title">Pros</strong><ul>${i.pros.map((p) => `<li>${p}</li>`).join("")}</ul></div>
+            <div class="pc-box"><strong class="con-title">Cons</strong><ul>${i.cons.map((c) => `<li>${c}</li>`).join("")}</ul></div>
+          </div>
+          <a class="cta-link" href="backtest.html">Test in backtester &rarr;</a>
+        </article>
+      `).join("");
+    }
+    render("all");
+    document.querySelectorAll(".filter-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        render(b.dataset.filter);
+      });
+    });
+  </script>
+</body>
+</html>
