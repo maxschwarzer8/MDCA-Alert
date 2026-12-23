@@ -32,7 +32,6 @@ def evaluate_rolling_windows(closes: np.ndarray, trading_days_per_year: int = 25
     valid_start = SMA_DAYS - 1
     available_days = len(closes) - valid_start
 
-    # Choose the longest standard rolling horizon supported by the ETF's history
     chosen_years = None
     for yrs in (5, 3, 2, 1):
         if available_days >= yrs * trading_days_per_year + 20:
@@ -53,7 +52,9 @@ def evaluate_rolling_windows(closes: np.ndarray, trading_days_per_year: int = 25
         rets = r_21d[buy_indices]
         smas = sma_200[buy_indices]
 
-        # Regime-aware sensitivity: A=40 above 200-SMA, A=15 below 200-SMA
+        if np.isnan(prices).any() or np.isnan(rets).any() or np.isnan(smas).any():
+            continue
+
         sens_a = np.where(prices >= smas, 40.0, 15.0)
         mults = np.clip(1.0 - sens_a * rets, 1.0, 6.0)
         mdca_orders = np.minimum(CAP_ORDER, np.round(BASE_ORDER * mults, 2))
@@ -62,7 +63,6 @@ def evaluate_rolling_windows(closes: np.ndarray, trading_days_per_year: int = 25
         if total_capital <= 0:
             continue
 
-        # Equal-capital flat DCA deploys the exact same total capital evenly
         flat_order = total_capital / len(buy_indices)
         final_price = float(closes[end - 1])
 
@@ -72,6 +72,9 @@ def evaluate_rolling_windows(closes: np.ndarray, trading_days_per_year: int = 25
         mdca_return_pct = ((mdca_units * final_price - total_capital) / total_capital) * 100.0
         flat_return_pct = ((flat_units * final_price - total_capital) / total_capital) * 100.0
         excess_returns.append(mdca_return_pct - flat_return_pct)
+
+    if not excess_returns:
+        raise ValueError("No valid rolling windows produced after filtering NaNs.")
 
     arr = np.array(excess_returns, dtype=float)
     win_rate = float(np.mean(arr > 0.0) * 100.0)
@@ -94,15 +97,23 @@ def main() -> None:
         ticker = etf["ticker"]
         print(f"Fetching {ticker} history...")
         hist = yf.Ticker(ticker).history(period="max", auto_adjust=True)
-        closes = hist["Close"].dropna().to_numpy(dtype=float)
+        if hist is None or hist.empty or "Close" not in hist:
+            print(f"  SKIP {ticker}: no history returned.")
+            continue
 
-        # Keep GHHF.AX's reconstructed long-horizon backtest if Yahoo's live listing is too short
+        hist = hist[~hist.index.duplicated(keep="last")].sort_index()
+        closes = hist["Close"].ffill().dropna().to_numpy(dtype=float)
+
         if ticker == "GHHF.AX" and len(closes) < 252 * 3:
             print("  Keeping existing reconstructed 5-year benchmark for GHHF.AX.")
             continue
 
-        stats = evaluate_rolling_windows(closes)
-        # Only update the backtest dictionary; preserve custom 'sections' and editorial fields
+        try:
+            stats = evaluate_rolling_windows(closes)
+        except ValueError as exc:
+            print(f"  SKIP {ticker}: {exc}")
+            continue
+
         etf["backtest"] = stats
         print(
             f"  {ticker}: {stats['window']} | Win={stats['win_rate']} | "
