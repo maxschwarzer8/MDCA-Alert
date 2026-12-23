@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MDCA Backtest Tool — Compare DCA &amp; Modified DCA Strategies</title>
-  <meta name="description" content="Backtest Flat DCA, MDCA 200-SMA Filtered, Richardson &amp; Bagamery MDCA, Value Averaging, ATH Drawdown, Bidirectional Band, and custom strategies with zoomable charts and cash-stress metrics." />
+  <meta name="description" content="Backtest Flat DCA, MDCA 200-SMA Filtered, Richardson &amp; Bagamery MDCA, Value Averaging, ATH Drawdown, Bidirectional Band, and custom Dip &amp; Fill strategies." />
   <link rel="canonical" href="https://modifieddca.com/backtest.html" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -16,38 +16,38 @@
   <style>
     :root {
       --bg: #08080a;
-      --surface: #121215;
-      --surface-elevated: #18181c;
-      --border: #242429;
-      --border-strong: #36363e;
-      --ink: #f4f4f5;
-      --ink-secondary: #b4b4bc;
-      --ink-muted: #7c7c86;
+      --surface: #111114;
+      --surface-elevated: #17171c;
+      --border: #232329;
+      --border-strong: #35353f;
+      --ink: #f4f4f6;
+      --ink-secondary: #b5b5c0;
+      --ink-muted: #7b7b87;
       --accent: #10b981;
-      --accent-dim: rgba(16, 185, 129, 0.1);
-      --accent-border: rgba(16, 185, 129, 0.32);
+      --accent-dim: rgba(16, 185, 129, 0.11);
+      --accent-border: rgba(16, 185, 129, 0.34);
       --pro-accent: #38bdf8;
-      --pro-dim: rgba(56, 189, 248, 0.09);
-      --pro-border: rgba(56, 189, 248, 0.32);
+      --pro-dim: rgba(56, 189, 248, 0.1);
+      --pro-border: rgba(56, 189, 248, 0.34);
       --warn: #f59e0b;
       --pink: #f472b6;
       --purple: #a78bfa;
       --cyan: #22d3ee;
-      --error-bg: rgba(239, 68, 68, 0.09);
+      --error-bg: rgba(239, 68, 68, 0.1);
       --error-ink: #fca5a5;
-      --error-border: rgba(239, 68, 68, 0.3);
+      --error-border: rgba(239, 68, 68, 0.32);
       --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
       --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
-      --shadow-card: 0 12px 36px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      --shadow-card: 0 14px 38px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.04);
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: 100%; max-width: 100%; overflow-x: clip;
       background-color: var(--bg);
-      background-image: radial-gradient(ellipse 80% 420px at 50% -60px, rgba(16, 185, 129, 0.1), transparent 70%);
+      background-image: radial-gradient(ellipse 80% 420px at 50% -60px, rgba(16, 185, 129, 0.09), transparent 70%);
       background-repeat: no-repeat;
-      color: var(--ink); font-family: var(--font-sans); line-height: 1.6;
+      color: var(--ink); font-family: var(--font-sans); line-height: 1.55;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -55,108 +55,113 @@
     header {
       position: sticky; top: 0; z-index: 40;
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      background: rgba(8, 8, 10, 0.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      background: rgba(8, 8, 10, 0.85); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
     }
-    .header-inner { display: flex; align-items: center; justify-content: space-between; min-height: 64px; padding: 10px 0; flex-wrap: wrap; gap: 10px 20px; }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; min-height: 62px; padding: 10px 0; flex-wrap: wrap; gap: 10px 20px; }
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 13.5px; letter-spacing: 0.03em; color: var(--ink); text-decoration: none; }
     .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px rgba(16, 185, 129, 0.75); }
     .nav-links { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 22px; font-size: 13px; }
     .nav-links a { color: var(--ink-secondary); text-decoration: none; transition: color 0.15s; white-space: nowrap; }
     .nav-links a:hover, .nav-links a.active { color: var(--ink); }
 
-    main { padding: 40px 0 84px; }
-    .kicker { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
-    h1 { font-size: 36px; line-height: 1.14; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 10px; }
-    .lead { font-size: 15.5px; color: var(--ink-secondary); max-width: 72ch; margin-bottom: 26px; }
+    main { padding: 38px 0 84px; }
+    .kicker { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+    h1 { font-size: 34px; line-height: 1.15; font-weight: 700; letter-spacing: -0.025em; margin-bottom: 8px; }
+    .lead { font-size: 15px; color: var(--ink-secondary); max-width: 72ch; margin-bottom: 26px; }
 
-    .layout-grid { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: 24px; align-items: start; }
+    .layout-grid { display: grid; grid-template-columns: minmax(0, 350px) minmax(0, 1fr); gap: 24px; align-items: start; }
     .layout-grid > * { min-width: 0; }
 
     .panel {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.022) 0%, transparent 28%), var(--surface);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.02) 0%, transparent 24%), var(--surface);
       border: 1px solid var(--border); border-radius: 12px; padding: 22px;
       box-shadow: var(--shadow-card); width: 100%; max-width: 100%;
     }
-    .panel-title { font-size: 16px; font-weight: 600; margin-bottom: 3px; }
+    .panel-title { font-size: 15.5px; font-weight: 600; margin-bottom: 2px; }
     .panel-sub { font-size: 12px; color: var(--ink-muted); margin-bottom: 16px; }
 
     .field { margin-bottom: 14px; }
-    label { display: block; font-size: 12.5px; font-weight: 500; color: var(--ink-secondary); margin-bottom: 6px; }
-    .label-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
-    .label-row label { margin-bottom: 0; }
+    label.field-label { display: block; font-size: 12px; font-weight: 600; color: var(--ink-secondary); margin-bottom: 6px; letter-spacing: 0.01em; }
+    .label-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; gap: 8px; }
     .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
     input[type="text"], input[type="number"], select {
-      width: 100%; height: 40px; padding: 0 12px; font-size: 13.5px; color: var(--ink);
+      width: 100%; height: 39px; padding: 0 11px; font-size: 13.5px; color: var(--ink);
       background: var(--bg); border: 1px solid var(--border); border-radius: 7px; outline: none;
       font-family: var(--font-mono);
     }
     input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14); }
-    input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; background: var(--border-strong); border-radius: 999px; outline: none; cursor: pointer; }
-    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 17px; height: 17px; border-radius: 50%; background: var(--pro-accent); border: 2px solid var(--bg); cursor: pointer; }
+    input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 5px; background: var(--border-strong); border-radius: 999px; outline: none; cursor: pointer; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--pro-accent); border: 2px solid var(--bg); cursor: pointer; }
 
     .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-    .chip { font-family: var(--font-mono); font-size: 11px; padding: 4px 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 5px; color: var(--ink-secondary); cursor: pointer; transition: border-color 0.15s, color 0.15s; }
+    .chip { font-family: var(--font-mono); font-size: 11px; padding: 4px 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 5px; color: var(--ink-secondary); cursor: pointer; }
     .chip:hover { border-color: var(--accent-border); color: var(--ink); }
-
     .split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-    .strategy-picker { display: flex; flex-direction: column; gap: 7px; margin-bottom: 14px; }
-    .strat-pill {
+    /* Strategy picker with inline ? tooltips */
+    .strategy-picker { display: flex; flex-direction: column; gap: 6px; }
+    .strat-row {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 8px 10px; border-radius: 7px;
+      padding: 9px 11px; border-radius: 8px;
       background: var(--bg); border: 1px solid var(--border);
       cursor: pointer; transition: border-color 0.15s, background 0.15s;
-      user-select: none;
     }
-    .strat-pill:hover { border-color: var(--border-strong); }
-    .strat-pill.active { background: var(--surface-elevated); border-color: var(--border-strong); }
-    .strat-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .strat-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
-    .strat-name { font-size: 12.5px; color: var(--ink-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .strat-pill.active .strat-name { color: var(--ink); font-weight: 600; }
-    .strat-pill input { display: none; }
-    .strat-state { font-family: var(--font-mono); font-size: 10px; color: var(--ink-muted); flex-shrink: 0; }
-    .strat-pill.active .strat-state { color: var(--accent); }
+    .strat-row:hover { border-color: var(--border-strong); }
+    .strat-row.active { background: var(--surface-elevated); border-color: var(--border-strong); }
+    .strat-main { display: flex; align-items: flex-start; gap: 9px; min-width: 0; flex: 1; }
+    .strat-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+    .strat-text { min-width: 0; }
+    .strat-name { font-size: 12.5px; font-weight: 600; color: var(--ink-secondary); line-height: 1.25; }
+    .strat-row.active .strat-name { color: var(--ink); }
+    .strat-sub { font-size: 11px; color: var(--ink-muted); line-height: 1.3; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .strat-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .strat-state { font-family: var(--font-mono); font-size: 10px; color: var(--ink-muted); padding: 2px 6px; border-radius: 4px; border: 1px solid transparent; }
+    .strat-row.active .strat-state { color: var(--accent); border-color: var(--accent-border); background: var(--accent-dim); }
+    .strat-row.base .strat-state { color: var(--ink-secondary); border-color: var(--border); background: transparent; }
 
-    .custom-box { margin-top: 12px; padding-top: 14px; border-top: 1px solid var(--border); }
-    .custom-box.hidden { display: none; }
-    .custom-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .custom-badge { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--pro-accent); background: var(--pro-dim); border: 1px solid var(--pro-border); border-radius: 4px; padding: 2px 7px; }
-    .toggle-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-secondary); margin-bottom: 12px; cursor: pointer; }
-    .toggle-row input { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
-
-    .info-wrap { position: relative; display: inline-flex; align-items: center; gap: 5px; }
     .info-btn {
       display: inline-flex; align-items: center; justify-content: center;
-      width: 15px; height: 15px; border-radius: 50%;
-      font-family: var(--font-mono); font-size: 9.5px; font-weight: 600;
+      width: 17px; height: 17px; border-radius: 50%;
+      font-family: var(--font-mono); font-size: 10px; font-weight: 600;
       color: var(--ink-secondary); background: var(--surface-elevated);
       border: 1px solid var(--border-strong); cursor: help; flex-shrink: 0;
     }
+    .info-btn:hover { color: var(--ink); border-color: var(--ink-muted); }
     .info-pop {
-      display: none; position: fixed; z-index: 80;
-      width: 270px; padding: 10px 12px; border-radius: 8px;
-      background: #19191f; border: 1px solid var(--border-strong);
-      color: var(--ink-secondary); font-family: var(--font-sans); font-size: 12px; line-height: 1.45;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55); pointer-events: none;
+      display: none; position: fixed; z-index: 90;
+      width: 285px; padding: 11px 13px; border-radius: 8px;
+      background: #17171d; border: 1px solid var(--border-strong);
+      color: var(--ink-secondary); font-family: var(--font-sans); font-size: 12px; line-height: 1.5;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65); pointer-events: none;
     }
 
+    /* Custom Dip & Fill panel */
+    .custom-box {
+      margin-top: 14px; padding: 14px; border-radius: 9px;
+      background: rgba(56, 189, 248, 0.04); border: 1px solid var(--pro-border);
+    }
+    .custom-box.hidden { display: none; }
+    .custom-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+    .custom-badge { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--pro-accent); background: var(--pro-dim); border: 1px solid var(--pro-border); border-radius: 4px; padding: 2px 7px; }
+    .custom-note { font-size: 11.5px; color: var(--ink-secondary); margin-bottom: 12px; line-height: 1.45; }
+    .toggle-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-secondary); margin-bottom: 12px; cursor: pointer; }
+    .toggle-row input { accent-color: var(--accent); width: 14px; height: 14px; cursor: pointer; }
+
     .run-btn {
-      width: 100%; height: 42px; margin-top: 6px; background: var(--ink); color: var(--bg);
+      width: 100%; height: 42px; margin-top: 12px; background: var(--ink); color: var(--bg);
       border: none; border-radius: 7px; font-family: var(--font-sans); font-size: 14px; font-weight: 600; cursor: pointer;
     }
     .run-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    .status { display: none; margin-top: 12px; padding: 9px 12px; border-radius: 7px; font-size: 12px; overflow-wrap: anywhere; }
+    .status { display: none; margin-top: 11px; padding: 9px 12px; border-radius: 7px; font-size: 12px; overflow-wrap: anywhere; }
     .status.error { display: block; background: var(--error-bg); color: var(--error-ink); border: 1px solid var(--error-border); }
     .status.info { display: block; background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent-border); }
     .status.warn { display: block; background: rgba(245, 158, 11, 0.09); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.3); }
 
-    .chart-toolbar {
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
-      margin-bottom: 6px;
-    }
+    /* Right panel */
+    .chart-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .chart-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
     .zoom-hint { font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); }
     .ghost-btn {
       font-family: var(--font-mono); font-size: 11px; padding: 5px 10px;
@@ -164,37 +169,38 @@
       border-radius: 6px; cursor: pointer;
     }
     .ghost-btn:hover { border-color: var(--accent-border); color: var(--ink); }
+    .chart-wrap { position: relative; width: 100%; height: 375px; }
 
-    .chart-wrap { position: relative; width: 100%; height: 390px; margin-top: 4px; }
+    .summary-strip {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+      margin-top: 16px;
+    }
+    .summary-card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
+    .summary-label { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted); }
+    .summary-val { font-family: var(--font-mono); font-size: 16px; font-weight: 600; color: var(--ink); margin-top: 3px; }
+    .summary-sub { font-size: 11.5px; color: var(--ink-secondary); margin-top: 2px; }
 
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 18px; }
-    .stat-card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; min-width: 0; }
-    .stat-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; margin-bottom: 4px; }
-    .stat-name { font-size: 11px; font-family: var(--font-mono); color: var(--ink-muted); line-height: 1.3; }
-    .stat-val { font-family: var(--font-mono); font-size: 16px; font-weight: 600; color: var(--ink); }
-    .stat-diff { font-family: var(--font-mono); font-size: 11px; margin-top: 3px; }
-    .stat-meta { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-muted); margin-top: 5px; border-top: 1px solid var(--border); padding-top: 5px; }
-    .pos { color: var(--accent); }
-    .neg { color: #f87171; }
-
-    .tab-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+    .tab-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
     .tabs { display: inline-flex; background: var(--bg); border: 1px solid var(--border); border-radius: 7px; padding: 3px; gap: 2px; }
     .tab-btn {
       font-family: var(--font-mono); font-size: 11.5px; padding: 6px 12px; border-radius: 5px;
       border: none; background: transparent; color: var(--ink-secondary); cursor: pointer;
     }
     .tab-btn.active { background: var(--surface-elevated); color: var(--ink); }
+    .verdict-line { font-size: 12.5px; color: var(--ink-secondary); margin-top: 10px; padding: 10px 13px; background: var(--bg); border-left: 2px solid var(--accent); border-radius: 0 7px 7px 0; }
 
     .table-wrap { width: 100%; overflow-x: auto; margin-top: 10px; border: 1px solid var(--border); border-radius: 8px; }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-family: var(--font-mono); min-width: 580px; }
     th, td { padding: 10px 12px; text-align: right; border-bottom: 1px solid var(--border); }
     th:first-child, td:first-child { text-align: left; font-family: var(--font-sans); font-weight: 600; }
-    th { background: var(--bg); color: var(--ink-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+    th { background: var(--bg); color: var(--ink-muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; }
     tr:last-child td { border-bottom: none; }
+    .pos { color: var(--accent); }
+    .neg { color: #f87171; }
 
     .pro-cta {
-      margin-top: 18px; padding: 16px 18px; border-radius: 10px;
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.1) 0%, rgba(18, 18, 21, 0.9) 70%);
+      margin-top: 18px; padding: 15px 18px; border-radius: 10px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.09) 0%, rgba(17, 17, 20, 0.92) 72%);
       border: 1px solid var(--pro-border);
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
     }
@@ -202,36 +208,31 @@
       display: inline-block; padding: 9px 14px; border-radius: 6px;
       background: var(--pro-accent); color: #04121a; font-weight: 700; font-size: 12.5px; text-decoration: none; white-space: nowrap;
     }
-    .disclaimer { margin-top: 14px; font-size: 11.5px; color: var(--ink-muted); line-height: 1.5; }
+    .disclaimer { margin-top: 12px; font-size: 11.5px; color: var(--ink-muted); line-height: 1.5; }
 
     .default-section {
-      margin-top: 30px;
-      background: linear-gradient(180deg, rgba(16, 185, 129, 0.06) 0%, transparent 100%), var(--surface);
-      border: 1px solid var(--accent-border);
-      border-radius: 12px;
-      padding: 24px 26px;
+      margin-top: 28px;
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.05) 0%, transparent 100%), var(--surface);
+      border: 1px solid var(--accent-border); border-radius: 12px; padding: 24px 26px;
     }
-    .default-kicker {
-      font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;
-      letter-spacing: 0.08em; color: var(--accent); margin-bottom: 6px;
-    }
-    .default-section h2 { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 8px; }
+    .default-kicker { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 5px; }
+    .default-section h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 8px; }
     .default-section p { font-size: 14px; color: var(--ink-secondary); max-width: 76ch; margin-bottom: 14px; }
-    .reason-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 8px; }
-    .reason-card { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 14px 16px; }
-    .reason-card strong { display: block; font-size: 13.5px; color: var(--ink); margin-bottom: 4px; }
-    .reason-card span { font-size: 12.5px; color: var(--ink-secondary); line-height: 1.5; }
+    .reason-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .reason-card { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 13px 15px; }
+    .reason-card strong { display: block; font-size: 13px; color: var(--ink); margin-bottom: 4px; }
+    .reason-card span { font-size: 12px; color: var(--ink-secondary); line-height: 1.5; }
 
     @media (max-width: 980px) {
       .layout-grid { grid-template-columns: minmax(0, 1fr); }
-      .reason-grid { grid-template-columns: minmax(0, 1fr); }
+      .summary-strip, .reason-grid { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 600px) {
       .container { padding: 0 16px; }
       main { padding: 24px 0 60px; }
       h1 { font-size: 27px; }
       .panel, .default-section { padding: 18px; }
-      .chart-wrap { height: 290px; }
+      .chart-wrap { height: 285px; }
       input[type="text"], input[type="number"], select { font-size: 16px; height: 44px; }
     }
   </style>
@@ -255,7 +256,7 @@
       <div class="kicker">Historical Simulation &bull; Equal Capital</div>
       <h1>MDCA Strategy Backtester</h1>
       <p class="lead">
-        Pick only the strategies you want to compare against Flat DCA. Switch to the <strong>Risk &amp; Cash Stress</strong> tab to see drawdowns and peak 12-week cash burn — not just final dollar value.
+        Start with Flat DCA vs. the default 200-SMA MDCA rule, then opt into extra strategies only when you want them. Check <strong>Risk &amp; Cash Stress</strong> to see drawdowns and 12-week cash burn alongside final value.
       </p>
 
       <div class="layout-grid">
@@ -264,7 +265,7 @@
           <div class="panel-sub">Clamps automatically to the ETF's actual listing history.</div>
 
           <div class="field">
-            <label for="bt-ticker">ETF / Stock Ticker</label>
+            <label class="field-label" for="bt-ticker">ETF / Stock Ticker</label>
             <input type="text" id="bt-ticker" value="GHHF.AX" placeholder="e.g. GHHF.AX, DHHF.AX, SPY" />
             <div class="chips">
               <button type="button" class="chip" data-sym="GHHF.AX">GHHF.AX</button>
@@ -279,7 +280,7 @@
 
           <div class="split">
             <div class="field">
-              <label for="bt-range">Timeframe</label>
+              <label class="field-label" for="bt-range">Timeframe</label>
               <select id="bt-range">
                 <option value="1y">1 Year</option>
                 <option value="2y">2 Years</option>
@@ -290,20 +291,23 @@
               </select>
             </div>
             <div class="field">
-              <label for="bt-base">Base Weekly ($)</label>
+              <label class="field-label" for="bt-base">Base Weekly ($)</label>
               <input type="number" id="bt-base" min="10" step="10" value="60" />
             </div>
           </div>
 
-          <div class="field" style="margin-top:4px;">
-            <label>Strategies to Compare</label>
+          <div class="field">
+            <label class="field-label">Strategies to Compare</label>
             <div class="strategy-picker" id="strategy-picker"></div>
           </div>
 
           <div class="custom-box hidden" id="custom-box">
             <div class="custom-head">
-              <span class="custom-badge">Custom Strategy Parameters</span>
+              <span class="custom-badge">Custom Dip &amp; Fill (Buy-Only)</span>
             </div>
+            <p class="custom-note">
+              Customizes <strong>Dip &amp; Fill buy-scaling only</strong> (multiplier is clamped from 1.0x upward — no selling or rally trimming).
+            </p>
 
             <label class="toggle-row">
               <input type="checkbox" id="custom-sma" checked />
@@ -312,10 +316,7 @@
 
             <div class="field">
               <div class="label-row">
-                <span class="info-wrap">
-                  <label for="custom-a">Sensitivity (A)</label>
-                  <button type="button" class="info-btn" data-tip="Controls how strongly buys ramp up on pullbacks. Higher A = larger dip orders.">?</button>
-                </span>
+                <label class="field-label" style="margin:0;" for="custom-a">Sensitivity (A)</label>
                 <span class="mono" style="font-size:12px;color:var(--pro-accent);" id="custom-a-val">30</span>
               </div>
               <input type="range" id="custom-a" min="5" max="80" step="5" value="30" />
@@ -323,21 +324,15 @@
 
             <div class="field">
               <div class="label-row">
-                <span class="info-wrap">
-                  <label for="custom-lb">Lookback Days</label>
-                  <button type="button" class="info-btn" data-tip="Trading days used to measure the return before the buy (21d ≈ 1 trading month).">?</button>
-                </span>
+                <label class="field-label" style="margin:0;" for="custom-lb">Lookback Days</label>
                 <span class="mono" style="font-size:12px;color:var(--pro-accent);" id="custom-lb-val">21d</span>
               </div>
               <input type="range" id="custom-lb" min="5" max="63" step="1" value="21" />
             </div>
 
-            <div class="field">
+            <div class="field" style="margin-bottom:0;">
               <div class="label-row">
-                <span class="info-wrap">
-                  <label for="custom-cap">Max Multiplier Cap</label>
-                  <button type="button" class="info-btn" data-tip="Upper cap on how big a single weekly buy can get relative to your base order.">?</button>
-                </span>
+                <label class="field-label" style="margin:0;" for="custom-cap">Max Multiplier Cap</label>
                 <span class="mono" style="font-size:12px;color:var(--pro-accent);" id="custom-cap-val">5.0x</span>
               </div>
               <input type="range" id="custom-cap" min="2" max="8" step="0.5" value="5" />
@@ -349,16 +344,16 @@
         </aside>
 
         <section class="panel">
-          <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;">
+          <div class="chart-header">
             <div>
               <div class="panel-title" id="chart-title">Portfolio Value Comparison</div>
-              <div class="panel-sub" id="chart-sub" style="margin-bottom:6px;">Equal-capital normalized weekly buys</div>
+              <div class="panel-sub" id="chart-sub" style="margin-bottom:0;">Equal-capital normalized weekly buys</div>
             </div>
             <span class="mono" style="font-size:11px;color:var(--ink-muted);" id="data-span"></span>
           </div>
 
           <div class="chart-toolbar">
-            <span class="zoom-hint">Scroll / pinch to zoom &bull; Drag horizontally to inspect a crash</span>
+            <span class="zoom-hint">Scroll / pinch to zoom &bull; Drag horizontally to inspect a dip</span>
             <button type="button" class="ghost-btn" id="reset-zoom-btn">Reset Zoom</button>
           </div>
 
@@ -366,7 +361,7 @@
             <canvas id="bt-chart"></canvas>
           </div>
 
-          <div class="stats-grid" id="stats-grid"></div>
+          <div class="summary-strip" id="summary-strip"></div>
 
           <div class="tab-bar">
             <div class="tabs" role="tablist">
@@ -375,6 +370,8 @@
             </div>
             <span class="mono" style="font-size:11px;color:var(--ink-muted);" id="table-hint">Return &amp; average cost basis</span>
           </div>
+
+          <div class="verdict-line" id="verdict-line"></div>
 
           <div class="table-wrap">
             <table>
@@ -385,7 +382,7 @@
 
           <div class="pro-cta">
             <div>
-              <div style="font-size:14px;font-weight:600;color:var(--ink);">Want weekly alerts for your custom strategy?</div>
+              <div style="font-size:14px;font-weight:600;color:var(--ink);">Want weekly alerts for your custom Dip &amp; Fill rules?</div>
               <div style="font-size:12.5px;color:var(--ink-secondary);">Free alerts use the default rule; MDCA Pro lets you automate custom parameters.</div>
             </div>
             <a href="./#tiers">Unlock with Pro &rarr;</a>
@@ -430,17 +427,19 @@
       {
         id: "flat",
         name: "Flat DCA",
+        sub: "Fixed weekly spend baseline",
         color: "#7c7c86",
         defaultOn: true,
-        tip: "Classic baseline: invests the exact same dollar amount every week regardless of price or trend.",
+        tip: "Baseline: invests the exact same dollar amount every week regardless of price or trend. Every other strategy is normalized to match its total spend.",
         mult: () => 1.0,
       },
       {
         id: "mdca_sma200",
         name: "MDCA (200-SMA Filtered)",
+        sub: "Default buy-only Dip & Fill",
         color: "#10b981",
         defaultOn: true,
-        tip: "Default Dip & Fill: scales up on 21-day dips (A=40 above 200-SMA) and eases off (A=15 below). Buy-only.",
+        tip: "Default Dip & Fill: scales up on 21-day dips (A=40 above 200-SMA) and eases off (A=15 below). Buy-only — never sells.",
         mult: (r, i, ctx) => {
           const ret = (r[i].close / r[Math.max(0, i - 21)].close) - 1;
           const sma = ctx.smaAt(r, i, 200);
@@ -451,9 +450,10 @@
       {
         id: "rb",
         name: "Richardson & Bagamery (1 - r)",
+        sub: "Academic return-scaled rule",
         color: "#22d3ee",
         defaultOn: false,
-        tip: "Academic modified-DCA rule: scales each buy inversely by the prior return (1 - r), clamped buy-only. Gentle, often barely differs from Flat DCA.",
+        tip: "Academic MDCA: scales buys inversely with prior 21-day return (1 - r), clamped buy-only. Gentle, often barely separates from Flat DCA.",
         mult: (r, i) => {
           const ret = (r[i].close / r[Math.max(0, i - 21)].close) - 1;
           return Math.min(3.0, Math.max(1.0, 1.0 - ret));
@@ -462,17 +462,19 @@
       {
         id: "va",
         name: "Value Averaging (Target Path)",
+        sub: "Chases a compounding value target",
         color: "#f59e0b",
         defaultOn: false,
-        tip: "Chases a compounding target path. Can look strong in rebounds, but creates lumpy cash calls during drawdowns.",
+        tip: "Chases a compounding target path. Can look strong in V-shaped rebounds, but creates lumpy cash calls during drawdowns.",
         isVA: true,
       },
       {
         id: "ath",
         name: "ATH Drawdown DCA",
+        sub: "Scales by distance below peak",
         color: "#a78bfa",
         defaultOn: false,
-        tip: "Scales buys by distance below all-time high. Heavy cash burn if a market stays underwater for a long stretch.",
+        tip: "Scales buys by distance below all-time high. Heavy cash burn if an ETF stays underwater across a multi-year recovery.",
         mult: (r, i, ctx) => {
           const dd = Math.max(0, 1 - (r[i].close / ctx.ath[i]));
           return Math.min(5.0, Math.max(1.0, 1.0 + dd * 16));
@@ -481,9 +483,10 @@
       {
         id: "bidir",
         name: "Bidirectional Band",
+        sub: "Buys dips, trims rallies (0.5x–4x)",
         color: "#f472b6",
         defaultOn: false,
-        tip: "Buys more on dips (up to 4x) and trims down to 0.5x on rallies. Adds complexity and opportunity cost in strong bull runs.",
+        tip: "Active band: buys more on dips (up to 4x) and trims down to 0.5x on rallies. Adds complexity and potential CGT/opportunity drag in bull runs.",
         mult: (r, i) => {
           const ret = (r[i].close / r[Math.max(0, i - 21)].close) - 1;
           return Math.min(4.0, Math.max(0.5, 1.0 - 25 * ret));
@@ -491,10 +494,11 @@
       },
       {
         id: "custom",
-        name: "Custom Strategy",
+        name: "Custom Dip & Fill",
+        sub: "Buy-only custom A, lookback & cap",
         color: "#38bdf8",
         defaultOn: false,
-        tip: "Your live Pro-preview settings: test custom sensitivity, lookback window, cap, and optional 200-SMA filter.",
+        tip: "Buy-only Dip & Fill customizer: adjust sensitivity (A), lookback window, max multiplier cap, and optional 200-SMA filter below.",
         mult: (r, i, ctx) => {
           const ret = (r[i].close / r[Math.max(0, i - ctx.customLb)].close) - 1;
           let A = ctx.customA;
@@ -522,8 +526,8 @@
           const r = btn.getBoundingClientRect();
           pop.textContent = tip;
           pop.style.display = "block";
-          const left = Math.min(window.innerWidth - 286, Math.max(12, r.left - 115));
-          const top = Math.min(window.innerHeight - 125, r.bottom + 8);
+          const left = Math.min(window.innerWidth - 302, Math.max(12, r.left - 125));
+          const top = Math.min(window.innerHeight - 135, r.bottom + 8);
           pop.style.left = `${left}px`;
           pop.style.top = `${top}px`;
         };
@@ -541,23 +545,29 @@
     function renderPicker() {
       pickerEl.innerHTML = STRATEGY_DEFS.map((s) => {
         const on = selectedIds.has(s.id);
+        const isBase = s.id === "flat";
         return `
-          <label class="strat-pill ${on ? "active" : ""}" data-id="${s.id}">
-            <input type="checkbox" ${on ? "checked" : ""} />
-            <span class="strat-left">
+          <div class="strat-row ${on ? "active" : ""} ${isBase ? "base" : ""}" data-id="${s.id}">
+            <div class="strat-main">
               <span class="strat-dot" style="background:${s.color};"></span>
-              <span class="strat-name">${s.name}</span>
-            </span>
-            <span class="strat-state">${s.id === "flat" ? "BASE" : (on ? "ON" : "+ ADD")}</span>
-          </label>
+              <div class="strat-text">
+                <div class="strat-name">${s.name}</div>
+                <div class="strat-sub">${s.sub}</div>
+              </div>
+            </div>
+            <div class="strat-actions">
+              <span class="strat-state">${isBase ? "BASE" : (on ? "ON" : "+ ADD")}</span>
+              <button type="button" class="info-btn" data-tip="${s.tip}" aria-label="Explain ${s.name}">?</button>
+            </div>
+          </div>
         `;
       }).join("");
 
-      pickerEl.querySelectorAll(".strat-pill").forEach((pill) => {
-        pill.addEventListener("click", (e) => {
-          e.preventDefault();
-          const id = pill.dataset.id;
-          if (id === "flat") return; // keep baseline anchored
+      pickerEl.querySelectorAll(".strat-row").forEach((row) => {
+        row.addEventListener("click", (e) => {
+          if (e.target.closest(".info-btn")) return;
+          const id = row.dataset.id;
+          if (id === "flat") return;
           if (selectedIds.has(id)) selectedIds.delete(id);
           else selectedIds.add(id);
           customBox.classList.toggle("hidden", !selectedIds.has("custom"));
@@ -565,6 +575,8 @@
           if (cachedRows) computeAndRender(cachedRows, tickerEl.value.trim().toUpperCase());
         });
       });
+
+      bindTooltips();
     }
     renderPicker();
 
@@ -622,32 +634,22 @@
     function normalizeRows(rawRows) {
       if (!Array.isArray(rawRows)) return [];
       return rawRows
-        .map((r) => ({
-          date: String(r.date || r[0] || "").slice(0, 10),
-          close: Number(r.close ?? r[1]),
-        }))
+        .map((r) => ({ date: String(r.date || r[0] || "").slice(0, 10), close: Number(r.close ?? r[1]) }))
         .filter((r) => r.date && !isNaN(r.close) && r.close > 0);
     }
 
     function parseYahooChart(json, ticker) {
       const result = json?.chart?.result?.[0];
-      if (!result || !result.timestamp) {
-        throw new Error(`No historical price data found for ${ticker}.`);
-      }
+      if (!result || !result.timestamp) throw new Error(`No historical price data found for ${ticker}.`);
       const closes = result.indicators?.adjclose?.[0]?.adjclose || result.indicators?.quote?.[0]?.close || [];
       const rows = [];
       for (let i = 0; i < result.timestamp.length; i++) {
         const c = closes[i];
         if (c != null && !isNaN(c) && c > 0) {
-          rows.push({
-            date: new Date(result.timestamp[i] * 1000).toISOString().slice(0, 10),
-            close: Number(c),
-          });
+          rows.push({ date: new Date(result.timestamp[i] * 1000).toISOString().slice(0, 10), close: Number(c) });
         }
       }
-      if (rows.length < 30) {
-        throw new Error(`Not enough trading history for ${ticker} yet (need at least ~6 weeks).`);
-      }
+      if (rows.length < 30) throw new Error(`Not enough trading history for ${ticker} yet.`);
       return rows;
     }
 
@@ -662,12 +664,9 @@
 
       const workerUrl = `${HISTORY_WORKER_URL}?ticker=${encodeURIComponent(ticker)}&range=max`;
       const res = await fetch(workerUrl);
-      if (!res.ok) {
-        throw new Error(`Could not load ${ticker} (HTTP ${res.status}). Check the ticker symbol or try again shortly.`);
-      }
+      if (!res.ok) throw new Error(`Could not load ${ticker} (HTTP ${res.status}).`);
       const json = await res.json();
-      const rows = parseYahooChart(json, ticker);
-      return { rows, source: "Cloudflare Worker" };
+      return { rows: parseYahooChart(json, ticker), source: "Cloudflare Worker" };
     }
 
     function smaAt(rows, idx, period) {
@@ -713,7 +712,6 @@
         values.push(Number(val.toFixed(2)));
       });
 
-      // Peak rolling 12-week cash burn
       let peak12w = 0;
       for (let i = 0; i < scaledBuys.length; i++) {
         let sum = 0;
@@ -753,12 +751,7 @@
           const cls = diff > 0.01 ? "pos" : diff < -0.01 ? "neg" : "";
           return `
             <tr>
-              <td style="color:${r.color};">
-                <span class="info-wrap">
-                  <span>${r.name}</span>
-                  <button type="button" class="info-btn" data-tip="${r.tip}">?</button>
-                </span>
-              </td>
+              <td style="color:${r.color};">${r.name}</td>
               <td>$${r.spent.toLocaleString(undefined, { maximumFractionDigits: 0 })}</td>
               <td>$${r.finalValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
               <td>$${r.avgCost.toFixed(2)}</td>
@@ -779,12 +772,7 @@
         `;
         tbody.innerHTML = results.map((r) => `
           <tr>
-            <td style="color:${r.color};">
-              <span class="info-wrap">
-                <span>${r.name}</span>
-                <button type="button" class="info-btn" data-tip="${r.tip}">?</button>
-              </span>
-            </td>
+            <td style="color:${r.color};">${r.name}</td>
             <td class="neg">-${r.maxDdPct.toFixed(1)}%</td>
             <td>$${r.peak12w.toLocaleString(undefined, { maximumFractionDigits: 0 })}</td>
             <td>${r.maxMult.toFixed(2)}x</td>
@@ -792,7 +780,6 @@
           </tr>
         `).join("");
       }
-      bindTooltips();
     }
 
     function computeAndRender(rows, ticker) {
@@ -806,7 +793,7 @@
         const targetStart = rows.length - years * 252;
         if (targetStart < 21) {
           startIdx = Math.min(21, rows.length - 10);
-          clampedNote = `${ticker} only has ${(rows.length / 252).toFixed(1)} years of trading history — showing full available range.`;
+          clampedNote = `${ticker} only has ${(rows.length / 252).toFixed(1)} years of trading history — clamped to full available range.`;
         } else {
           startIdx = targetStart;
         }
@@ -822,9 +809,7 @@
 
       const weeklyIndices = [];
       for (let i = startIdx; i < rows.length; i += 5) weeklyIndices.push(i);
-      if (weeklyIndices[weeklyIndices.length - 1] !== rows.length - 1) {
-        weeklyIndices.push(rows.length - 1);
-      }
+      if (weeklyIndices[weeklyIndices.length - 1] !== rows.length - 1) weeklyIndices.push(rows.length - 1);
 
       const ath = new Array(rows.length);
       let runningMax = 0;
@@ -855,29 +840,36 @@
       });
 
       lastResults = results;
-      const flatFinal = results[0].finalValue;
+      const flat = results[0];
+      const best = [...results].sort((a, b) => b.finalValue - a.finalValue)[0];
+      const heaviestBurn = [...results].sort((a, b) => b.peak12w - a.peak12w)[0];
       const spanYears = ((rows.length - startIdx) / 252).toFixed(1);
 
       document.getElementById("chart-title").textContent = `${ticker} — ${range === "max" ? `MAX (${spanYears}Y)` : range.toUpperCase()} Equal-Capital Backtest`;
       document.getElementById("data-span").textContent = `${rows[startIdx].date} → ${rows[rows.length - 1].date}`;
 
-      document.getElementById("stats-grid").innerHTML = results.map((r) => {
-        const diff = r.finalValue - flatFinal;
-        const diffPct = flatFinal > 0 ? (diff / flatFinal) * 100 : 0;
-        const cls = diff > 0.01 ? "pos" : diff < -0.01 ? "neg" : "";
-        const diffTxt = r.id === "flat" ? "Baseline" : `${diff >= 0 ? "+" : ""}$${diff.toFixed(0)} (${diffPct >= 0 ? "+" : ""}${diffPct.toFixed(2)}%)`;
-        return `
-          <div class="stat-card" style="border-top:2px solid ${r.color};">
-            <div class="stat-head">
-              <span class="stat-name">${r.name}</span>
-              <button type="button" class="info-btn" data-tip="${r.tip}">?</button>
-            </div>
-            <div class="stat-val">$${r.finalValue.toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
-            <div class="stat-diff ${cls}">${diffTxt}</div>
-            <div class="stat-meta">DD: -${r.maxDdPct.toFixed(1)}% &bull; 12w peak: $${r.peak12w.toFixed(0)}</div>
-          </div>
-        `;
-      }).join("");
+      document.getElementById("summary-strip").innerHTML = `
+        <div class="summary-card">
+          <div class="summary-label">Flat DCA Baseline</div>
+          <div class="summary-val">$${flat.finalValue.toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
+          <div class="summary-sub">Spent $${flat.spent.toLocaleString(undefined, { maximumFractionDigits: 0 })} &bull; DD -${flat.maxDdPct.toFixed(1)}%</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-label">Highest Ending Value</div>
+          <div class="summary-val" style="color:${best.color};">${best.name}</div>
+          <div class="summary-sub">$${best.finalValue.toLocaleString(undefined, { maximumFractionDigits: 0 })} &bull; DD -${best.maxDdPct.toFixed(1)}%</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-label">Heaviest 12w Cash Burn</div>
+          <div class="summary-val">$${heaviestBurn.peak12w.toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
+          <div class="summary-sub">${heaviestBurn.name} (${heaviestBurn.maxMult.toFixed(2)}x peak spike)</div>
+        </div>
+      `;
+
+      const deltaVsFlat = best.id === "flat"
+        ? "No selected strategy beat Flat DCA over this window."
+        : `<strong>${best.name}</strong> finished ${(((best.finalValue - flat.finalValue) / flat.finalValue) * 100).toFixed(2)}% ahead of Flat DCA, while <strong>${heaviestBurn.name}</strong> demanded the highest 12-week cash reserve ($${heaviestBurn.peak12w.toLocaleString(undefined, { maximumFractionDigits: 0 })}).`;
+      document.getElementById("verdict-line").innerHTML = deltaVsFlat;
 
       renderTable(results);
 
@@ -905,14 +897,10 @@
           maintainAspectRatio: false,
           interaction: { mode: "index", intersect: false },
           plugins: {
-            legend: { labels: { color: "#b4b4bc", font: { family: "IBM Plex Mono", size: 11 }, boxWidth: 12 } },
+            legend: { labels: { color: "#b5b5c0", font: { family: "IBM Plex Mono", size: 11 }, boxWidth: 12 } },
             tooltip: {
-              backgroundColor: "#121215",
-              borderColor: "#36363e",
-              borderWidth: 1,
-              titleColor: "#f4f4f5",
-              bodyColor: "#b4b4bc",
-              padding: 10,
+              backgroundColor: "#111114", borderColor: "#35353f", borderWidth: 1,
+              titleColor: "#f4f4f6", bodyColor: "#b5b5c0", padding: 10,
               callbacks: {
                 label: (item) => ` ${item.dataset.label}: $${Number(item.parsed.y).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
               },
@@ -928,8 +916,8 @@
             },
           },
           scales: {
-            x: { ticks: { color: "#7c7c86", maxTicksLimit: 9 }, grid: { color: "rgba(255,255,255,0.04)" } },
-            y: { ticks: { color: "#7c7c86", callback: (v) => "$" + Number(v).toLocaleString() }, grid: { color: "rgba(255,255,255,0.05)" } },
+            x: { ticks: { color: "#7b7b87", maxTicksLimit: 9 }, grid: { color: "rgba(255,255,255,0.04)" } },
+            y: { ticks: { color: "#7b7b87", callback: (v) => "$" + Number(v).toLocaleString() }, grid: { color: "rgba(255,255,255,0.05)" } },
           },
         },
       });
