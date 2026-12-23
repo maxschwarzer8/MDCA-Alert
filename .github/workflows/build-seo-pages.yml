@@ -30,10 +30,74 @@ jobs:
           python populate_etf_backtests.py
           python generate_seo_pages.py
 
-      - name: Commit generated pages and sitemap
+      - name: Update market_status.json for all ETFs
+        run: |
+          python - <<'EOF'
+          import json
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          import yfinance as yf
+
+          with open("etf_pages_data.json", encoding="utf-8") as f:
+              etfs = json.load(f)
+
+          items = [
+              {
+                  "ticker": e["ticker"],
+                  "name": e.get("short_name") or e["name"],
+                  "currency": e.get("currency", "AUD"),
+              }
+              for e in etfs
+          ]
+
+          # Keep SPY in market_status.json if index.html uses it
+          if not any(i["ticker"] == "SPY" for i in items):
+              items.append({
+                  "ticker": "SPY",
+                  "name": "SPDR S&P 500 ETF Trust",
+                  "currency": "USD",
+              })
+
+          tickers_out = []
+          for item in items:
+              t = item["ticker"]
+              hist = yf.Ticker(t).history(period="2y", auto_adjust=True)
+              if hist.empty or len(hist) < 200:
+                  print(f"SKIP {t}: insufficient history ({len(hist)} rows)")
+                  continue
+
+              close_s = hist["Close"].dropna()
+              latest_close = float(close_s.iloc[-1])
+              sma_200 = float(close_s.rolling(200).mean().iloc[-1])
+              above_sma = latest_close >= sma_200
+              sensitivity = 40 if above_sma else 15
+
+              ret_21d = (latest_close / float(close_s.iloc[-22])) - 1.0
+              mult = max(1.0, min(6.0, 1.0 - sensitivity * ret_21d))
+
+              tickers_out.append({
+                  "ticker": t,
+                  "name": item["name"],
+                  "as_of": close_s.index[-1].strftime("%Y-%m-%d"),
+                  "close": round(latest_close, 2),
+                  "sma_200": round(sma_200, 2),
+                  "above_sma": above_sma,
+                  "return_21d_pct": round(ret_21d * 100, 2),
+                  "multiplier": round(mult, 2),
+                  "sensitivity": sensitivity,
+                  "currency": item["currency"],
+              })
+
+          updated_at = datetime.now(ZoneInfo("Australia/Brisbane")).strftime("%Y-%m-%d %H:%M AEST")
+          with open("market_status.json", "w", encoding="utf-8") as f:
+              json.dump({"updated_at": updated_at, "tickers": tickers_out}, f, indent=2)
+          print(f"Wrote market_status.json with {len(tickers_out)} tickers")
+          EOF
+
+      - name: Commit generated pages, market status, and sitemap
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add etf_pages_data.json *-dca-*.html ghhf-dca-strategy.html sitemap.xml robots.txt
-          git diff --staged --quiet || git commit -m "Build programmatic ETF pages and update sitemap"
+          git add etf_pages_data.json market_status.json *-dca-*.html ghhf-dca-strategy.html sitemap.xml robots.txt
+          git diff --staged --quiet || git commit -m "Build programmatic ETF pages, market status, and sitemap"
           git push
