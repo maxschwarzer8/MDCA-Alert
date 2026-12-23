@@ -1,7 +1,7 @@
 name: Build Programmatic ETF Pages
 
 on:
-  workflow_dispatch:
+  workflow_dispatch: {}
   schedule:
     - cron: "0 7 * * 0"  # Weekly refresh on Sundays at 5:00 PM AEST
 
@@ -34,6 +34,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add etf_pages_data.json *-dca-*.html sitemap.xml robots.txt
+          git add etf_pages_data.json *-dca-*.html ghhf-dca-strategy.html sitemap.xml robots.txt
           git diff --staged --quiet || git commit -m "Build programmatic ETF pages and update sitemap"
           git push
