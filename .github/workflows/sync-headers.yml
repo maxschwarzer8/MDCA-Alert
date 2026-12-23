@@ -21,7 +21,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Sync all HTML headers and dropdown styles
+      - name: Sync headers, dropdowns, theme, and mobile fixes
         env:
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
@@ -31,45 +31,60 @@ jobs:
           root = pathlib.Path(".")
 
           GUIDES = [
-              ("what-is-modified-dca.html", "What Is Modified DCA?"),
-              ("ghhf-dca-strategy.html", "GHHF DCA Strategy"),
+              ("ghhf-dca-strategy.html", "GHHF.AX Guide"),
+              ("a200-dca-calculator.html", "A200.AX Guide"),
+              ("bgbl-dca-calculator.html", "BGBL.AX Guide"),
+              ("dhhf-dca-calculator.html", "DHHF.AX Guide"),
+              ("ivv-dca-calculator.html", "IVV.AX Guide"),
+              ("ndq-dca-calculator.html", "NDQ.AX Guide"),
+              ("qqq-dca-calculator.html", "QQQ Guide"),
+              ("vas-dca-calculator.html", "VAS.AX Guide"),
+              ("vgs-dca-calculator.html", "VGS.AX Guide"),
+              ("voo-dca-calculator.html", "VOO Guide"),
           ]
 
-          ETF_PAGES = [
-              ("a200-dca-calculator.html", "A200.AX"),
-              ("bgbl-dca-calculator.html", "BGBL.AX"),
-              ("dhhf-dca-calculator.html", "DHHF.AX"),
-              ("ivv-dca-calculator.html", "IVV.AX"),
-              ("ndq-dca-calculator.html", "NDQ.AX"),
-              ("qqq-dca-calculator.html", "QQQ"),
-              ("vas-dca-calculator.html", "VAS.AX"),
-              ("vgs-dca-calculator.html", "VGS.AX"),
-              ("voo-dca-calculator.html", "VOO"),
-          ]
-
-          ARTICLE_HREFS = {h for h, _ in GUIDES} | {h for h, _ in ETF_PAGES}
+          GUIDE_HREFS = {h for h, _ in GUIDES}
 
           ALL_PAGES = [
               "index.html",
               "backtest.html",
               "strategies.html",
               "dashboard.html",
-              *ARTICLE_HREFS,
+              "what-is-modified-dca.html",
+              *GUIDE_HREFS,
           ]
 
-          DROPDOWN_CSS = """
+          THEME_CSS = """
+          /* MDCA Shared Backdrop & Header */
+          body {
+            background-color: var(--bg, #08080a);
+            background-image:
+              radial-gradient(ellipse 80% 420px at 50% -60px, rgba(16, 185, 129, 0.11), transparent 70%),
+              radial-gradient(ellipse 50% 300px at 85% 180px, rgba(56, 189, 248, 0.05), transparent 70%);
+            background-repeat: no-repeat;
+          }
+          header {
+            position: sticky !important;
+            top: 0 !important;
+            z-index: 40;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            background: rgba(8, 8, 10, 0.78) !important;
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+          }
+
           /* MDCA Shared Header Dropdown */
           .nav-dropdown { position: relative; display: inline-flex; align-items: center; }
           .nav-drop-btn {
-            background: none; border: none; color: var(--ink-secondary, #a1a1aa);
+            background: none; border: none; color: var(--ink-secondary, #b4b4bc);
             font: inherit; cursor: pointer; padding: 0; white-space: nowrap;
           }
           .nav-drop-btn:hover, .nav-drop-btn.active { color: var(--ink, #f4f4f5); }
           .nav-menu {
             display: none; position: absolute; top: calc(100% + 8px); right: 0;
-            min-width: 210px; max-height: 75vh; overflow-y: auto;
-            background: var(--surface-elevated, #16161a);
-            border: 1px solid var(--border-strong, #323238);
+            min-width: 215px; max-height: 75vh; overflow-y: auto;
+            background: var(--surface-elevated, #18181c);
+            border: 1px solid var(--border-strong, #36363e);
             border-radius: 8px; padding: 6px; z-index: 80;
             box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
           }
@@ -79,13 +94,54 @@ jobs:
           .nav-group-label {
             font-family: var(--font-mono, monospace); font-size: 10px;
             text-transform: uppercase; letter-spacing: 0.08em;
-            color: var(--ink-muted, #71717a); padding: 6px 10px 2px;
+            color: var(--ink-muted, #7c7c86); padding: 6px 10px 2px;
           }
           .nav-menu a { padding: 6px 10px; border-radius: 6px; font-size: 12.5px; }
           .nav-menu a:hover, .nav-menu a.active {
             background: rgba(255, 255, 255, 0.06); color: var(--ink, #f4f4f5);
           }
-          .nav-divider { height: 1px; background: var(--border, #222226); margin: 5px 4px; }
+
+          /* MDCA Mobile Header Fixes */
+          @media (max-width: 768px) {
+            header {
+              max-height: 112px;
+              overflow-y: auto;
+            }
+            .header-inner {
+              min-height: 54px;
+              padding: 8px 0;
+              gap: 8px 12px;
+            }
+            .brand {
+              font-size: 12.5px;
+            }
+            .nav-links {
+              gap: 6px 12px;
+              font-size: 12px;
+            }
+            .nav-drop-btn {
+              min-height: 36px;
+              padding: 4px 2px;
+              display: inline-flex;
+              align-items: center;
+            }
+            .nav-menu {
+              position: fixed;
+              top: 96px;
+              left: 12px;
+              right: 12px;
+              min-width: 0;
+              max-height: calc(100vh - 120px);
+            }
+            .nav-dropdown:hover .nav-menu {
+              display: none;
+            }
+            .nav-dropdown.open .nav-menu {
+              display: flex;
+              flex-direction: column;
+              gap: 2px;
+            }
+          }
           """.strip()
 
           DROPDOWN_JS = """
@@ -93,19 +149,21 @@ jobs:
           (() => {
             if (window.__mdcaNavBound) return;
             window.__mdcaNavBound = true;
+            const closeAll = () =>
+              document.querySelectorAll(".nav-dropdown.open").forEach((d) => d.classList.remove("open"));
             document.addEventListener("click", (e) => {
               const btn = e.target.closest(".nav-drop-btn");
-              const openDrops = document.querySelectorAll(".nav-dropdown.open");
               if (btn) {
                 const drop = btn.closest(".nav-dropdown");
                 const willOpen = !drop.classList.contains("open");
-                openDrops.forEach((d) => d.classList.remove("open"));
+                closeAll();
                 if (willOpen) drop.classList.add("open");
                 return;
               }
-              if (!e.target.closest(".nav-dropdown")) {
-                openDrops.forEach((d) => d.classList.remove("open"));
-              }
+              if (!e.target.closest(".nav-dropdown")) closeAll();
+            });
+            document.addEventListener("keydown", (e) => {
+              if (e.key === "Escape") closeAll();
             });
           })();
           </script>
@@ -117,13 +175,8 @@ jobs:
               return f'<a href="{href}"{cls}>{label}</a>'
 
           def build_header(current: str) -> str:
-              in_articles = current in ARTICLE_HREFS
+              in_guides = current in GUIDE_HREFS
               guides_html = "\n            ".join(a_tag(h, l, current) for h, l in GUIDES)
-              etf_html = "\n            ".join(a_tag(h, l, current) for h, l in ETF_PAGES)
-              calc_tag = a_tag("./", "Calculator", current, match_href="index.html")
-              bt_tag = a_tag("backtest.html", "Backtester", current)
-              strat_tag = a_tag("strategies.html", "Strategy Guide", current)
-              dash_tag = a_tag("dashboard.html", "Manage Subscription", current)
 
               return (
                   "<header>\n"
@@ -133,21 +186,19 @@ jobs:
                   '      <span>Modified Dollar Cost Averaging</span>\n'
                   '    </a>\n'
                   '    <nav class="nav-links" aria-label="Primary">\n'
-                  f'      {calc_tag}\n'
-                  f'      {bt_tag}\n'
-                  f'      {strat_tag}\n'
+                  f'      {a_tag("./", "Calculator", current, match_href="index.html")}\n'
+                  f'      {a_tag("backtest.html", "Backtester", current)}\n'
+                  f'      {a_tag("strategies.html", "Strategy Guide", current)}\n'
+                  f'      {a_tag("what-is-modified-dca.html", "What Is Modified DCA?", current)}\n'
                   '      <div class="nav-dropdown">\n'
-                  f'        <button type="button" class="nav-drop-btn{" active" if in_articles else ""}">Articles &#9662;</button>\n'
+                  f'        <button type="button" class="nav-drop-btn{" active" if in_guides else ""}">Guides &#9662;</button>\n'
                   '        <div class="nav-menu">\n'
                   '          <div class="nav-group-label">Guides</div>\n'
                   f'            {guides_html}\n'
-                  '          <div class="nav-divider"></div>\n'
-                  '          <div class="nav-group-label">ETF Calculators</div>\n'
-                  f'            {etf_html}\n'
                   '        </div>\n'
                   '      </div>\n'
                   '      <a href="./#tiers">Plans</a>\n'
-                  f'      {dash_tag}\n'
+                  f'      {a_tag("dashboard.html", "Manage Subscription", current)}\n'
                   '    </nav>\n'
                   '  </div>\n'
                   '</header>'
@@ -170,8 +221,8 @@ jobs:
 
               updated = header_re.sub(build_header(fname), text, count=1)
 
-              if "/* MDCA Shared Header Dropdown */" not in updated and style_close_re.search(updated):
-                  updated = style_close_re.sub(f"\n    {DROPDOWN_CSS}\n  </style>", updated, count=1)
+              if "/* MDCA Shared Backdrop & Header */" not in updated and style_close_re.search(updated):
+                  updated = style_close_re.sub(f"\n    {THEME_CSS}\n  </style>", updated, count=1)
 
               if 'data-mdca-nav' not in updated and body_close_re.search(updated):
                   updated = body_close_re.sub(f"\n  {DROPDOWN_JS}\n</body>", updated, count=1)
@@ -182,13 +233,13 @@ jobs:
                   path.write_text(updated, encoding="utf-8")
           EOF
 
-      - name: Commit synced headers
+      - name: Commit synced headers, theme, and mobile fixes
         if: ${{ inputs.dry_run == 'false' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if ! git diff --staged --quiet; then
-            git commit -m "Sync all HTML headers with grouped Articles dropdown"
+            git commit -m "Sync headers, Guides dropdown, index gradient, and mobile nav fixes"
             git push
           fi
