@@ -155,9 +155,9 @@
     "subtitle": "Keep your regular ASX 300 investing habit while systematically buying larger parcels of VAS.AX during market pullbacks.",
     "why_mdca": "VAS tracks the S&P/ASX 300 and is a core holding for Australian portfolios. Modified DCA leaves your baseline weekly or fortnightly parcel untouched during flat or rising markets while concentrating extra cash into 21-day pullbacks.",
     "backtest": {
-      "window": "5-Year Rolling Windows (143 windows)",
+      "window": "5-Year Rolling Windows (144 windows)",
       "win_rate": "95.1%",
-      "median_excess": "+1.03%",
+      "median_excess": "+1.01%",
       "worst_window": "-0.39%",
       "preset": "A = 40 (Above 200-SMA) / A = 15 (Below 200-SMA), 21d Lookback"
     },
@@ -493,10 +493,10 @@
     "subtitle": "Automate Dip & Fill order sizing for VDHG.AX across domestic, global, and defensive assets without selling units.",
     "why_mdca": "VDHG.AX is one of Australia's most popular all-in-one ETFs, targeting 90% growth and 10% income assets. Modified DCA keeps your regular contribution habit intact while tilting extra cash into 21-day pullbacks.",
     "backtest": {
-      "window": "Pending backtest run",
-      "win_rate": "Pending",
-      "median_excess": "Pending",
-      "worst_window": "Pending",
+      "window": "5-Year Rolling Windows (41 windows)",
+      "win_rate": "97.6%",
+      "median_excess": "+1.01%",
+      "worst_window": "-0.02%",
       "preset": "A = 40 (Above 200-SMA) / A = 15 (Below 200-SMA), 21d Lookback"
     },
     "sections": [
@@ -528,10 +528,10 @@
     "subtitle": "Scale 21-day pullback buys into VHY.AX while pacing cash deployment across ASX dividend-cycle drawdowns.",
     "why_mdca": "VHY.AX tilts toward Australian dividend payers, where ex-dividend drops and cyclical sector rotations frequently create 21-day pullbacks. Modified DCA buys extra units on dips without selling shares or triggering CGT.",
     "backtest": {
-      "window": "Pending backtest run",
-      "win_rate": "Pending",
-      "median_excess": "Pending",
-      "worst_window": "Pending",
+      "window": "5-Year Rolling Windows (119 windows)",
+      "win_rate": "95.8%",
+      "median_excess": "+1.27%",
+      "worst_window": "-0.65%",
       "preset": "A = 40 (Above 200-SMA) / A = 15 (Below 200-SMA), 21d Lookback"
     },
     "sections": [
@@ -563,10 +563,10 @@
     "subtitle": "Manage 21-day volatility in FANG.AX with capped Dip & Fill sizing and a 200-day SMA filter.",
     "why_mdca": "FANG.AX concentrates in a tight basket of global mega-cap tech leaders, producing wide 21-day swings. A max parcel cap and 200-SMA regime filter help size pullbacks without over-committing in a single week.",
     "backtest": {
-      "window": "Pending backtest run",
-      "win_rate": "Pending",
-      "median_excess": "Pending",
-      "worst_window": "Pending",
+      "window": "5-Year Rolling Windows (13 windows)",
+      "win_rate": "100.0%",
+      "median_excess": "+4.01%",
+      "worst_window": "+2.28%",
       "preset": "A = 40 (Above 200-SMA) / A = 15 (Below 200-SMA), 21d Lookback"
     },
     "sections": [
@@ -597,10 +597,10 @@
     "subtitle": "Apply 21-day pullback sizing and a 200-day SMA regime filter to USD contributions in SCHD.",
     "why_mdca": "SCHD screens US equities for dividend quality and cash-flow durability. Modified DCA keeps your baseline USD buys steady on rallies and scales up selectively during 21-day pullbacks.",
     "backtest": {
-      "window": "Pending backtest run",
-      "win_rate": "Pending",
-      "median_excess": "Pending",
-      "worst_window": "Pending",
+      "window": "5-Year Rolling Windows (113 windows)",
+      "win_rate": "80.5%",
+      "median_excess": "+0.99%",
+      "worst_window": "-0.69%",
       "preset": "A = 40 (Above 200-SMA) / A = 15 (Below 200-SMA), 21d Lookback"
     },
     "sections": [
@@ -631,10 +631,10 @@
     "subtitle": "Scale USD contributions across 3,500+ U.S. stocks on 21-day pullbacks with a 200-day SMA regime filter.",
     "why_mdca": "VTI gives investors total U.S. equity exposure across large, mid, and small caps at a 0.03% expense ratio. Modified DCA replaces discretionary dip-buying with a transparent 21-day formula.",
     "backtest": {
-      "window": "Pending backtest run",
-      "win_rate": "Pending",
-      "median_excess": "Pending",
-      "worst_window": "Pending",
+      "window": "5-Year Rolling Windows (237 windows)",
+      "win_rate": "94.9%",
+      "median_excess": "+2.12%",
+      "worst_window": "-0.79%",
       "preset": "A = 40 (Above 200-SMA) / A = 15 (Below 200-SMA), 21d Lookback"
     },
     "sections": [

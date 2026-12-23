@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/svg+xml" href="https://modifieddca.com/favicon.svg" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SCHD Modified DCA Guide — U.S. Dividend-Growth Dip Sizing | MDCA Research</title>
+  <meta name="description" content="Apply 21-day pullback sizing and a 200-day SMA regime filter to USD contributions in SCHD." />
+  <link rel="canonical" href="https://modifieddca.com/schd-dca-calculator.html" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://modifieddca.com/schd-dca-calculator.html" />
+  <meta property="og:title" content="SCHD Modified DCA Guide — U.S. Dividend-Growth Dip Sizing" />
+  <meta property="og:description" content="Apply 21-day pullback sizing and a 200-day SMA regime filter to USD contributions in SCHD." />
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "SCHD Modified DCA Guide \u2014 U.S. Dividend-Growth Dip Sizing",
+      "description": "Apply 21-day pullback sizing and a 200-day SMA regime filter to USD contributions in SCHD.",
+      "url": "https://modifieddca.com/schd-dca-calculator.html",
+      "dateModified": "2026-12-23",
+      "author": {
+        "@type": "Organization",
+        "name": "MDCA Research"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Modified DCA"
+      },
+      "mainEntityOfPage": "https://modifieddca.com/schd-dca-calculator.html"
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How does Modified DCA work for SCHD?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Modified DCA scales your base SCHD order using multiplier = clamp(1.0 - A * r_21d, 1.0, 6.0), where A=40 above the 200-day SMA and A=15 below the 200-day SMA, capped at your chosen maximum parcel."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Modified DCA ever sell SCHD units during rallies?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Modified DCA uses a 1.0x buy-only floor, meaning rallies simply revert to your normal base buy without selling shares or triggering Capital Gains Tax events."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #08080a;
+      --surface: #121215;
+      --surface-elevated: #18181c;
+      --border: #242429;
+      --border-strong: #36363e;
+      --ink: #f4f4f5;
+      --ink-secondary: #b4b4bc;
+      --ink-muted: #7c7c86;
+      --accent: #10b981;
+      --accent-dim: rgba(16, 185, 129, 0.1);
+      --accent-border: rgba(16, 185, 129, 0.32);
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+      --shadow-card: 0 12px 36px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; width: 100%; max-width: 100%; overflow-x: clip; }
+    body {
+      width: 100%; max-width: 100%; overflow-x: clip;
+      background-color: var(--bg); color: var(--ink);
+      font-family: var(--font-sans); line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+    .article-wrap { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 24px; }
+
+    .header-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      min-height: 64px; padding: 10px 0; flex-wrap: wrap; gap: 10px 20px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px; font-weight: 700;
+      font-size: 13.5px; letter-spacing: 0.03em; color: var(--ink);
+      text-decoration: none; white-space: nowrap;
+    }
+    .brand-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.75); flex-shrink: 0;
+    }
+    .nav-links { display: flex; align-items: center; gap: 10px 22px; flex-wrap: wrap; font-size: 13px; max-width: 100%; }
+    .nav-links a { color: var(--ink-secondary); text-decoration: none; transition: color 0.15s; white-space: nowrap; }
+    .nav-links a:hover, .nav-links a.active { color: var(--ink); }
+
+    main { padding: 52px 0 88px; }
+    .kicker {
+      font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--accent); margin-bottom: 12px;
+    }
+    h1 {
+      font-size: 36px; line-height: 1.18; font-weight: 700;
+      letter-spacing: -0.03em; margin-bottom: 16px;
+    }
+    @media (max-width: 600px) {
+      .container, .article-wrap { padding: 0 16px; }
+      h1 { font-size: 27px; }
+    }
+    .lead { font-size: 17px; color: var(--ink-secondary); line-height: 1.65; margin-bottom: 24px; }
+
+    .meta-bar {
+      display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 32px;
+      font-family: var(--font-mono); font-size: 12px;
+    }
+    .meta-pill {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 6px; padding: 6px 11px; color: var(--ink-secondary);
+    }
+    .meta-pill strong { color: var(--ink); }
+
+    .summary-card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.022) 0%, rgba(255, 255, 255, 0) 28%), var(--surface);
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 22px 24px; margin-bottom: 42px; box-shadow: var(--shadow-card);
+    }
+    .summary-head {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 8px; margin-bottom: 14px;
+      font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-muted);
+    }
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 560px) { .stat-grid { grid-template-columns: 1fr; } }
+    .stat-cell {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px 14px;
+    }
+    .stat-label { font-size: 11px; color: var(--ink-muted); font-family: var(--font-mono); }
+    .stat-val { font-size: 19px; font-weight: 600; font-family: var(--font-mono); color: var(--accent); margin-top: 4px; }
+
+    .article-sec { margin-bottom: 36px; }
+    .article-sec h2 {
+      font-size: 22px; font-weight: 600; letter-spacing: -0.02em;
+      color: var(--ink); margin-bottom: 14px;
+    }
+    .article-sec p {
+      font-size: 15.5px; color: var(--ink-secondary);
+      margin-bottom: 16px;
+    }
+    .article-sec strong { color: var(--ink); font-weight: 600; }
+    code {
+      font-family: var(--font-mono); font-size: 13px;
+      background: var(--surface-elevated); border: 1px solid var(--border);
+      padding: 2px 6px; border-radius: 4px; color: var(--ink);
+    }
+    .formula-box {
+      margin: 18px 0; padding: 16px 18px; background: var(--surface);
+      border: 1px solid var(--border-strong); border-left: 3px solid var(--accent);
+      border-radius: 8px; font-family: var(--font-mono); font-size: 13px; color: var(--ink);
+    }
+
+    .cta-banner {
+      margin: 44px 0; padding: 26px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.07) 0%, rgba(18, 18, 21, 0.96) 60%);
+      border: 1px solid var(--accent-border); border-radius: 12px;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 18px; box-shadow: var(--shadow-card);
+    }
+    .cta-banner h3 { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+    .cta-banner p { font-size: 13.5px; color: var(--ink-secondary); }
+    .cta-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center;
+      height: 40px; padding: 0 18px; background: var(--ink); color: var(--bg);
+      border-radius: 6px; font-size: 13.5px; font-weight: 600; text-decoration: none;
+    }
+    .btn-secondary {
+      display: inline-flex; align-items: center; justify-content: center;
+      height: 40px; padding: 0 16px; background: var(--bg); color: var(--ink);
+      border: 1px solid var(--border-strong); border-radius: 6px;
+      font-size: 13.5px; font-weight: 500; text-decoration: none;
+    }
+
+    .faq-sec {
+      margin-top: 44px; padding-top: 32px; border-top: 1px solid var(--border);
+    }
+    .faq-sec h2 { font-size: 20px; margin-bottom: 18px; }
+    .faq-item {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 18px 20px; margin-bottom: 12px;
+    }
+    .faq-item h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; color: var(--ink); }
+    .faq-item p { font-size: 14px; color: var(--ink-secondary); }
+
+    .directory {
+      margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--border);
+    }
+    .etf-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .etf-link {
+      font-family: var(--font-mono); font-size: 12px; padding: 6px 11px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 6px; color: var(--ink-secondary); text-decoration: none;
+    }
+    .etf-link:hover, .etf-link.active {
+      border-color: var(--accent-border); color: var(--accent); background: var(--accent-dim);
+    }
+
+    footer {
+      border-top: 1px solid var(--border); padding: 28px 0;
+      font-size: 12px; color: var(--ink-muted);
+    }
+    .footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+    /* MDCA-NAV-START */
+    /* MDCA Shared Backdrop & Header */
+    body {
+      background-color: var(--bg, #08080a);
+      background-image:
+        radial-gradient(ellipse 80% 420px at 50% -60px, rgba(16, 185, 129, 0.11), transparent 70%),
+        radial-gradient(ellipse 50% 300px at 85% 180px, rgba(56, 189, 248, 0.05), transparent 70%);
+      background-repeat: no-repeat;
+    }
+    header {
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 40;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(8, 8, 10, 0.78) !important;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    /* MDCA Shared Header Dropdown */
+    .nav-dropdown { position: relative; display: inline-flex; align-items: center; }
+    .nav-drop-btn {
+      background: none; border: none; color: var(--ink-secondary, #b4b4bc);
+      font: inherit; cursor: pointer; padding: 0; white-space: nowrap;
+    }
+    .nav-drop-btn:hover, .nav-drop-btn.active { color: var(--ink, #f4f4f5); }
+    .nav-menu {
+      display: none; position: absolute; top: calc(100% + 8px); right: 0;
+      min-width: 215px; max-height: 75vh; overflow-y: auto;
+      background: var(--surface-elevated, #18181c);
+      border: 1px solid var(--border-strong, #36363e);
+      border-radius: 8px; padding: 6px; z-index: 80;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    }
+    .nav-dropdown.open .nav-menu,
+    .nav-dropdown:hover .nav-menu,
+    .nav-dropdown:focus-within .nav-menu { display: flex; flex-direction: column; gap: 2px; }
+    .nav-group-label {
+      font-family: var(--font-mono, monospace); font-size: 10px;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--ink-muted, #7c7c86); padding: 6px 10px 2px;
+    }
+    .nav-menu a { padding: 6px 10px; border-radius: 6px; font-size: 12.5px; }
+    .nav-menu a:hover, .nav-menu a.active {
+      background: rgba(255, 255, 255, 0.06); color: var(--ink, #f4f4f5);
+    }
+
+    /* MDCA Mobile Header Fixes */
+    @media (max-width: 768px) {
+      header { max-height: none; overflow: visible; }
+      .header-inner {
+        flex-direction: column; align-items: stretch;
+        gap: 8px; min-height: 0; padding: 8px 0;
+      }
+      .brand { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; }
+      .nav-links {
+        display: flex; flex-wrap: nowrap; overflow-x: auto;
+        -webkit-overflow-scrolling: touch; scrollbar-width: none;
+        gap: 14px; padding-bottom: 2px; font-size: 12px;
+      }
+      .nav-links::-webkit-scrollbar { display: none; }
+      .nav-links a, .nav-drop-btn {
+        flex: 0 0 auto; min-height: 34px;
+        display: inline-flex; align-items: center; white-space: nowrap;
+      }
+      .nav-dropdown:hover .nav-menu,
+      .nav-dropdown:focus-within .nav-menu { display: none; }
+      .nav-dropdown.open .nav-menu {
+        display: flex; flex-direction: column; gap: 2px;
+        position: fixed; left: 12px; right: 12px;
+        top: var(--mdca-header-bottom, 92px); min-width: 0;
+        max-height: calc(100dvh - var(--mdca-header-bottom, 92px) - 16px);
+        overflow-y: auto;
+      }
+    }
+    /* MDCA-NAV-END */
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container header-inner">
+      <a href="./" class="brand">
+        <span class="brand-dot"></span>
+        <span>Modified Dollar Cost Averaging</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="./">Calculator</a>
+        <a href="backtest.html">Backtester</a>
+        <a href="strategies.html">Strategy Guide</a>
+        <a href="what-is-modified-dca.html">What Is Modified DCA?</a>
+        <div class="nav-dropdown">
+          <button type="button" class="nav-drop-btn active">Guides &#9662;</button>
+          <div class="nav-menu">
+            <div class="nav-group-label">Guides</div>
+            <a href="ghhf-dca-strategy.html">GHHF.AX Strategy</a>
+            <a href="a200-dca-calculator.html">A200.AX Guide</a>
+            <a href="bgbl-dca-calculator.html">BGBL.AX Guide</a>
+            <a href="dhhf-dca-calculator.html">DHHF.AX Guide</a>
+            <a href="fang-dca-calculator.html">FANG.AX Guide</a>
+            <a href="ivv-dca-calculator.html">IVV.AX Guide</a>
+            <a href="ndq-dca-calculator.html">NDQ.AX Guide</a>
+            <a href="qqq-dca-calculator.html">QQQ Guide</a>
+            <a href="schd-dca-calculator.html" class="active">SCHD Guide</a>
+            <a href="vas-dca-calculator.html">VAS.AX Guide</a>
+            <a href="vdhg-dca-calculator.html">VDHG.AX Guide</a>
+            <a href="vgs-dca-calculator.html">VGS.AX Guide</a>
+            <a href="vhy-dca-calculator.html">VHY.AX Guide</a>
+            <a href="voo-dca-calculator.html">VOO Guide</a>
+            <a href="vti-dca-calculator.html">VTI Guide</a>
+          </div>
+        </div>
+        <a href="./#tiers">Plans</a>
+        <a href="dashboard.html">Manage Subscription</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <article class="article-wrap">
+      <div class="kicker">NYSE Arca &bull; SCHD &bull; RESEARCH GUIDE</div>
+      <h1>SCHD Modified DCA Guide — U.S. Dividend-Growth Dip Sizing</h1>
+      <p class="lead">Apply 21-day pullback sizing and a 200-day SMA regime filter to USD contributions in SCHD.</p>
+
+      <div class="meta-bar">
+        <div class="meta-pill">Fund: <strong>Schwab U.S. Dividend Equity ETF</strong></div>
+        <div class="meta-pill">MER: <strong>0.06%</strong></div>
+        <div class="meta-pill">Currency: <strong>USD</strong></div>
+        <div class="meta-pill" id="live-badge">Live Signal: <strong>Loading...</strong></div>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-head">
+          <span>EMPIRICAL BACKTEST SUMMARY &bull; 5-YEAR ROLLING WINDOWS (113 WINDOWS)</span>
+          <span>A = 40 (Above 200-SMA) / A = 15 (Below 200-SMA), 21d Lookback</span>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-cell">
+            <div class="stat-label">Win Rate vs Flat DCA</div>
+            <div class="stat-val">80.5%</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-label">Median Excess Return</div>
+            <div class="stat-val">+0.99%</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-label">Worst Window Spread</div>
+            <div class="stat-val" style="color: var(--ink);">-0.69%</div>
+          </div>
+        </div>
+      </div>
+
+      <section class="article-sec">
+<h2>1. Quality Dividend Growth Under Return-Scaled DCA</h2>
+<p>Schwab U.S. Dividend Equity ETF (SCHD) holds 100 high-yielding U.S. stocks with histories of increasing dividends at a 0.06% expense ratio.</p>
+<p>Using Modified DCA on SCHD keeps your core USD accumulation rule-based—buying base parcels during flat or rising markets and scaling up during 21-day dips.</p>
+</section>
+
+<section class="article-sec">
+<h2>2. Regime Filter &amp; FX Considerations</h2>
+<p>The 200-SMA filter separates routine pullbacks (A = 40) from broader defensive drawdowns (A = 15) while maintaining a 1.0x buy-only floor. For Australian investors buying US-listed ETFs, remember to account for AUD/USD conversion costs and W-8BEN withholding rules.</p>
+</section>
+
+      <div class="cta-banner">
+        <div>
+          <h3>Run Your Own SCHD Numbers</h3>
+          <p>Test custom base parcels, max caps, or subscribe to free midday SCHD dip alerts.</p>
+        </div>
+        <div class="cta-actions">
+          <a href="./?ticker=SCHD" class="btn-primary">Open SCHD Calculator &rarr;</a>
+          <a href="what-is-modified-dca.html" class="btn-secondary">Full Methodology</a>
+        </div>
+      </div>
+
+      <section class="faq-sec">
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-item">
+          <h3>How does Modified DCA size orders for SCHD?</h3>
+          <p>The formula multiplies your base parcel by <code>clamp(1.0 - A * r_21d, 1.0, 6.0)</code> using SCHD's trailing 21-trading-day return, with <code>A = 40</code> above the 200-day SMA and <code>A = 15</code> below it, capped at your personal maximum.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Does Modified DCA ever sell SCHD during rallies?</h3>
+          <p>No. Because the multiplier cannot drop below <code>1.0x</code>, rallies simply result in your regular base purchase—never triggering sell orders or Capital Gains Tax events.</p>
+        </div>
+      </section>
+
+      <section class="directory">
+        <div class="kicker">ETF Research Guides</div>
+        <div class="etf-links">
+          <a href="ghhf-dca-strategy.html" class="etf-link">GHHF.AX</a>
+<a href="dhhf-dca-calculator.html" class="etf-link">DHHF.AX</a>
+<a href="bgbl-dca-calculator.html" class="etf-link">BGBL.AX</a>
+<a href="vas-dca-calculator.html" class="etf-link">VAS.AX</a>
+<a href="ivv-dca-calculator.html" class="etf-link">IVV.AX</a>
+<a href="ndq-dca-calculator.html" class="etf-link">NDQ.AX</a>
+<a href="a200-dca-calculator.html" class="etf-link">A200.AX</a>
+<a href="vgs-dca-calculator.html" class="etf-link">VGS.AX</a>
+<a href="qqq-dca-calculator.html" class="etf-link">QQQ</a>
+<a href="voo-dca-calculator.html" class="etf-link">VOO</a>
+<a href="vdhg-dca-calculator.html" class="etf-link">VDHG.AX</a>
+<a href="vhy-dca-calculator.html" class="etf-link">VHY.AX</a>
+<a href="fang-dca-calculator.html" class="etf-link">FANG.AX</a>
+<a href="schd-dca-calculator.html" class="etf-link active">SCHD</a>
+<a href="vti-dca-calculator.html" class="etf-link">VTI</a>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span class="mono">MDCA RESEARCH &bull; SCHD &bull; UPDATED 2026-12-23</span>
+      <span><a href="what-is-modified-dca.html" style="color: var(--ink-secondary); text-decoration: none;">Methodology</a> &bull; Mathematical sizing tool only, not financial advice</span>
+    </div>
+  </footer>
+
+  <script>
+    const TICKER = "SCHD";
+    fetch(`./market_status.json?t=${Date.now()}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        const badge = document.getElementById("live-badge");
+        const match = (data?.tickers || []).find((t) => t.ticker === TICKER);
+        if (!match) {
+          badge.innerHTML = `Alert Run: <strong>Midday AEST</strong>`;
+          return;
+        }
+        const sign = match.return_21d_pct > 0 ? "+" : "";
+        badge.innerHTML = `Live 21d: <strong>${sign}${match.return_21d_pct.toFixed(2)}% (${match.multiplier.toFixed(2)}x)</strong>`;
+      })
+      .catch(() => {});
+  </script>
+
+  <script data-mdca-nav>
+    (() => {
+      if (window.__mdcaNavBound) return;
+      window.__mdcaNavBound = true;
+
+      const closeAll = () =>
+        document.querySelectorAll(".nav-dropdown.open").forEach((d) => d.classList.remove("open"));
+
+      const syncHeaderOffset = () => {
+        const hdr = document.querySelector("header");
+        if (!hdr) return;
+        const bottom = Math.round(hdr.getBoundingClientRect().bottom);
+        document.documentElement.style.setProperty("--mdca-header-bottom", `${bottom + 6}px`);
+      };
+
+      document.addEventListener("click", (e) => {
+        const btn = e.target.closest(".nav-drop-btn");
+        if (btn) {
+          const drop = btn.closest(".nav-dropdown");
+          const willOpen = !drop.classList.contains("open");
+          closeAll();
+          if (willOpen) {
+            syncHeaderOffset();
+            drop.classList.add("open");
+          }
+          return;
+        }
+        if (!e.target.closest(".nav-dropdown")) closeAll();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeAll();
+      });
+
+      window.addEventListener("scroll", closeAll, { passive: true });
+      window.addEventListener("resize", syncHeaderOffset, { passive: true });
+    })();
+  </script>
+</body>
+</html>
