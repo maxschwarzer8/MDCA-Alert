@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-24 00:12 AEST",
+  "updated_at": "2026-12-24 11:40 AEST",
   "tickers": [
     {
       "ticker": "GHHF.AX",
       "name": "Betashares Geared All Growth",
-      "as_of": "2026-12-23",
-      "close": 36.66,
-      "sma_200": 35.63,
+      "as_of": "2026-12-24",
+      "close": 37.03,
+      "sma_200": 35.65,
       "above_sma": true,
-      "return_21d_pct": 3.35,
+      "return_21d_pct": 5.77,
       "multiplier": 1.0,
       "sensitivity": 40,
       "currency": "AUD"
@@ -16,11 +16,11 @@
     {
       "ticker": "DHHF.AX",
       "name": "Betashares Diversified All Growth",
-      "as_of": "2026-12-23",
-      "close": 42.59,
-      "sma_200": 41.04,
+      "as_of": "2026-12-24",
+      "close": 42.72,
+      "sma_200": 41.06,
       "above_sma": true,
-      "return_21d_pct": 3.17,
+      "return_21d_pct": 4.14,
       "multiplier": 1.0,
       "sensitivity": 40,
       "currency": "AUD"
@@ -28,11 +28,11 @@
     {
       "ticker": "BGBL.AX",
       "name": "Betashares Global Shares",
-      "as_of": "2026-12-23",
-      "close": 88.66,
-      "sma_200": 83.72,
+      "as_of": "2026-12-24",
+      "close": 89.27,
+      "sma_200": 83.79,
       "above_sma": true,
-      "return_21d_pct": 3.05,
+      "return_21d_pct": 4.4,
       "multiplier": 1.0,
       "sensitivity": 40,
       "currency": "AUD"
@@ -40,11 +40,11 @@
     {
       "ticker": "VAS.AX",
       "name": "Vanguard Australian Shares",
-      "as_of": "2026-12-23",
-      "close": 111.32,
-      "sma_200": 109.63,
+      "as_of": "2026-12-24",
+      "close": 111.95,
+      "sma_200": 109.65,
       "above_sma": true,
-      "return_21d_pct": 4.83,
+      "return_21d_pct": 3.49,
       "multiplier": 1.0,
       "sensitivity": 40,
       "currency": "AUD"
@@ -52,11 +52,11 @@
     {
       "ticker": "VGS.AX",
       "name": "Vanguard MSCI Index International",
-      "as_of": "2026-12-23",
-      "close": 166.91,
-      "sma_200": 157.68,
+      "as_of": "2026-12-24",
+      "close": 168.08,
+      "sma_200": 157.8,
       "above_sma": true,
-      "return_21d_pct": 5.66,
+      "return_21d_pct": 3.82,
       "multiplier": 1.0,
       "sensitivity": 40,
       "currency": "AUD"
@@ -64,11 +64,11 @@
     {
       "ticker": "IVV.AX",
       "name": "iShares S&P 500 ETF",
-      "as_of": "2026-12-23",
-      "close": 74.99,
-      "sma_200": 70.53,
+      "as_of": "2026-12-24",
+      "close": 75.59,
+      "sma_200": 70.59,
       "above_sma": true,
-      "return_21d_pct": 5.78,
+      "return_21d_pct": 3.72,
       "multiplier": 1.0,
       "sensitivity": 40,
       "currency": "AUD"
@@ -76,11 +76,11 @@
     {
       "ticker": "NDQ.AX",
       "name": "Betashares Nasdaq 100",
-      "as_of": "2026-12-23",
-      "close": 61.43,
-      "sma_200": 59.34,
+      "as_of": "2026-12-24",
+      "close": 62.23,
+      "sma_200": 59.4,
       "above_sma": true,
-      "return_21d_pct": 4.56,
+      "return_21d_pct": 8.95,
       "multiplier": 1.0,
       "sensitivity": 40,
       "currency": "AUD"
@@ -88,11 +88,11 @@
     {
       "ticker": "SPY",
       "name": "SPDR S&P 500 ETF Trust",
-      "as_of": "2026-12-22",
-      "close": 731.48,
-      "sma_200": 736.18,
+      "as_of": "2026-12-23",
+      "close": 728.7,
+      "sma_200": 736.43,
       "above_sma": false,
-      "return_21d_pct": 2.18,
+      "return_21d_pct": 5.64,
       "multiplier": 1.0,
       "sensitivity": 15,
       "currency": "USD"
