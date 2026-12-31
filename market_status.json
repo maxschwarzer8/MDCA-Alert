@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31 20:19 AEST",
+  "updated_at": "2027-01-01 00:48 AEST",
   "tickers": [
     {
       "ticker": "GHHF.AX",
@@ -88,12 +88,12 @@
     {
       "ticker": "SPY",
       "name": "SPDR S&P 500 ETF Trust",
-      "as_of": "2026-12-31",
-      "close": 729.61,
-      "sma_200": 738.07,
+      "as_of": "2027-01-01",
+      "close": 725.63,
+      "sma_200": 738.35,
       "above_sma": false,
-      "return_21d_pct": -0.45,
-      "multiplier": 1.07,
+      "return_21d_pct": -1.82,
+      "multiplier": 1.27,
       "sensitivity": 15,
       "currency": "USD"
     }
